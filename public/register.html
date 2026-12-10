@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create account · PSU Lost &amp; Found</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="min-h-screen flex flex-col">
+<header id="site-header" class="bg-brand-900 min-h-14"></header>
+<main class="mx-auto w-full max-w-6xl px-5 py-8 flex-1">
+<div class="mx-auto max-w-md flex flex-col gap-6 pt-4">
+  <div>
+    <h1 class="text-3xl font-bold mb-1.5">Create an account</h1>
+    <p class="text-muted">Students and faculty can sign up. Security staff accounts are made by the office.</p>
+  </div>
+  <form id="register-form" class="card p-6 flex flex-col gap-4" novalidate>
+    <div id="message" hidden></div>
+    <label class="field">Full name<input class="input" name="name" autocomplete="name" required maxlength="80"></label>
+    <label class="field">Email<input class="input" type="email" name="email" autocomplete="email" required></label>
+    <fieldset class="field">
+      <legend class="mb-1.5">I am a</legend>
+      <div class="flex gap-5 font-normal">
+        <label class="flex items-center gap-2 min-h-11"><input type="radio" name="role" value="student" checked> Student</label>
+        <label class="flex items-center gap-2 min-h-11"><input type="radio" name="role" value="faculty"> Faculty</label>
+      </div>
+    </fieldset>
+    <label class="field">Student or employee ID number<input class="input" name="idNumber" placeholder="e.g. 21-UR-0457" required maxlength="20"></label>
+    <label class="field">Password<input class="input" type="password" name="password" autocomplete="new-password" required minlength="8">
+      <span class="text-xs font-normal text-muted">At least 8 characters, with a letter and a number.</span></label>
+    <button class="btn-primary" type="submit">Create account</button>
+    <p class="text-sm text-muted">Already registered? <a class="link" href="/login">Log in</a></p>
+  </form>
+</div>
+</main>
+<footer class="border-t border-line">
+  <div class="mx-auto max-w-6xl px-5 py-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+    <span>Campus Lost-and-Found Tracker · ELEC3 case study</span>
+    <a class="link" href="/architecture">System architecture</a>
+    <a class="link" href="/compare">AI slop vs. engineered</a>
+  </div>
+</footer>
+<script type="module" src="/js/register.js"></script>
+</body>
+</html>

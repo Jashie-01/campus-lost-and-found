@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Slop vs. Engineered · PSU Lost &amp; Found</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<main class="mx-auto max-w-6xl px-5 py-10 flex flex-col gap-8">
+  <div>
+    <a class="link text-sm" href="/">Back to the system</a>
+    <h1 class="text-4xl font-bold mt-3 mb-2">AI slop vs. engineered version</h1>
+    <p class="text-muted max-w-3xl">The left column is the first version generated from one short prompt and accepted without review. The right column is the version our group designed, reviewed and tested. Screenshots are taken at the same screen sizes.</p>
+  </div>
+
+  <section class="flex flex-col gap-4">
+    <h2 class="text-2xl font-semibold">Main screen: Found items (desktop)</h2>
+    <div class="grid gap-5 md:grid-cols-2">
+      <figure class="card p-3 flex flex-col gap-2"><img src="/images/compare/slop-desktop.png" alt="AI slop version of the Found items screen on desktop" class="w-full rounded-lg bg-brand-50 min-h-48"><figcaption class="text-sm text-muted">Before: AI slop</figcaption></figure>
+      <figure class="card p-3 flex flex-col gap-2"><img src="/images/compare/engineered-desktop.png" alt="Engineered version of the Found items screen on desktop" class="w-full rounded-lg bg-brand-50 min-h-48"><figcaption class="text-sm text-muted">After: engineered</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-4">
+    <h2 class="text-2xl font-semibold">Main screen (phone)</h2>
+    <div class="grid gap-5 grid-cols-2 max-w-2xl">
+      <figure class="card p-3 flex flex-col gap-2"><img src="/images/compare/slop-phone.png" alt="AI slop version on a phone" class="w-full rounded-lg bg-brand-50 min-h-48"><figcaption class="text-sm text-muted">Before</figcaption></figure>
+      <figure class="card p-3 flex flex-col gap-2"><img src="/images/compare/engineered-phone.png" alt="Engineered version on a phone" class="w-full rounded-lg bg-brand-50 min-h-48"><figcaption class="text-sm text-muted">After</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-4">
+    <h2 class="text-2xl font-semibold">Feature: submitting a claim</h2>
+    <div class="card table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Area</th><th>AI slop (ai-slop/ folder)</th><th>Engineered (this system)</th></tr></thead>
+        <tbody>
+          <tr><td>Code structure</td><td>Fill in after testing</td><td>Routes, controllers, services and models in separate modules</td></tr>
+          <tr><td>Readability</td><td>Fill in</td><td>Small named functions such as scoreClaim and canTransition</td></tr>
+          <tr><td>Validation</td><td>Fill in</td><td>validateClaimInput on the server plus browser checks; 400 with a clear message</td></tr>
+          <tr><td>Error handling</td><td>Fill in</td><td>One error middleware; every error is { "error": "..." }</td></tr>
+          <tr><td>Security</td><td>Fill in</td><td>Role checks, hashed passwords, private details hidden from claimants, keys only in .env</td></tr>
+          <tr><td>Accessibility</td><td>Fill in</td><td>Labels on every field, visible focus, 44px targets, contrast checked</td></tr>
+          <tr><td>Responsiveness</td><td>Fill in</td><td>Grid layouts that stack on phones; tables scroll inside their box</td></tr>
+          <tr><td>Performance</td><td>Fill in</td><td>Paged item list, QR codes cached, emails sent in the background</td></tr>
+          <tr><td>Tests</td><td>Fill in (number failing)</td><td>All npm test cases pass</td></tr>
+          <tr><td>Documentation</td><td>Fill in</td><td>README, endpoint table and this architecture page</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

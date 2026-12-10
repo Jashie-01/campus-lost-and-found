@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claims · PSU Lost &amp; Found</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="min-h-screen flex flex-col">
+<header id="site-header" class="bg-brand-900 min-h-14"></header>
+<main class="mx-auto w-full max-w-6xl px-5 py-8 flex-1">
+<div class="flex flex-col gap-6">
+  <div>
+    <h1 class="text-3xl font-bold mb-1.5">Claims</h1>
+    <p class="text-muted">Review ownership answers, approve or reject claims, and release items by claim code.</p>
+  </div>
+  <div id="summary" class="grid gap-3 grid-cols-2 md:grid-cols-4"></div>
+  <form id="release-form" class="card p-4 flex flex-wrap items-end gap-3" novalidate>
+    <label class="field flex-1 min-w-56">Release an item: enter the owner's claim code<input class="input uppercase" name="claimCode" placeholder="LF-1A2B3C4D" maxlength="11" autocomplete="off"></label>
+    <button class="btn-primary" type="submit">Release item</button>
+  </form>
+  <div id="message" hidden></div>
+  <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by status" id="tabs">
+    <button class="btn-outline" data-status="pending">Pending</button>
+    <button class="btn-outline" data-status="approved">Approved</button>
+    <button class="btn-outline" data-status="completed">Completed</button>
+    <button class="btn-outline" data-status="rejected">Rejected</button>
+    <button class="btn-outline" data-status="">All</button>
+  </div>
+  <div id="list" class="card table-wrap"><p class="p-4 text-muted">Loading…</p></div>
+</div>
+</main>
+<footer class="border-t border-line">
+  <div class="mx-auto max-w-6xl px-5 py-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+    <span>Campus Lost-and-Found Tracker · ELEC3 case study</span>
+    <a class="link" href="/architecture">System architecture</a>
+    <a class="link" href="/compare">AI slop vs. engineered</a>
+  </div>
+</footer>
+<script type="module" src="/js/staff-claims.js"></script>
+</body>
+</html>

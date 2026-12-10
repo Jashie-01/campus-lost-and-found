@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Found items · PSU Lost &amp; Found</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="min-h-screen flex flex-col">
+<header id="site-header" class="bg-brand-900 min-h-14"></header>
+<main class="mx-auto w-full max-w-6xl px-5 py-8 flex-1">
+<div class="flex flex-col gap-6">
+  <div>
+    <h1 class="text-3xl font-bold mb-1.5">Found items</h1>
+    <p class="text-muted max-w-2xl">Items turned in to the Security Office. To claim one, answer its ownership questions. Staff check your answers before anything is released.</p>
+  </div>
+  <form id="filters" class="card p-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_auto] items-end" role="search">
+    <label class="field">Search<input class="input" type="search" name="q" placeholder="e.g. black umbrella" maxlength="80"></label>
+    <label class="field">Category<select class="input" name="category"><option value="">All categories</option></select></label>
+    <label class="field">Location<select class="input" name="location"><option value="">All locations</option></select></label>
+    <label class="field">Found from<input class="input" type="date" name="from"></label>
+    <label class="field">Found until<input class="input" type="date" name="to"></label>
+    <div class="flex gap-2"><button class="btn-primary" type="submit">Search</button><button class="btn-outline" type="reset">Clear</button></div>
+  </form>
+  <div id="message" hidden></div>
+  <p id="count" class="text-sm text-muted" aria-live="polite">Loading items…</p>
+  <div id="grid" class="grid gap-5 grid-cols-[repeat(auto-fill,minmax(240px,1fr))]"></div>
+  <nav id="pager" class="flex items-center justify-center gap-3" aria-label="Pages"></nav>
+</div>
+</main>
+<footer class="border-t border-line">
+  <div class="mx-auto max-w-6xl px-5 py-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+    <span>Campus Lost-and-Found Tracker · ELEC3 case study</span>
+    <a class="link" href="/architecture">System architecture</a>
+    <a class="link" href="/compare">AI slop vs. engineered</a>
+  </div>
+</footer>
+<script type="module" src="/js/browse.js"></script>
+</body>
+</html>

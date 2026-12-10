@@ -1,0 +1,591 @@
+
+> campus-lost-and-found@1.0.0 test
+> node --test
+
+TAP version 13
+# Subtest: agingBucket
+    # Subtest: puts days into the right group
+    ok 1 - puts days into the right group
+      ---
+      duration_ms: 0.497697
+      type: 'test'
+      ...
+    # Subtest: boundary: 30/31, 60/61 and 90/91 days
+    ok 2 - boundary: 30/31, 60/61 and 90/91 days
+      ---
+      duration_ms: 0.146135
+      type: 'test'
+      ...
+    # Subtest: rejects negative or non-whole days
+    ok 3 - rejects negative or non-whole days
+      ---
+      duration_ms: 0.539903
+      type: 'test'
+      ...
+    1..3
+ok 1 - agingBucket
+  ---
+  duration_ms: 2.887505
+  type: 'suite'
+  ...
+# Subtest: buildAgingReport
+    # Subtest: counts buckets, sorts oldest first and flags donation
+    ok 1 - counts buckets, sorts oldest first and flags donation
+      ---
+      duration_ms: 1.183956
+      type: 'test'
+      ...
+    # Subtest: boundary: an empty list gives zeros
+    ok 2 - boundary: an empty list gives zeros
+      ---
+      duration_ms: 0.133513
+      type: 'test'
+      ...
+    1..2
+ok 2 - buildAgingReport
+  ---
+  duration_ms: 1.522643
+  type: 'suite'
+  ...
+# (node:1294) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: auth
+    # Subtest: POST /api/auth/register creates a user (201)
+    ok 1 - POST /api/auth/register creates a user (201)
+      ---
+      duration_ms: 77.65456
+      type: 'test'
+      ...
+    # Subtest: register rejects a duplicate email (409) and bad input (400)
+    ok 2 - register rejects a duplicate email (409) and bad input (400)
+      ---
+      duration_ms: 12.452876
+      type: 'test'
+      ...
+    # Subtest: login with a wrong password returns 401
+    ok 3 - login with a wrong password returns 401
+      ---
+      duration_ms: 84.408125
+      type: 'test'
+      ...
+    # Subtest: protected routes need a login (401)
+    ok 4 - protected routes need a login (401)
+      ---
+      duration_ms: 6.995643
+      type: 'test'
+      ...
+    1..4
+ok 3 - auth
+  ---
+  duration_ms: 628.552762
+  type: 'suite'
+  ...
+# Subtest: items
+    # Subtest: GET /api/items lists claimable items without private details
+    ok 1 - GET /api/items lists claimable items without private details
+      ---
+      duration_ms: 9.627796
+      type: 'test'
+      ...
+    # Subtest: search filter narrows the list
+    ok 2 - search filter narrows the list
+      ---
+      duration_ms: 11.911535
+      type: 'test'
+      ...
+    # Subtest: GET /api/items/:id returns 404 for a missing item and 400 for a bad id
+    ok 3 - GET /api/items/:id returns 404 for a missing item and 400 for a bad id
+      ---
+      duration_ms: 12.078262
+      type: 'test'
+      ...
+    # Subtest: POST /api/items validates input (400)
+    ok 4 - POST /api/items validates input (400)
+      ---
+      duration_ms: 5.870598
+      type: 'test'
+      ...
+    # Subtest: staff create (201), edit (200) and delete (204) an item; students cannot delete (403)
+    ok 5 - staff create (201), edit (200) and delete (204) an item; students cannot delete (403)
+      ---
+      duration_ms: 16.331833
+      type: 'test'
+      ...
+    # Subtest: PATCH status refuses an invalid change (409)
+    ok 6 - PATCH status refuses an invalid change (409)
+      ---
+      duration_ms: 6.727062
+      type: 'test'
+      ...
+    1..6
+ok 4 - items
+  ---
+  duration_ms: 65.442773
+  type: 'suite'
+  ...
+# Subtest: claim workflow
+    # Subtest: a faculty member submits a claim (201) and cannot submit twice (409)
+    ok 1 - a faculty member submits a claim (201) and cannot submit twice (409)
+      ---
+      duration_ms: 14.189038
+      type: 'test'
+      ...
+    # Subtest: claims with missing answers are rejected (400)
+    ok 2 - claims with missing answers are rejected (400)
+      ---
+      duration_ms: 12.239178
+      type: 'test'
+      ...
+    # Subtest: staff cannot submit claims and students cannot decide (403)
+    ok 3 - staff cannot submit claims and students cannot decide (403)
+      ---
+      duration_ms: 8.445976
+      type: 'test'
+      ...
+    # Subtest: staff see the match score and approve the claim
+    ok 4 - staff see the match score and approve the claim
+      ---
+      duration_ms: 27.455225
+      type: 'test'
+      ...
+    # Subtest: the owner gets a QR code (goQR mocked)
+    ok 5 - the owner gets a QR code (goQR mocked)
+      ---
+      duration_ms: 8.42672
+      type: 'test'
+      ...
+# [email] simulated: Your claim for "Scientific calculator" was approved
+    # Subtest: releasing with an unknown code is 404, a bad code is 400, the right code releases the item
+    ok 6 - releasing with an unknown code is 404, a bad code is 400, the right code releases the item
+      ---
+      duration_ms: 24.398643
+      type: 'test'
+      ...
+    # Subtest: another user cannot see someone else's claim (404)
+    ok 7 - another user cannot see someone else's claim (404)
+      ---
+      duration_ms: 5.039748
+      type: 'test'
+      ...
+    1..7
+ok 5 - claim workflow
+  ---
+  duration_ms: 100.989853
+  type: 'suite'
+  ...
+# Subtest: reports and errors
+    # Subtest: staff get the aging report; students get 403
+    ok 1 - staff get the aging report; students get 403
+      ---
+      duration_ms: 11.421129
+      type: 'test'
+      ...
+    # Subtest: unknown API routes return a JSON 404
+    ok 2 - unknown API routes return a JSON 404
+      ---
+      duration_ms: 4.684268
+      type: 'test'
+      ...
+    # Subtest: invalid JSON returns a clean 400
+    ok 3 - invalid JSON returns a clean 400
+      ---
+      duration_ms: 9.552151
+      type: 'test'
+      ...
+    1..3
+ok 6 - reports and errors
+  ---
+  duration_ms: 26.027415
+  type: 'suite'
+  ...
+# Subtest: scoreClaim
+    # Subtest: gives a high score when the answers match the private details
+    ok 1 - gives a high score when the answers match the private details
+      ---
+      duration_ms: 1.412423
+      type: 'test'
+      ...
+    # Subtest: gives a low score for unrelated answers
+    ok 2 - gives a low score for unrelated answers
+      ---
+      duration_ms: 0.656259
+      type: 'test'
+      ...
+    # Subtest: boundary: no private details means score 0 and nothing to compare
+    ok 3 - boundary: no private details means score 0 and nothing to compare
+      ---
+      duration_ms: 0.989582
+      type: 'test'
+      ...
+    # Subtest: accepts { question, answer } objects
+    ok 4 - accepts { question, answer } objects
+      ---
+      duration_ms: 0.245041
+      type: 'test'
+      ...
+    # Subtest: rejects answers that are not an array
+    ok 5 - rejects answers that are not an array
+      ---
+      duration_ms: 0.629914
+      type: 'test'
+      ...
+    1..5
+ok 7 - scoreClaim
+  ---
+  duration_ms: 6.812602
+  type: 'suite'
+  ...
+# Subtest: scoreLabel
+    # Subtest: labels strong, partial and weak scores at the boundaries
+    ok 1 - labels strong, partial and weak scores at the boundaries
+      ---
+      duration_ms: 0.269672
+      type: 'test'
+      ...
+    1..1
+ok 8 - scoreLabel
+  ---
+  duration_ms: 0.535819
+  type: 'suite'
+  ...
+# Subtest: getQrPng (goQR)
+    # Subtest: resolves with PNG bytes and caches the result
+    ok 1 - resolves with PNG bytes and caches the result
+      ---
+      duration_ms: 43.507901
+      type: 'test'
+      ...
+    # Subtest: rejects with a friendly 502 when the service is down
+    ok 2 - rejects with a friendly 502 when the service is down
+      ---
+      duration_ms: 1.219658
+      type: 'test'
+      ...
+    # Subtest: rejects when the service answers with an error status
+    ok 3 - rejects when the service answers with an error status
+      ---
+      duration_ms: 1.110102
+      type: 'test'
+      ...
+    # Subtest: rejects empty text without calling the API
+    ok 4 - rejects empty text without calling the API
+      ---
+      duration_ms: 0.673334
+      type: 'test'
+      ...
+    1..4
+ok 9 - getQrPng (goQR)
+  ---
+  duration_ms: 47.960592
+  type: 'suite'
+  ...
+# Subtest: sendEmail (Resend)
+    # Subtest: calls the Resend API when a key is set
+    ok 1 - calls the Resend API when a key is set
+      ---
+      duration_ms: 1.259552
+      type: 'test'
+      ...
+    # Subtest: rejects when the email API fails
+    ok 2 - rejects when the email API fails
+      ---
+      duration_ms: 0.631287
+      type: 'test'
+      ...
+    # Subtest: rejects without a recipient
+    ok 3 - rejects without a recipient
+      ---
+      duration_ms: 0.416791
+      type: 'test'
+      ...
+    1..3
+ok 10 - sendEmail (Resend)
+  ---
+  duration_ms: 2.724948
+  type: 'suite'
+  ...
+# Subtest: canTransition
+    # Subtest: allows the normal claim path
+    ok 1 - allows the normal claim path
+      ---
+      duration_ms: 0.90125
+      type: 'test'
+      ...
+    # Subtest: blocks skipping steps and leaving final states
+    ok 2 - blocks skipping steps and leaving final states
+      ---
+      duration_ms: 0.355543
+      type: 'test'
+      ...
+    # Subtest: boundary: unknown statuses are never allowed
+    ok 3 - boundary: unknown statuses are never allowed
+      ---
+      duration_ms: 1.774811
+      type: 'test'
+      ...
+    1..3
+ok 11 - canTransition
+  ---
+  duration_ms: 4.394157
+  type: 'suite'
+  ...
+# Subtest: manualNextStatuses
+    # Subtest: staff can receive a reported item or donate an item in custody
+    ok 1 - staff can receive a reported item or donate an item in custody
+      ---
+      duration_ms: 1.072403
+      type: 'test'
+      ...
+    # Subtest: claim statuses cannot be changed by hand
+    ok 2 - claim statuses cannot be changed by hand
+      ---
+      duration_ms: 0.24797
+      type: 'test'
+      ...
+    # Subtest: boundary: unknown status gives no options
+    ok 3 - boundary: unknown status gives no options
+      ---
+      duration_ms: 0.21151
+      type: 'test'
+      ...
+    1..3
+ok 12 - manualNextStatuses
+  ---
+  duration_ms: 1.853729
+  type: 'suite'
+  ...
+# Subtest: normalize
+    # Subtest: lowercases, removes punctuation and extra spaces
+    ok 1 - lowercases, removes punctuation and extra spaces
+      ---
+      duration_ms: 1.135622
+      type: 'test'
+      ...
+    # Subtest: returns an empty string for non-strings
+    ok 2 - returns an empty string for non-strings
+      ---
+      duration_ms: 0.376245
+      type: 'test'
+      ...
+    # Subtest: boundary: empty string stays empty
+    ok 3 - boundary: empty string stays empty
+      ---
+      duration_ms: 0.182063
+      type: 'test'
+      ...
+    1..3
+ok 13 - normalize
+  ---
+  duration_ms: 2.93128
+  type: 'suite'
+  ...
+# Subtest: keywords
+    # Subtest: keeps meaningful unique words and stems plurals
+    ok 1 - keeps meaningful unique words and stems plurals
+      ---
+      duration_ms: 1.243776
+      type: 'test'
+      ...
+    # Subtest: drops stopwords and short words
+    ok 2 - drops stopwords and short words
+      ---
+      duration_ms: 0.349522
+      type: 'test'
+      ...
+    # Subtest: boundary: keeps numbers of any length
+    ok 3 - boundary: keeps numbers of any length
+      ---
+      duration_ms: 0.22583
+      type: 'test'
+      ...
+    1..3
+ok 14 - keywords
+  ---
+  duration_ms: 2.226809
+  type: 'suite'
+  ...
+# Subtest: isBlank
+    # Subtest: detects blank and non-blank text
+    ok 1 - detects blank and non-blank text
+      ---
+      duration_ms: 0.336477
+      type: 'test'
+      ...
+    1..1
+ok 15 - isBlank
+  ---
+  duration_ms: 0.759711
+  type: 'suite'
+  ...
+# Subtest: toCsv
+    # Subtest: builds a header and rows
+    ok 1 - builds a header and rows
+      ---
+      duration_ms: 0.500915
+      type: 'test'
+      ...
+    # Subtest: quotes cells with commas and quotes
+    ok 2 - quotes cells with commas and quotes
+      ---
+      duration_ms: 0.373903
+      type: 'test'
+      ...
+    # Subtest: boundary: no rows gives only the header
+    ok 3 - boundary: no rows gives only the header
+      ---
+      duration_ms: 0.380707
+      type: 'test'
+      ...
+    1..3
+ok 16 - toCsv
+  ---
+  duration_ms: 1.604272
+  type: 'suite'
+  ...
+# Subtest: daysBetween
+    # Subtest: counts whole days
+    ok 1 - counts whole days
+      ---
+      duration_ms: 0.394231
+      type: 'test'
+      ...
+    # Subtest: throws on an invalid date
+    ok 2 - throws on an invalid date
+      ---
+      duration_ms: 0.58201
+      type: 'test'
+      ...
+    # Subtest: boundary: a future date gives 0, not a negative number
+    ok 3 - boundary: a future date gives 0, not a negative number
+      ---
+      duration_ms: 0.230307
+      type: 'test'
+      ...
+    1..3
+ok 17 - daysBetween
+  ---
+  duration_ms: 1.46499
+  type: 'suite'
+  ...
+# Subtest: validateRegister
+    # Subtest: accepts valid input and cleans the email
+    ok 1 - accepts valid input and cleans the email
+      ---
+      duration_ms: 1.165466
+      type: 'test'
+      ...
+    # Subtest: rejects a weak password and staff self-sign-up
+    ok 2 - rejects a weak password and staff self-sign-up
+      ---
+      duration_ms: 1.010764
+      type: 'test'
+      ...
+    # Subtest: boundary: password of exactly 8 characters is allowed
+    ok 3 - boundary: password of exactly 8 characters is allowed
+      ---
+      duration_ms: 0.181735
+      type: 'test'
+      ...
+    1..3
+ok 18 - validateRegister
+  ---
+  duration_ms: 3.36511
+  type: 'suite'
+  ...
+# Subtest: validateItemInput
+    # Subtest: accepts a valid item and converts ids to numbers
+    ok 1 - accepts a valid item and converts ids to numbers
+      ---
+      duration_ms: 0.505725
+      type: 'test'
+      ...
+    # Subtest: rejects a future date and lists every error
+    ok 2 - rejects a future date and lists every error
+      ---
+      duration_ms: 0.418701
+      type: 'test'
+      ...
+    # Subtest: boundary: today is allowed, a 3-character title is allowed
+    ok 3 - boundary: today is allowed, a 3-character title is allowed
+      ---
+      duration_ms: 0.230989
+      type: 'test'
+      ...
+    1..3
+ok 19 - validateItemInput
+  ---
+  duration_ms: 1.605381
+  type: 'suite'
+  ...
+# Subtest: validateClaimInput
+    # Subtest: pairs answers with questions
+    ok 1 - pairs answers with questions
+      ---
+      duration_ms: 3.058152
+      type: 'test'
+      ...
+    # Subtest: rejects a missing answer
+    ok 2 - rejects a missing answer
+      ---
+      duration_ms: 0.368554
+      type: 'test'
+      ...
+    # Subtest: boundary: a 1-character answer is too short, 2 is enough
+    ok 3 - boundary: a 1-character answer is too short, 2 is enough
+      ---
+      duration_ms: 0.308001
+      type: 'test'
+      ...
+    1..3
+ok 20 - validateClaimInput
+  ---
+  duration_ms: 4.383476
+  type: 'suite'
+  ...
+# Subtest: validateDecision
+    # Subtest: approve needs no notes
+    ok 1 - approve needs no notes
+      ---
+      duration_ms: 0.366712
+      type: 'test'
+      ...
+    # Subtest: reject needs a reason and unknown decisions fail
+    ok 2 - reject needs a reason and unknown decisions fail
+      ---
+      duration_ms: 0.345365
+      type: 'test'
+      ...
+    1..2
+ok 21 - validateDecision
+  ---
+  duration_ms: 0.904176
+  type: 'suite'
+  ...
+# Subtest: claim codes
+    # Subtest: generated codes have the LF-XXXXXXXX format and differ
+    ok 1 - generated codes have the LF-XXXXXXXX format and differ
+      ---
+      duration_ms: 0.583361
+      type: 'test'
+      ...
+    # Subtest: rejects badly formed codes
+    ok 2 - rejects badly formed codes
+      ---
+      duration_ms: 0.256835
+      type: 'test'
+      ...
+    1..2
+ok 22 - claim codes
+  ---
+  duration_ms: 1.076397
+  type: 'suite'
+  ...
+1..22
+# tests 70
+# suites 22
+# pass 70
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1647.124638

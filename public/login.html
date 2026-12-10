@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in · PSU Lost &amp; Found</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="min-h-screen flex flex-col">
+<header id="site-header" class="bg-brand-900 min-h-14"></header>
+<main class="mx-auto w-full max-w-6xl px-5 py-8 flex-1">
+<div class="mx-auto max-w-md flex flex-col gap-6 pt-4">
+  <div>
+    <h1 class="text-3xl font-bold mb-1.5">Log in</h1>
+    <p class="text-muted">Use your campus account to search for and claim found items.</p>
+  </div>
+  <form id="login-form" class="card p-6 flex flex-col gap-4" novalidate>
+    <div id="message" hidden></div>
+    <label class="field">Email<input class="input" type="email" name="email" autocomplete="email" required></label>
+    <label class="field">Password<input class="input" type="password" name="password" autocomplete="current-password" required></label>
+    <button class="btn-primary" type="submit">Log in</button>
+    <p class="text-sm text-muted">No account yet? <a class="link" href="/register">Create one</a></p>
+  </form>
+  <details class="card p-4 text-sm">
+    <summary class="cursor-pointer font-medium">Sample test accounts</summary>
+    <p class="mt-2 text-muted">Password for all: <code>Password123</code></p>
+    <ul class="mt-1 text-muted list-disc pl-5">
+      <li>student@example.com</li><li>faculty@example.com</li><li>staff@example.com</li>
+    </ul>
+  </details>
+</div>
+</main>
+<footer class="border-t border-line">
+  <div class="mx-auto max-w-6xl px-5 py-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+    <span>Campus Lost-and-Found Tracker · ELEC3 case study</span>
+    <a class="link" href="/architecture">System architecture</a>
+    <a class="link" href="/compare">AI slop vs. engineered</a>
+  </div>
+</footer>
+<script type="module" src="/js/login.js"></script>
+</body>
+</html>

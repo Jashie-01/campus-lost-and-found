@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claim review · PSU Lost &amp; Found</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="min-h-screen flex flex-col">
+<header id="site-header" class="bg-brand-900 min-h-14"></header>
+<main class="mx-auto w-full max-w-6xl px-5 py-8 flex-1">
+<div class="flex flex-col gap-6">
+  <a class="link text-sm" href="/staff-claims">Back to claims</a>
+  <div id="message" hidden></div>
+  <div id="content" class="flex flex-col gap-6"><p class="text-muted">Loading claim…</p></div>
+</div>
+</main>
+<footer class="border-t border-line">
+  <div class="mx-auto max-w-6xl px-5 py-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+    <span>Campus Lost-and-Found Tracker · ELEC3 case study</span>
+    <a class="link" href="/architecture">System architecture</a>
+    <a class="link" href="/compare">AI slop vs. engineered</a>
+  </div>
+</footer>
+<script type="module" src="/js/claim-review.js"></script>
+</body>
+</html>

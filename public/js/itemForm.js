@@ -1,0 +1,51 @@
+// Shared by the "Report found item" and "Edit item" pages.
+import { api, loadLookups, options, showMessage, today } from './common.js';
+
+export async function setupItemForm(form, item = null) {
+  const { categories, locations } = await loadLookups();
+  form.categoryId.innerHTML = options(categories, item?.category_id, 'Choose a category');
+  form.locationId.innerHTML = options(locations, item?.location_id, 'Choose a location');
+  form.dateFound.max = today();
+  form.dateFound.value = item?.date_found ?? today();
+  if (item) {
+    form.title.value = item.title;
+    form.description.value = item.description;
+    form.privateDetails.value = item.private_details ?? '';
+  }
+}
+
+// Checks the form in the browser first (the server checks again).
+export function clientErrors(form) {
+  const errors = [];
+  if (form.title.value.trim().length < 3) errors.push('Title must be at least 3 characters.');
+  if (!form.categoryId.value) errors.push('Choose a category.');
+  if (!form.locationId.value) errors.push('Choose the location where it was found.');
+  if (!form.dateFound.value) errors.push('Enter the date found.');
+  else if (form.dateFound.value > today()) errors.push('Date found cannot be in the future.');
+  if (form.description.value.trim().length < 10) errors.push('Description must be at least 10 characters.');
+  const file = form.photo.files[0];
+  if (file && file.size > 3 * 1024 * 1024) errors.push('Photo must be 3 MB or smaller.');
+  return errors;
+}
+
+export async function submitItemForm(form, { method, url }) {
+  const message = form.querySelector('#message');
+  const errors = clientErrors(form);
+  if (errors.length) {
+    showMessage(message, errors.join(' '));
+    return null;
+  }
+  const button = form.querySelector('button[type=submit]');
+  const label = button.textContent;
+  button.disabled = true;
+  button.textContent = 'Saving…';
+  try {
+    return await api(url, { method, form: new FormData(form) });
+  } catch (err) {
+    showMessage(message, err.details ? err.details.join(' ') : err.message);
+    return null;
+  } finally {
+    button.disabled = false;
+    button.textContent = label;
+  }
+}
