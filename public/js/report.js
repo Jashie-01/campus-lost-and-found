@@ -5,7 +5,9 @@ const form = document.getElementById('item-form');
 const user = await requireUser();
 if (user.role === 'staff') {
   document.getElementById('heading').textContent = 'Log a found item';
-  document.getElementById('intro').textContent = 'Items you log go straight into custody and appear in the public list.';
+  const intro = document.getElementById('intro');
+  intro.textContent = 'Items you log go straight into custody and appear in the public list.';
+  intro.hidden = false;
 }
 await setupItemForm(form);
 
