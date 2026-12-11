@@ -77,8 +77,8 @@ export function showMessage(el, message, type = 'error') {
 export const hide = (el) => el && (el.hidden = true);
 
 const NAV = {
-  student: [['/', 'Found items'], ['/report', 'Report found item'], ['/my-claims', 'My claims']],
-  faculty: [['/', 'Found items'], ['/report', 'Report found item'], ['/my-claims', 'My claims']],
+  student: [['/', 'Found items'], ['/report', 'Report found item'], ['/my-claims', 'My Activities']],
+  faculty: [['/', 'Found items'], ['/report', 'Report found item'], ['/my-claims', 'My Activities']],
   staff: [['/staff-claims', 'Claims'], ['/staff-items', 'Items'], ['/aging', 'Aging report'], ['/report', 'Log item'], ['/', 'Public view']]
 };
 const ROLE_LABEL = { student: 'Student', faculty: 'Faculty', staff: 'Security staff' };
