@@ -8,7 +8,7 @@ const message = document.getElementById('message');
 let page = 1;
 
 const { statuses } = await api('/api/statuses');
-form.status.innerHTML = '<option value="">All statuses</option>' + statuses.map((s) => {
+form.status.innerHTML = '<option value="">All status</option>' + statuses.map((s) => {
   const label = s.value === 'in_custody' ? ITEM_STATUS.in_custody[0] : s.label;
   return `<option value="${s.value}">${escapeHtml(label)}</option>`;
 }).join('');
