@@ -19,8 +19,9 @@ const TRANSITIONS = {
   disposed: []
 };
 
-// Statuses a student or faculty member can see and claim from.
+// Statuses a student or faculty member can claim.
 export const CLAIMABLE_STATUSES = ['in_custody', 'claim_pending'];
+export const PUBLIC_STATUSES = ['reported', ...CLAIMABLE_STATUSES];
 // Statuses counted as "still unclaimed" for the aging report.
 export const UNCLAIMED_STATUSES = ['reported', 'in_custody', 'claim_pending'];
 

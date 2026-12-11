@@ -21,7 +21,7 @@ form.addEventListener('submit', async (e) => {
   await setupItemForm(form);
   showMessage(
     form.querySelector('#message'),
-    `Thank you! Item #${result.item.id} was reported. Please bring it to the Security Office; it will be listed once staff receive it.`,
+    `Thank you! Item #${result.item.id} was reported and is now listed in Found Items. Please bring it to the Security Office so staff can receive it.`,
     'success'
   );
 });

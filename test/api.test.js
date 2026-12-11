@@ -84,8 +84,27 @@ describe('items', () => {
     const res = await call('GET', '/api/items?limit=50', { token: tokens.student });
     assert.equal(res.status, 200);
     assert.ok(res.body.total >= 20);
-    assert.ok(res.body.items.every((i) => ['in_custody', 'claim_pending'].includes(i.status)));
+    assert.ok(res.body.items.every((i) => ['reported', 'in_custody', 'claim_pending'].includes(i.status)));
     assert.ok(res.body.items.every((i) => i.private_details === undefined));
+  });
+  test('a student report appears in Found Items but cannot be claimed until received', async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const created = await call('POST', '/api/items', {
+      token: tokens.student,
+      body: { title: 'Blue water bottle', description: 'Blue water bottle found by the library', categoryId: 10, locationId: 9, dateFound: today, privateDetails: 'Star sticker' }
+    });
+    assert.equal(created.status, 201);
+    assert.equal(created.body.item.status, 'reported');
+    assert.equal(created.body.item.private_details, undefined);
+
+    const list = await call('GET', '/api/items?limit=50', { token: tokens.faculty });
+    const listedItem = list.body.items.find((item) => item.id === created.body.item.id);
+    assert.equal(listedItem?.title, 'Blue water bottle');
+
+    const detail = await call('GET', `/api/items/${created.body.item.id}`, { token: tokens.faculty });
+    assert.equal(detail.status, 200);
+    assert.equal(detail.body.item.private_details, undefined);
+    assert.equal(detail.body.can_claim, false);
   });
   test('search filter narrows the list', async () => {
     const res = await call('GET', '/api/items?q=umbrella', { token: tokens.student });

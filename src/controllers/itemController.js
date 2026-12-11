@@ -4,7 +4,7 @@ import { listClaims, findActiveClaim } from '../models/claimModel.js';
 import { logActivity, listActivity } from '../models/activityModel.js';
 import { validateItemInput } from '../services/validation.js';
 import { savePhoto } from '../services/photoStorage.js';
-import { CLAIMABLE_STATUSES, ITEM_STATUSES, canTransition, isValidStatus, manualNextStatuses } from '../services/itemStatus.js';
+import { CLAIMABLE_STATUSES, ITEM_STATUSES, PUBLIC_STATUSES, canTransition, isValidStatus, manualNextStatuses } from '../services/itemStatus.js';
 import { isStaff } from '../middleware/auth.js';
 import { badRequest, conflict, notFound } from '../utils/httpError.js';
 import { parseId, withoutKeys } from './helpers.js';
@@ -27,7 +27,7 @@ export async function listItems(req, res) {
   if (isStaff(req.user)) {
     statuses = status ? [status] : undefined;
   } else {
-    statuses = status && CLAIMABLE_STATUSES.includes(status) ? [status] : CLAIMABLE_STATUSES;
+    statuses = status && PUBLIC_STATUSES.includes(status) ? [status] : PUBLIC_STATUSES;
   }
   if (statuses && !statuses.every(isValidStatus)) throw badRequest('Unknown status filter.');
 
@@ -74,7 +74,7 @@ export async function getItem(req, res) {
   }
 
   const myClaim = await findActiveClaim(id, req.user.id);
-  const visible = CLAIMABLE_STATUSES.includes(item.status) || item.reported_by === req.user.id || Boolean(myClaim);
+  const visible = PUBLIC_STATUSES.includes(item.status) || item.reported_by === req.user.id || Boolean(myClaim);
   if (!visible) throw notFound('Item not found.');
   res.json({
     item: withoutKeys(item, PRIVATE),

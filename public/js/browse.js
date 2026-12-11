@@ -21,7 +21,7 @@ function card(item) {
       </div>
       <h2 class="text-[17px] font-semibold font-sans">${escapeHtml(item.title)}</h2>
       <p class="text-sm text-muted flex-1">Found at ${escapeHtml(item.location)} on ${formatDate(item.date_found)}</p>
-      <a class="btn-primary mt-1" href="/item?id=${item.id}">${user.role === 'staff' ? 'View details' : 'View and claim'}</a>
+      <a class="btn-primary mt-1" href="/item?id=${item.id}">${user.role === 'staff' || item.status === 'reported' ? 'View details' : 'View and claim'}</a>
     </div>
   </article>`;
 }
