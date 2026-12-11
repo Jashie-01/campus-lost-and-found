@@ -27,6 +27,25 @@ export async function api(path, { method = 'GET', body, form } = {}) {
   return data;
 }
 
+export function setupPasswordToggle(form) {
+  form.querySelectorAll('[data-password-toggle]').forEach((toggle) => {
+    const input = form.elements.namedItem(toggle.getAttribute('aria-controls'));
+    const eye = toggle.querySelector('[data-password-eye]');
+    const eyeOff = toggle.querySelector('[data-password-eye-off]');
+
+    toggle.addEventListener('click', () => {
+      const showPassword = input.type === 'password';
+      const label = showPassword ? 'Hide password' : 'Show password';
+      input.type = showPassword ? 'text' : 'password';
+      toggle.setAttribute('aria-label', label);
+      toggle.title = label;
+      toggle.setAttribute('aria-pressed', String(showPassword));
+      eye.hidden = showPassword;
+      eyeOff.hidden = !showPassword;
+    });
+  });
+}
+
 export const escapeHtml = (value) =>
   String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 

@@ -1,9 +1,10 @@
-import { api, showMessage, param, renderPublicHeader } from './common.js';
+import { api, showMessage, param, renderPublicHeader, setupPasswordToggle } from './common.js';
 
 renderPublicHeader();
 
 const form = document.getElementById('login-form');
 const message = document.getElementById('message');
+setupPasswordToggle(form);
 
 // Already logged in? Go straight in.
 api('/api/auth/me')
@@ -17,7 +18,7 @@ function goHome(user) {
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const button = form.querySelector('button');
+  const button = form.querySelector('button[type="submit"]');
   button.disabled = true;
   button.textContent = 'Logging in…';
   try {

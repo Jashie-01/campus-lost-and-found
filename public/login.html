@@ -19,7 +19,16 @@
   <form id="login-form" class="card p-6 flex flex-col gap-4" novalidate>
     <div id="message" hidden></div>
     <label class="field">Email<input class="input" type="email" name="email" autocomplete="email" required></label>
-    <label class="field">Password<input class="input" type="password" name="password" autocomplete="current-password" required></label>
+    <div class="field">
+      <label for="login-password">Password</label>
+      <div class="relative">
+        <input id="login-password" class="input pr-12" type="password" name="password" autocomplete="current-password" required>
+        <button class="absolute inset-y-0 right-0 flex min-h-11 items-center px-3 text-muted hover:text-ink" type="button" data-password-toggle aria-controls="login-password" aria-label="Show password" aria-pressed="false" title="Show password">
+          <svg data-password-eye aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          <svg data-password-eye-off aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" hidden><path d="m3 3 18 18"></path><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a14.8 14.8 0 0 1-3.1 3.9"></path><path d="M6.6 6.6C3.6 8.3 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.1-.8"></path></svg>
+        </button>
+      </div>
+    </div>
     <button class="btn-primary" type="submit">Log in</button>
     <p class="text-sm text-muted">No account yet? <a class="link" href="/register">Create one</a></p>
   </form>
