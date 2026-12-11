@@ -28,7 +28,7 @@ function claimPanel(data) {
     return `<section class="card p-5 flex flex-col gap-3 self-start">
       <h2 class="text-xl font-semibold">Your claim</h2>
       <p>${badge(CLAIM_STATUS, myClaim.status)}</p>
-      <p class="text-sm text-muted">Track it and get your claim code on <a class="link" href="/my-claims">My Activities</a>.</p>
+      <p class="text-sm text-muted">Track it and get your claim code on <a class="link" href="/my-claims">My claims</a>.</p>
     </section>`;
   }
   if (!canClaim) {
@@ -106,7 +106,7 @@ function wire(data) {
     button.textContent = 'Submitting…';
     try {
       await api(`/api/items/${data.item.id}/claims`, { method: 'POST', body: { answers, lostDetails: claimForm.lostDetails.value } });
-      showMessage(message, 'Claim submitted. Staff will review your answers; check My Activities for updates.', 'success');
+      showMessage(message, 'Claim submitted. Staff will review your answers; check My claims for updates.', 'success');
       load();
     } catch (err) {
       showMessage(formMessage, err.message);

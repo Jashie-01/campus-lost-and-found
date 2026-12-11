@@ -34,7 +34,7 @@ ELEC3 Node.js Case Study (CS-02) · Pangasinan State University · BSIT IV · SY
 |---|---|
 | Found items with search and filters (category, location, date range), paging | ![Found items](docs/screenshots/found-items.png) |
 | Item page with ownership questions picked by category | ![Claim form](docs/screenshots/claim-form.png) |
-| My Activities: claim status, rejection reason, claim code, QR code, and reported items | ![My Activities](docs/screenshots/my-claims.png) |
+| My claims: status, rejection reason, claim code and QR code | ![My claims](docs/screenshots/my-claims.png) |
 | Staff claims dashboard with counts and release-by-code | ![Staff claims](docs/screenshots/staff-claims.png) |
 | Claim review: answers next to private details, matched words highlighted, advisory match score | ![Claim review](docs/screenshots/claim-review.png) |
 | Items management: status changes, edit, delete, activity log | ![Items](docs/screenshots/staff-items.png) |
@@ -132,7 +132,7 @@ All endpoints return JSON. Errors always look like `{ "error": "message" }` (plu
 | PATCH | `/api/items/:id/status` | Change status by hand (receive, donate, dispose) | `{ "status": "in_custody" }` | `200 { "item": {...} }` | Staff |
 | DELETE | `/api/items/:id` | Delete item and its claims | none | `204` | Staff |
 | POST | `/api/items/:id/claims` | Submit a claim | `{ "answers": ["...", "...", "..."], "lostDetails": "..." }` | `201 { "claim": { "id": 26, "status": "pending" } }` | Student, faculty |
-| GET | `/api/claims` | My Activities (staff: all claims). Query: `status` | none | `200 { "claims": [...] }` | Logged in |
+| GET | `/api/claims` | My claims (staff: all). Query: `status` | none | `200 { "claims": [...] }` | Logged in |
 | GET | `/api/claims/:id` | Claim; staff also get item private details and match | none | `200 { "claim": {...}, "item": {...}, "match": { "score": 82 } }` | Owner, staff |
 | PATCH | `/api/claims/:id/decision` | Approve or reject | `{ "decision": "approve" }` or `{ "decision": "reject", "notes": "..." }` | `200 { "claim": { "status": "approved", "claim_code": "LF-1A2B3C4D" } }` | Staff |
 | POST | `/api/claims/release` | Release item by claim code | `{ "claimCode": "LF-1A2B3C4D" }` | `200 { "claim": { "status": "completed" } }` | Staff |
@@ -151,11 +151,11 @@ Status codes used: 200, 201, 204, 400 (validation), 401 (not logged in), 403 (wr
 
 | API | Link | Used for | Key needed | Status |
 |---|---|---|---|---|
-| goQR | https://goqr.me/api/ | QR image of the claim code in My Activities | No | Live |
+| goQR | https://goqr.me/api/ | QR image of the claim code on My claims | No | Live |
 | Cloudinary (free tier) | https://cloudinary.com/documentation/image_upload_api_reference | Storing item photos | Yes (`CLOUDINARY_*`) | Inactive until keys are added; photos are saved to `public/uploads` instead |
 | Resend (free tier) | https://resend.com/docs/api-reference/emails/send-email | Email when a claim is approved or rejected | Yes (`RESEND_API_KEY`) | Simulated (written to `logs/emails.log`) until a key is added |
 
-All calls are made from the server with a 5-second (photos: 15-second) timeout. Failures return a friendly message and never crash the app; if goQR is down, My Activities shows the text code instead. QR images are cached in memory. **Payments:** none; this system does not collect money.
+All calls are made from the server with a 5-second (photos: 15-second) timeout. Failures return a friendly message and never crash the app; if goQR is down, My claims shows the text code instead. QR images are cached in memory. **Payments:** none; this system does not collect money.
 
 ## 9. Installation and run
 

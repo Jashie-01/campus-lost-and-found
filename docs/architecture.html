@@ -32,7 +32,7 @@
       <p class="text-sm">Render free web service runs <code>npm start</code>; GitHub repository; Neon free PostgreSQL. <span class="chip bg-brand-50 text-brand-900">Live</span></p></li>
     <li class="text-center text-sm text-muted dark:text-[#b8c2bd]">HTML · CSS · JS files</li>
     <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><h3 class="font-semibold mb-1">3. Frontend</h3>
-      <p class="text-sm">Static pages in <code>public/</code>: Found items, Item and claim form, Report found item, My Activities (claims, claim code + QR, and reported items), Staff claims, Claim review, Items, Edit item, Aging report, Architecture, Compare. Tailwind CSS (built to <code>public/css/app.css</code>), vanilla ES modules calling the API with <code>fetch</code>. <span class="chip bg-brand-50 text-brand-900">Live</span></p></li>
+      <p class="text-sm">Static pages in <code>public/</code>: Found items, Item and claim form, Report found item, My claims (claim code + QR), Staff claims, Claim review, Items, Edit item, Aging report, Architecture, Compare. Tailwind CSS (built to <code>public/css/app.css</code>), vanilla ES modules calling the API with <code>fetch</code>. <span class="chip bg-brand-50 text-brand-900">Live</span></p></li>
     <li class="text-center text-sm text-muted dark:text-[#b8c2bd]">HTTPS · JSON · httpOnly JWT cookie</li>
     <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><h3 class="font-semibold mb-1">4. Backend (Node.js 22, Express 5, ES Modules)</h3>
       <p class="text-sm">Middleware in order: helmet → cors → cookie-parser → express.json → requestLogger (custom) → routes → requireAuth / requireRole (custom) → multer (photo upload) → errorHandler. Routes: <code>/api/auth</code>, <code>/api/items</code>, <code>/api/claims</code>, <code>/api/reports</code>, lookups. Controllers call services: validation, claimMatching (score), itemStatus (status rules), aging, claimCode (crypto), qr, photoStorage, email, events (EventEmitter). <span class="chip bg-brand-50 text-brand-900">Live</span></p></li>
@@ -76,7 +76,7 @@
       <li><code>PATCH /api/claims/:id/decision</code> with <code>approve</code>.</li>
       <li><code>generateClaimCode</code> (crypto) issues LF-XXXXXXXX; other pending claims are rejected; item becomes Awaiting pickup.</li>
       <li><code>claimEvents.emit('claim:approved')</code>; a listener sends the email in the background.</li>
-      <li>Owner opens My Activities; <code>GET /api/claims/:id/qr</code> fetches the QR from goQR (cached).</li>
+      <li>Owner opens My claims; <code>GET /api/claims/:id/qr</code> fetches the QR from goQR (cached).</li>
       <li>At the office, staff enter the code: <code>POST /api/claims/release</code> marks the claim completed and the item released.</li>
     </ol>
   </div>

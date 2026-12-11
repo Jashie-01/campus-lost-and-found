@@ -24,7 +24,7 @@ async function load() {
     const [{ claims }, { items }] = await Promise.all([api('/api/claims'), api('/api/items/mine')]);
     claimsEl.innerHTML = claims.length
       ? claims.map(claimCard).join('')
-      : '<p class="card p-5 text-muted">You have no claims yet. <a class="link" href="#reports-heading">My Activities</a>.</p>';
+      : '<p class="card p-5 text-muted">You have no claims yet. <a class="link" href="/">Browse found items</a>.</p>';
     // goQR may be down: fall back to the text code that is already on the card.
     claimsEl.querySelectorAll('img.qr').forEach((img) =>
       img.addEventListener('error', () => {
