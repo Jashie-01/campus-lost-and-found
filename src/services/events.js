@@ -19,7 +19,7 @@ claimEvents.on('claim:approved', ({ claim, item, claimant }) => {
   notify({
     to: claimant.email,
     subject: `Your claim for "${item.title}" was approved`,
-    text: `Hi ${claimant.name},\n\nYour claim was approved. Bring a valid ID to the Security Office and show this claim code: ${claim.claim_code}\n\nYou can also open My claims at ${config.appUrl}/my-claims to show the QR code.\n\nCampus Lost and Found`
+    text: `Hi ${claimant.name},\n\nYour claim was approved. Bring a valid ID to the Security Office and show this claim code: ${claim.claim_code}\n\nYou can also open My Activities at ${config.appUrl}/my-claims to show the QR code.\n\nCampus Lost and Found`
   });
 });
 
