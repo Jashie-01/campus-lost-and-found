@@ -14,9 +14,8 @@
 <div class="flex flex-col gap-6">
   <div>
     <h1 class="text-3xl font-bold mb-1.5">Found items</h1>
-    
   </div>
-  <form id="filters" class="card p-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_auto] items-end" role="search">
+  <form id="filters" class="card p-4 grid gap-3 sm:grid-cols-2 lg:gap-x-2 lg:grid-cols-[minmax(10rem,2fr)_minmax(9.5rem,1fr)_minmax(9.5rem,1fr)_minmax(8.75rem,0.8fr)_minmax(8.75rem,0.8fr)_auto] items-end" role="search">
     <label class="field">Search<input class="input" type="search" name="q" placeholder="e.g. black umbrella" maxlength="80"></label>
     <label class="field">Category<select class="input" name="category"><option value="">All categories</option></select></label>
     <label class="field">Location<select class="input" name="location"><option value="">All locations</option></select></label>
@@ -26,8 +25,10 @@
   </form>
   <div id="message" hidden></div>
   <p id="count" class="text-sm text-muted" aria-live="polite">Loading items…</p>
-  <div id="grid" class="grid gap-5 grid-cols-[repeat(auto-fill,minmax(240px,1fr))]"></div>
-  <nav id="pager" class="flex items-center justify-center gap-3" aria-label="Pages"></nav>
+  <div class="flex flex-col">
+    <div id="grid" class="grid gap-5 grid-cols-[repeat(auto-fill,minmax(240px,1fr))]"></div>
+    <nav id="pager" class="mt-3 flex items-center justify-center gap-3" aria-label="Pages"></nav>
+  </div>
 </div>
 </main>
 <footer class="mt-auto border-t border-brand-100/20 bg-brand-900 text-white">

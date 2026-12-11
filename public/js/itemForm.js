@@ -5,6 +5,13 @@ export async function setupItemForm(form, item = null) {
   const { categories, locations } = await loadLookups();
   form.categoryId.innerHTML = options(categories, item?.category_id, 'Choose a category');
   form.locationId.innerHTML = options(locations, item?.location_id, 'Choose a location');
+  if (item?.location_id && !locations.some((location) => String(location.id) === String(item.location_id))) {
+    const currentLocation = document.createElement('option');
+    currentLocation.value = item.location_id;
+    currentLocation.textContent = `${item.location} (current location)`;
+    currentLocation.selected = true;
+    form.locationId.append(currentLocation);
+  }
   form.dateFound.max = today();
   form.dateFound.value = item?.date_found ?? today();
   if (item) {

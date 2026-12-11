@@ -109,7 +109,7 @@ function renderHeader(user) {
   const links = (NAV[user.role] || [])
     .map(([href, label]) => {
       const active = href === here;
-      return `<a href="${href}" class="inline-flex min-h-11 w-full items-center justify-center px-4 py-2 text-center text-brand-900 hover:font-semibold md:w-auto ${active ? 'font-semibold underline underline-offset-8 decoration-2 decoration-brand-400' : ''}" ${active ? 'aria-current="page"' : ''}>${label}</a>`;
+      return `<a href="${href}" class="inline-flex min-h-11 w-full items-center justify-center px-4 py-2 text-center text-brand-900 hover:font-semibold md:w-auto ${active ? 'font-semibold underline underline-offset-4' : ''}" ${active ? 'aria-current="page"' : ''}>${label}</a>`;
     })
     .join('');
   header.className = 'bg-brand-900 text-white';

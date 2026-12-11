@@ -1,8 +1,9 @@
 // Endpoint tests: start the real app on a random port with an in-memory SQLite database.
 import { describe, test, before, after, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { initDb, closeDb } from '../src/db/index.js';
-import { seedDatabase, SAMPLE_PASSWORD } from '../src/db/seed.js';
+import { initDb, closeDb, query, queryOne } from '../src/db/index.js';
+import { ensureLocationOptions, seedDatabase, SAMPLE_PASSWORD } from '../src/db/seed.js';
+import { LOCATIONS } from '../src/data/locations.js';
 import { createApp } from '../src/app.js';
 
 let server;
@@ -76,6 +77,17 @@ describe('auth', () => {
   });
   test('protected routes need a login (401)', async () => {
     assert.equal((await call('GET', '/api/items')).status, 401);
+  });
+});
+
+describe('locations', () => {
+  test('GET /api/locations returns the configured choices and hides legacy options', async () => {
+    await query('INSERT INTO locations (name, building) VALUES ($1, $2)', ['Legacy Gym', 'Gym']);
+    await ensureLocationOptions();
+    const res = await call('GET', '/api/locations', { token: tokens.staff });
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.body.locations.map(({ name }) => name).sort(), [...LOCATIONS].sort());
+    assert.ok(await queryOne('SELECT id FROM locations WHERE name = $1', ['Legacy Gym']));
   });
 });
 

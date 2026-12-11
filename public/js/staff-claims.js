@@ -18,7 +18,9 @@ async function loadSummary() {
     ['Released', items.released || 0]
   ];
   document.getElementById('summary').innerHTML = tiles
-    .map(([label, n]) => `<article class="card border-l-4 border-brand-400 p-4 sm:p-5"><dl><dt class="text-sm font-medium text-muted">${label}</dt><dd class="mt-2 font-display text-3xl font-bold leading-none">${n}</dd></dl></article>`)
+    .map(([label, n]) => `<article class="card border-[#f2d470] flex min-h-28 items-center justify-center p-5 text-center">
+      <dl><dt class="text-sm font-medium text-muted">${escapeHtml(label)}</dt><dd class="mt-2 font-display text-4xl font-bold leading-none">${n}</dd></dl>
+    </article>`)
     .join('');
 }
 

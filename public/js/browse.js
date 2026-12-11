@@ -15,7 +15,7 @@ form.location.innerHTML = options(locations, '', 'All locations');
 function card(item) {
   return `<article class="card overflow-hidden flex flex-col">
     ${photoBlock(item)}
-    <div class="p-4 flex flex-col gap-2 flex-1">
+    <div class="p-4 pb-2 flex flex-col gap-2 flex-1">
       <div class="flex justify-between gap-2 flex-wrap">
         <span class="chip bg-brand-50 text-brand-900">${escapeHtml(item.category)}</span>${badge(ITEM_STATUS, item.status)}
       </div>

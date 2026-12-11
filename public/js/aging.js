@@ -6,9 +6,10 @@ const message = document.getElementById('message');
 try {
   const report = await api('/api/reports/aging');
   document.getElementById('buckets').innerHTML = Object.entries(report.buckets)
-    .map(([label, n]) => `<article class="card border-l-4 ${label === 'Over 90 days' && n ? 'border-[#f2c48d] bg-[#fffaf3]' : 'border-brand-400'} p-4 sm:p-5"><dl><dt class="text-sm font-medium text-muted">${label}</dt><dd class="mt-2 font-display text-3xl font-bold leading-none">${n}</dd></dl></article>`)
+    .map(([label, n]) => `<article class="card border-[#f2d470] flex min-h-28 items-center justify-center p-5 text-center">
+      <dl><dt class="text-sm font-medium text-muted">${escapeHtml(label)}</dt><dd class="mt-2 font-display text-4xl font-bold leading-none">${n}</dd></dl>
+    </article>`)
     .join('');
-  document.getElementById('stats').textContent = `${report.total} unclaimed items · average age ${report.average_age_days} days · ${report.eligible_for_donation} eligible for donation`;
   document.getElementById('list').innerHTML = report.items.length
     ? `<table class="data-table"><thead><tr><th class="!text-center">#</th><th class="!text-center">Item</th><th class="!text-center">Category</th><th class="!text-center">Found</th><th class="!text-center">Age</th><th class="!text-center">Status</th><th class="!text-center">Action</th></tr></thead><tbody>
       ${report.items

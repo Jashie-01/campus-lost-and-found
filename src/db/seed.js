@@ -9,6 +9,7 @@ import { dialect } from './index.js';
 import { scoreClaim } from '../services/claimMatching.js';
 import { generateClaimCode } from '../services/claimCode.js';
 import { daysAgoIso, isoDateOnly } from '../utils/dates.js';
+import { LOCATIONS } from '../data/locations.js';
 
 export const SAMPLE_PASSWORD = 'Password123';
 
@@ -23,16 +24,6 @@ const CATEGORIES = [
   ['Bottles and Tumblers', ['What brand and color is it?', 'Describe any stickers, dents or engravings.', 'What size is it?']],
   ['Accessories', ['What kind of item is it and what color?', 'Describe any engraving or unique detail.', 'Where and when did you lose it?']],
   ['Umbrellas', ['What color and pattern is it?', 'Is it folding or long? Any brand?', 'Describe any damage or marks.']]
-];
-
-const LOCATIONS = [
-  ['Main Library, 1st floor', 'Library'], ['Main Library, 2nd floor', 'Library'], ['Student Canteen', 'Canteen'],
-  ['Gymnasium', 'Gym'], ['CIT Building, Room 204', 'CIT Building'], ['CIT Computer Lab 1', 'CIT Building'],
-  ['CIT Computer Lab 2', 'CIT Building'], ["Registrar's Office lobby", 'Admin Building'], ['Main Gate', 'Grounds'],
-  ['Covered walkway', 'Grounds'], ['Chapel', 'Chapel'], ['Engineering Building', 'Engineering Building'],
-  ['Science Laboratory', 'Science Building'], ['Audio-Visual Room', 'Admin Building'], ['Parking area', 'Grounds'],
-  ['Student Center', 'Student Center'], ['Guidance Office', 'Admin Building'], ['Clinic waiting area', 'Clinic'],
-  ['Oval and track', 'Grounds'], ['Admin Building lobby', 'Admin Building']
 ];
 
 // [title, category, public description, private details (staff only), the true owner's three answers]
@@ -103,7 +94,7 @@ export async function seedDatabase() {
   const categoryIds = {};
   for (const [name, questions] of CATEGORIES) categoryIds[name] = await insert('INSERT INTO categories (name, questions) VALUES ($1, $2)', [name, JSON.stringify(questions)]);
   const locationIds = [];
-  for (const [name, building] of LOCATIONS) locationIds.push(await insert('INSERT INTO locations (name, building) VALUES ($1, $2)', [name, building]));
+  for (const name of LOCATIONS) locationIds.push(await insert('INSERT INTO locations (name, building) VALUES ($1, $2)', [name, null]));
 
   const claimants = ids.student.flatMap((id, i) => [id, ids.faculty[i]]); // alternate students and faculty
   let claimantIndex = 0;
@@ -170,6 +161,12 @@ export async function seedDatabase() {
     }
   }
   return { users: people.length, categories: CATEGORIES.length, locations: LOCATIONS.length, ...counts };
+}
+
+export async function ensureLocationOptions() {
+  for (const name of LOCATIONS) {
+    await query('INSERT INTO locations (name, building) VALUES ($1, $2) ON CONFLICT(name) DO NOTHING', [name, null]);
+  }
 }
 
 export async function seedIfEmpty() {
