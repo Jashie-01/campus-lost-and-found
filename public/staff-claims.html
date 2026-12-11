@@ -16,7 +16,9 @@
     <h1 class="text-3xl font-bold mb-1.5">Claims</h1>
     <p class="text-muted">Review ownership answers, approve or reject claims, and release items by claim code.</p>
   </div>
-  <div id="summary" class="grid gap-3 grid-cols-2 md:grid-cols-4"></div>
+  <section aria-label="Claim and item totals">
+    <div id="summary" class="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"></div>
+  </section>
   <form id="release-form" class="card p-4 flex flex-wrap items-end gap-3" novalidate>
     <label class="field flex-1 min-w-56">Release an item: enter the owner's claim code<input class="input uppercase" name="claimCode" placeholder="LF-1A2B3C4D" maxlength="11" autocomplete="off"></label>
     <button class="btn-primary" type="submit">Release item</button>
@@ -32,11 +34,19 @@
   <div id="list" class="card table-wrap"><p class="p-4 text-muted">Loading…</p></div>
 </div>
 </main>
-<footer class="border-t border-line">
-  <div class="mx-auto max-w-6xl px-5 py-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
-    <span>Campus Lost-and-Found Tracker · ELEC3 case study</span>
-    <a class="link" href="/architecture">System architecture</a>
-    <a class="link" href="/compare">AI slop vs. engineered</a>
+<footer class="mt-auto border-t border-brand-100/20 bg-brand-900 text-white">
+  <div class="mx-auto max-w-6xl px-5 py-6">
+    <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <a class="font-display text-lg font-bold text-white" href="/">PSU Lost &amp; Found</a>
+        <p class="mt-1 text-sm text-brand-100">Campus Lost-and-Found Tracker</p>
+      </div>
+      <nav aria-label="Footer navigation" class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <a class="text-brand-100 underline-offset-2 hover:text-white hover:underline" href="/architecture">System architecture</a>
+        <a class="text-brand-100 underline-offset-2 hover:text-white hover:underline" href="/compare">About this project</a>
+      </nav>
+    </div>
+    <p class="mt-5 border-t border-brand-100/20 pt-4 text-sm text-brand-100">&copy; <span data-current-year>2026</span> PSU Lost &amp; Found. All rights reserved.</p>
   </div>
 </footer>
 <script type="module" src="/js/staff-claims.js"></script>

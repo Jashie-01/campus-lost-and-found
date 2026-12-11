@@ -32,8 +32,8 @@ async function load() {
       })
     );
     reportsEl.innerHTML = items.length
-      ? `<table class="data-table"><thead><tr><th>Item</th><th>Found</th><th>Location</th><th>Status</th></tr></thead><tbody>
-          ${items.map((i) => `<tr><td>${escapeHtml(i.title)}</td><td>${formatDate(i.date_found)}</td><td>${escapeHtml(i.location)}</td><td>${badge(ITEM_STATUS, i.status)}</td></tr>`).join('')}
+      ? `<table class="data-table"><thead><tr><th class="!text-center">Item</th><th class="!text-center">Found</th><th class="!text-center">Location</th><th class="!text-center">Status</th></tr></thead><tbody>
+          ${items.map((i) => `<tr><td class="!text-center">${escapeHtml(i.title)}</td><td class="!text-center">${formatDate(i.date_found)}</td><td class="!text-center">${escapeHtml(i.location)}</td><td class="!text-center">${badge(ITEM_STATUS, i.status)}</td></tr>`).join('')}
         </tbody></table>`
       : '<p class="p-4 text-muted">You have not reported any found items.</p>';
   } catch (err) {

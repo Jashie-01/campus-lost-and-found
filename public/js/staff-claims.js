@@ -14,11 +14,11 @@ async function loadSummary() {
   const tiles = [
     ['Pending claims', claims.pending || 0],
     ['Awaiting pickup', items.awaiting_pickup || 0],
-    ['In custody', (items.in_custody || 0) + (items.claim_pending || 0)],
+    ['Held by staff', (items.in_custody || 0) + (items.claim_pending || 0)],
     ['Released', items.released || 0]
   ];
   document.getElementById('summary').innerHTML = tiles
-    .map(([label, n]) => `<div class="card p-4"><p class="text-sm text-muted">${label}</p><p class="font-display text-3xl font-bold">${n}</p></div>`)
+    .map(([label, n]) => `<article class="card border-l-4 border-brand-400 p-4 sm:p-5"><dl><dt class="text-sm font-medium text-muted">${label}</dt><dd class="mt-2 font-display text-3xl font-bold leading-none">${n}</dd></dl></article>`)
     .join('');
 }
 
@@ -30,12 +30,12 @@ async function loadClaims() {
   try {
     const { claims } = await api(`/api/claims${status ? `?status=${status}` : ''}`);
     list.innerHTML = claims.length
-      ? `<table class="data-table"><thead><tr><th>Claim</th><th>Item</th><th>Claimant</th><th>Submitted</th><th>Match</th><th>Status</th><th></th></tr></thead><tbody>
+      ? `<table class="data-table"><thead><tr><th class="!text-center">Claim</th><th class="!text-center">Item</th><th class="!text-center">Claimant</th><th class="!text-center">Submitted</th><th class="!text-center">Match</th><th class="!text-center">Status</th><th class="!text-center">Action</th></tr></thead><tbody>
         ${claims
           .map(
-            (c) => `<tr><td>#${c.id}</td><td>${escapeHtml(c.item_title)}</td><td>${escapeHtml(c.claimant_name)}<br><span class="text-muted">${escapeHtml(c.claimant_role)}</span></td>
-            <td>${formatDate(c.created_at)}</td><td>${scoreText(c.match_score)}</td><td>${badge(CLAIM_STATUS, c.status)}</td>
-            <td><a class="link font-medium" href="/claim-review?id=${c.id}">${c.status === 'pending' ? 'Review' : 'View'}</a></td></tr>`
+            (c) => `<tr><td class="!text-center">#${c.id}</td><td class="!text-center">${escapeHtml(c.item_title)}</td><td class="!text-center">${escapeHtml(c.claimant_name)}<br><span class="text-muted">${escapeHtml(c.claimant_role)}</span></td>
+            <td class="!text-center">${formatDate(c.created_at)}</td><td class="!text-center">${scoreText(c.match_score)}</td><td class="!text-center">${badge(CLAIM_STATUS, c.status)}</td>
+            <td class="!text-center"><a class="btn-primary min-h-9 px-3 py-1 text-sm" href="/claim-review?id=${c.id}">${c.status === 'pending' ? 'Review' : 'View'}</a></td></tr>`
           )
           .join('')}</tbody></table>`
       : '<p class="p-4 text-muted">No claims with this status.</p>';

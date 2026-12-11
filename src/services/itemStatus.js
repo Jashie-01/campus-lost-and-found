@@ -1,7 +1,7 @@
 // The life cycle of a found item. canTransition() is the single source of truth for status changes.
 export const ITEM_STATUSES = {
   reported: 'Reported (not yet turned in)',
-  in_custody: 'In custody',
+  in_custody: 'Held by staff',
   claim_pending: 'Claim pending',
   awaiting_pickup: 'Awaiting pickup',
   released: 'Released to owner',

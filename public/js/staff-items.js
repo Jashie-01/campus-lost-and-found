@@ -18,12 +18,12 @@ async function load() {
   try {
     const data = await api(`/api/items?${params}`);
     list.innerHTML = data.items.length
-      ? `<table class="data-table"><thead><tr><th>#</th><th>Item</th><th>Category</th><th>Found</th><th>Location</th><th>Status</th><th></th></tr></thead><tbody>
+      ? `<table class="data-table"><thead><tr><th class="!text-center">#</th><th class="!text-center">Item</th><th class="!text-center">Category</th><th class="!text-center">Found</th><th class="!text-center">Location</th><th class="!text-center">Status</th><th class="!text-center">Action</th></tr></thead><tbody>
         ${data.items
           .map(
-            (i) => `<tr><td>${i.id}</td><td class="font-medium">${escapeHtml(i.title)}</td><td>${escapeHtml(i.category)}</td><td>${formatDate(i.date_found)}</td>
-            <td>${escapeHtml(i.location)}</td><td>${badge(ITEM_STATUS, i.status)}</td>
-            <td class="whitespace-nowrap"><a class="link" href="/item?id=${i.id}">Manage</a> · <a class="link" href="/item-edit?id=${i.id}">Edit</a></td></tr>`
+            (i) => `<tr><td class="!text-center">${i.id}</td><td class="!text-center font-medium">${escapeHtml(i.title)}</td><td class="!text-center">${escapeHtml(i.category)}</td><td class="!text-center">${formatDate(i.date_found)}</td>
+            <td class="!text-center">${escapeHtml(i.location)}</td><td class="!text-center">${badge(ITEM_STATUS, i.status)}</td>
+            <td class="!text-center"><div class="flex flex-wrap items-center justify-center gap-2"><a class="btn-primary min-h-9 px-3 py-1 text-sm" href="/item?id=${i.id}">Manage</a><a class="btn-outline min-h-9 px-3 py-1 text-sm" href="/item-edit?id=${i.id}">Edit</a></div></td></tr>`
           )
           .join('')}</tbody></table>`
       : '<p class="p-4 text-muted">No items match.</p>';

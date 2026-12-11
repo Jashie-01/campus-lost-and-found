@@ -1,4 +1,8 @@
 // Shared browser helpers: calling our API, the page header, and small formatting functions.
+document.querySelectorAll('[data-current-year]').forEach((el) => {
+  el.textContent = new Date().getFullYear();
+});
+
 export async function api(path, { method = 'GET', body, form } = {}) {
   const options = { method, headers: {}, credentials: 'same-origin' };
   if (form) options.body = form; // FormData: the browser sets the multipart header
@@ -36,7 +40,7 @@ export function formatDate(value) {
 
 export const ITEM_STATUS = {
   reported: ['Reported', 'bg-[#f1f1ee] text-[#44474c]'],
-  in_custody: ['In custody', 'bg-[#e6f0ff] text-[#1d4ed8]'],
+  in_custody: ['Held by staff', 'bg-[#e6f0ff] text-[#1d4ed8]'],
   claim_pending: ['Claim pending', 'bg-[#fdf0e1] text-[#9a4a06]'],
   awaiting_pickup: ['Awaiting pickup', 'bg-[#ede9fe] text-[#5b21b6]'],
   released: ['Released', 'bg-brand-50 text-brand-900'],
@@ -86,19 +90,42 @@ function renderHeader(user) {
   const links = (NAV[user.role] || [])
     .map(([href, label]) => {
       const active = href === here;
-      return `<a href="${href}" class="py-1 ${active ? 'text-white font-semibold underline underline-offset-8 decoration-2' : 'text-brand-100 hover:text-white'}" ${active ? 'aria-current="page"' : ''}>${label}</a>`;
+      return `<a href="${href}" class="inline-flex min-h-11 w-full items-center justify-center px-4 py-2 text-center text-brand-900 hover:font-semibold md:w-auto ${active ? 'font-semibold underline underline-offset-8 decoration-2 decoration-brand-400' : ''}" ${active ? 'aria-current="page"' : ''}>${label}</a>`;
     })
     .join('');
   header.className = 'bg-brand-900 text-white';
   header.innerHTML = `
-    <div class="mx-auto max-w-6xl px-5 py-3 flex flex-wrap items-center gap-x-6 gap-y-2">
-      <a href="${user.role === 'staff' ? '/staff-claims' : '/'}" class="font-display text-xl font-bold text-white">PSU Lost &amp; Found</a>
-      <nav aria-label="Main" class="flex flex-wrap gap-x-5 gap-y-1 text-[15px] w-full order-last md:w-auto md:order-none md:flex-1">${links}</nav>
-      <div class="flex items-center gap-3 text-sm ml-auto">
+    <div class="mx-auto max-w-6xl px-5 py-3 flex items-center gap-4">
+      <a href="${user.role === 'staff' ? '/staff-claims' : '/'}" class="inline-flex items-center" aria-label="PSU Lost and Found home">
+        <img src="/images/psu-lost-and-found-logo.png" alt="PSU Lost and Found" class="h-10 w-auto max-w-[190px] object-contain">
+      </a>
+      <div class="ml-auto flex items-center gap-3 text-sm">
         <span>${escapeHtml(user.name)} · ${ROLE_LABEL[user.role]}</span>
         <button id="logout-btn" class="rounded-md border border-brand-100/40 px-3 py-1.5 hover:bg-brand-950">Log out</button>
       </div>
+    </div>
+    <div class="bg-ground text-ink">
+      <div class="mx-auto max-w-6xl px-5 py-2 flex flex-wrap items-center justify-center gap-2">
+        <button id="nav-toggle" type="button" class="inline-flex min-h-10 items-center justify-center rounded-md border border-brand-700 px-3 text-sm font-medium text-brand-900 hover:bg-brand-100 focus-visible:outline-offset-2 md:hidden" aria-expanded="false" aria-controls="primary-navigation">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <span class="sr-only">Toggle navigation</span>
+        </button>
+        <nav id="primary-navigation" aria-label="Main" class="hidden w-full flex-col items-center gap-1 text-[15px] md:flex md:w-auto md:flex-row md:gap-2">${links}</nav>
+      </div>
     </div>`;
+  const nav = document.getElementById('primary-navigation');
+  const navToggle = document.getElementById('nav-toggle');
+  navToggle.addEventListener('click', () => {
+    const expanded = navToggle.getAttribute('aria-expanded') === 'true';
+    navToggle.setAttribute('aria-expanded', String(!expanded));
+    nav.classList.toggle('hidden', expanded);
+  });
+  nav.addEventListener('click', (event) => {
+    if (event.target.closest('a')) {
+      nav.classList.add('hidden');
+      navToggle.setAttribute('aria-expanded', 'false');
+    }
+  });
   document.getElementById('logout-btn').addEventListener('click', async () => {
     await api('/api/auth/logout', { method: 'POST' }).catch(() => null);
     location.href = '/login';
@@ -146,5 +173,5 @@ export function renderPublicHeader() {
   const header = document.getElementById('site-header');
   if (!header) return;
   header.className = 'bg-brand-900 text-white';
-  header.innerHTML = `<div class="mx-auto max-w-6xl px-5 py-3.5"><a href="/" class="font-display text-xl font-bold text-white">PSU Lost &amp; Found</a></div>`;
+  header.innerHTML = `<div class="mx-auto max-w-6xl px-5 py-3.5"><a href="/" class="inline-flex items-center" aria-label="PSU Lost and Found home"><img src="/images/psu-lost-and-found-logo.png" alt="PSU Lost and Found" class="h-10 w-auto max-w-[190px] object-contain"></a></div>`;
 }
