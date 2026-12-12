@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Items · PSU Lost &amp; Found</title>
+<link rel="icon" type="image/png" href="/images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="min-h-screen flex flex-col">
+<header id="site-header" class="bg-brand-900 min-h-14"></header>
+<main class="mx-auto w-full max-w-6xl px-5 py-8 flex-1">
+<div class="flex flex-col gap-6">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-bold mb-1.5">Items</h1>
+    </div>
+    <a class="btn-primary" href="/report">Log a found item</a>
+  </div>
+  <form id="filters" class="card p-4 grid gap-3 sm:grid-cols-[2fr_1fr_auto] items-end" role="search">
+    <label class="field">Search<input class="input" type="search" name="q" maxlength="80"></label>
+    <label class="field">Status<select class="input" name="status"></select></label>
+    <button class="btn-primary" type="submit">Filter</button>
+  </form>
+  <div id="message" hidden></div>
+  <div id="list" class="card table-wrap"><p class="p-4 text-muted">Loading…</p></div>
+  <nav id="pager" class="flex items-center justify-center gap-3" aria-label="Pages"></nav>
+</div>
+</main>
+<footer class="mt-auto border-t border-brand-100/20 bg-brand-900 text-white">
+  <div class="mx-auto max-w-6xl px-5 py-6">
+    <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <a class="font-display text-lg font-bold text-white" href="/">PSU Lost &amp; Found</a>
+        <p class="mt-1 text-sm text-brand-100">Campus Lost-and-Found Tracker</p>
+      </div>
+      <nav aria-label="Footer navigation" class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <a class="text-brand-100 underline-offset-2 hover:text-white hover:underline" href="/architecture">System architecture</a>
+        <a class="text-brand-100 underline-offset-2 hover:text-white hover:underline" href="/compare">About this project</a>
+      </nav>
+    </div>
+    <p class="mt-5 border-t border-brand-100/20 pt-4 text-sm text-brand-100">&copy; <span data-current-year>2026</span> PSU Lost &amp; Found. All rights reserved.</p>
+  </div>
+</footer>
+<script type="module" src="/js/staff-items.js"></script>
+</body>
+</html>

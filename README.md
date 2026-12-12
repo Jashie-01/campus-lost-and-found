@@ -34,7 +34,7 @@ ELEC3 Node.js Case Study (CS-02) · Pangasinan State University · BSIT IV · SY
 |---|---|
 | Found items with search and filters (category, location, date range), paging | ![Found items](docs/screenshots/found-items.png) |
 | Item page with ownership questions picked by category | ![Claim form](docs/screenshots/claim-form.png) |
-| My claims: status, rejection reason, claim code and QR code | ![My claims](docs/screenshots/my-claims.png) |
+| My Activities: claim status, rejection reason, claim code, QR code, and reported items | ![My Activities](docs/screenshots/my-claims.png) |
 | Staff claims dashboard with counts and release-by-code | ![Staff claims](docs/screenshots/staff-claims.png) |
 | Claim review: answers next to private details, matched words highlighted, advisory match score | ![Claim review](docs/screenshots/claim-review.png) |
 | Items management: status changes, edit, delete, activity log | ![Items](docs/screenshots/staff-items.png) |
@@ -42,6 +42,8 @@ ELEC3 Node.js Case Study (CS-02) · Pangasinan State University · BSIT IV · SY
 | Works on phones | ![Phone](docs/screenshots/phone-found-items.png) |
 
 Other rules the system enforces: one active claim per user per item, at most 3 pending claims per user, finders cannot claim items they reported, approving one claim closes the other pending claims, and claimants never see the match score.
+
+All roles can update their own name, email and ID number, and change their password from the Profile page. Role changes are not available through self-service.
 
 ## 4. Tech stack
 
@@ -124,6 +126,8 @@ All endpoints return JSON. Errors always look like `{ "error": "message" }` (plu
 | POST | `/api/auth/login` | Log in | `{ "email", "password" }` | `200 { "user": {...}, "token": "..." }` | Public |
 | POST | `/api/auth/logout` | Log out | none | `204` | Any |
 | GET | `/api/auth/me` | Current user | none | `200 { "user": { "id": 1, "role": "student" } }` | Logged in |
+| PATCH | `/api/auth/profile` | Update your own name, email and ID number | `{ "name", "email", "idNumber" }` | `200 { "user": {...} }` | Logged in |
+| PATCH | `/api/auth/password` | Change password after verifying the current password | `{ "currentPassword", "newPassword" }` | `200 { "message": "Password updated successfully." }` | Logged in |
 | GET | `/api/items` | List/search items. Query: `q`, `category`, `location`, `status`, `from`, `to`, `page`, `limit` | none | `200 { "items": [...], "page": 1, "total": 20, "pages": 2 }` | Logged in (students/faculty see only claimable items) |
 | GET | `/api/items/mine` | Items I reported | none | `200 { "items": [...] }` | Logged in |
 | GET | `/api/items/:id` | Item details, questions; staff also get private details, claims, activity | none | `200 { "item": {...}, "questions": [...], "can_claim": true }` | Logged in |
@@ -132,7 +136,7 @@ All endpoints return JSON. Errors always look like `{ "error": "message" }` (plu
 | PATCH | `/api/items/:id/status` | Change status by hand (receive, donate, dispose) | `{ "status": "in_custody" }` | `200 { "item": {...} }` | Staff |
 | DELETE | `/api/items/:id` | Delete item and its claims | none | `204` | Staff |
 | POST | `/api/items/:id/claims` | Submit a claim | `{ "answers": ["...", "...", "..."], "lostDetails": "..." }` | `201 { "claim": { "id": 26, "status": "pending" } }` | Student, faculty |
-| GET | `/api/claims` | My claims (staff: all). Query: `status` | none | `200 { "claims": [...] }` | Logged in |
+| GET | `/api/claims` | My Activities (staff: all claims). Query: `status` | none | `200 { "claims": [...] }` | Logged in |
 | GET | `/api/claims/:id` | Claim; staff also get item private details and match | none | `200 { "claim": {...}, "item": {...}, "match": { "score": 82 } }` | Owner, staff |
 | PATCH | `/api/claims/:id/decision` | Approve or reject | `{ "decision": "approve" }` or `{ "decision": "reject", "notes": "..." }` | `200 { "claim": { "status": "approved", "claim_code": "LF-1A2B3C4D" } }` | Staff |
 | POST | `/api/claims/release` | Release item by claim code | `{ "claimCode": "LF-1A2B3C4D" }` | `200 { "claim": { "status": "completed" } }` | Staff |
@@ -151,11 +155,11 @@ Status codes used: 200, 201, 204, 400 (validation), 401 (not logged in), 403 (wr
 
 | API | Link | Used for | Key needed | Status |
 |---|---|---|---|---|
-| goQR | https://goqr.me/api/ | QR image of the claim code on My claims | No | Live |
+| goQR | https://goqr.me/api/ | QR image of the claim code in My Activities | No | Live |
 | Cloudinary (free tier) | https://cloudinary.com/documentation/image_upload_api_reference | Storing item photos | Yes (`CLOUDINARY_*`) | Inactive until keys are added; photos are saved to `public/uploads` instead |
 | Resend (free tier) | https://resend.com/docs/api-reference/emails/send-email | Email when a claim is approved or rejected | Yes (`RESEND_API_KEY`) | Simulated (written to `logs/emails.log`) until a key is added |
 
-All calls are made from the server with a 5-second (photos: 15-second) timeout. Failures return a friendly message and never crash the app; if goQR is down, My claims shows the text code instead. QR images are cached in memory. **Payments:** none; this system does not collect money.
+All calls are made from the server with a 5-second (photos: 15-second) timeout. Failures return a friendly message and never crash the app; if goQR is down, My Activities shows the text code instead. QR images are cached in memory. **Payments:** none; this system does not collect money.
 
 ## 9. Installation and run
 
@@ -227,7 +231,7 @@ Test accounts (password for all: `Password123`):
 
 ## 12. Testing
 
-Command: `npm test` (Node.js built-in test runner, 70 tests). Results: `docs/test-results.txt`.
+Command: `npm test` (Node.js built-in test runner, 79 tests). Results: `docs/test-results.txt`.
 
 | File | Covers |
 |---|---|
@@ -266,7 +270,7 @@ See `/compare` in the app and the `ai-slop/` folder.
 | Accessibility | (fill in) | Labels on every field, visible focus, 44 px targets |
 | Responsiveness | (fill in) | Layouts stack on phones; tables scroll inside their box |
 | Performance | (fill in) | Paged lists, cached QR codes, emails sent in the background |
-| Tests | (fill in: how many fail) | 70 passing |
+| Tests | (fill in: how many fail) | 79 passing |
 | Documentation | (fill in) | This README and the architecture page |
 
 ## 15. AI usage disclosure

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Architecture · PSU Lost &amp; Found</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+<link rel="stylesheet" href="../public/css/app.css">
+</head>
+<body class="dark:bg-[#101714] dark:text-[#e7ece9]">
+<main class="mx-auto max-w-5xl px-5 py-10 flex flex-col gap-10">
+
+<header class="flex flex-col gap-4">
+  <a class="link text-sm dark:text-brand-100" href="https://YOUR-APP.onrender.com/">Back to the system</a>
+  <h1 class="text-4xl font-bold">Campus Lost-and-Found Tracker: System Architecture</h1>
+  <p class="max-w-3xl text-muted dark:text-[#b8c2bd]">A Node.js and Express web system that replaces scattered Facebook posts with one place for found items. Finders and staff log items with public descriptions and private identifying details. Students and faculty claim items by answering ownership questions; security staff compare the answers with the private details, approve or reject, and release the item against a one-time claim code and QR code. An aging report shows which items have gone unclaimed the longest.</p>
+  <ul class="flex flex-wrap gap-2 text-sm" aria-label="Status legend">
+    <li class="chip bg-brand-50 text-brand-900">Live: built and running</li>
+    <li class="chip bg-[#fdf0e1] text-[#9a4a06]">Inactive: set up, switched on by adding keys</li>
+    <li class="chip bg-[#ede9fe] text-[#5b21b6]">Simulated: stands in for a real service</li>
+    <li class="chip bg-[#f1f1ee] text-[#44474c]">Planned: not built yet</li>
+  </ul>
+</header>
+
+<section class="flex flex-col gap-3" aria-labelledby="layers">
+  <h2 id="layers" class="text-2xl font-semibold">Layered architecture</h2>
+  <ol class="flex flex-col gap-2">
+    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><h3 class="font-semibold mb-1">1. Users</h3>
+      <p class="text-sm">Students and faculty (browse, report, claim) · Security and office staff (custody, claim review, release, reports). <span class="chip bg-brand-50 text-brand-900">Live</span></p></li>
+    <li class="text-center text-sm text-muted dark:text-[#b8c2bd]">HTTPS · browser</li>
+    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><h3 class="font-semibold mb-1">2. Hosting and delivery</h3>
+      <p class="text-sm">Render free web service runs <code>npm start</code>; GitHub repository; Neon free PostgreSQL. <span class="chip bg-brand-50 text-brand-900">Live</span></p></li>
+    <li class="text-center text-sm text-muted dark:text-[#b8c2bd]">HTML · CSS · JS files</li>
+    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><h3 class="font-semibold mb-1">3. Frontend</h3>
+      <p class="text-sm">Static pages in <code>public/</code>: Found items, Item and claim form, Report found item, My Activities (claims, claim code + QR, and reported items), Staff claims, Claim review, Items, Edit item, Aging report, Architecture, Compare. Tailwind CSS (built to <code>public/css/app.css</code>), vanilla ES modules calling the API with <code>fetch</code>. <span class="chip bg-brand-50 text-brand-900">Live</span></p></li>
+    <li class="text-center text-sm text-muted dark:text-[#b8c2bd]">HTTPS · JSON · httpOnly JWT cookie</li>
+    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><h3 class="font-semibold mb-1">4. Backend (Node.js 22, Express 5, ES Modules)</h3>
+      <p class="text-sm">Middleware in order: helmet → cors → cookie-parser → express.json → requestLogger (custom) → routes → requireAuth / requireRole (custom) → multer (photo upload) → errorHandler. Routes: <code>/api/auth</code>, <code>/api/items</code>, <code>/api/claims</code>, <code>/api/reports</code>, lookups. Controllers call services: validation, claimMatching (score), itemStatus (status rules), aging, claimCode (crypto), qr, photoStorage, email, events (EventEmitter). <span class="chip bg-brand-50 text-brand-900">Live</span></p></li>
+    <li class="text-center text-sm text-muted dark:text-[#b8c2bd]">SQL queries (pg on Render, node:sqlite locally)</li>
+    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><h3 class="font-semibold mb-1">5. Data</h3>
+      <p class="text-sm">Tables: users, items, claims, item_activity (audit log), categories (with ownership questions), locations. Files: logs/access.log, logs/emails.log, exports/*.csv, public/uploads. <span class="chip bg-brand-50 text-brand-900">Live</span></p></li>
+    <li class="text-center text-sm text-muted dark:text-[#b8c2bd]">HTTPS · fetch with 5-second timeout (server side only)</li>
+    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><h3 class="font-semibold mb-1">6. External APIs</h3>
+      <p class="text-sm">goQR for claim QR codes <span class="chip bg-brand-50 text-brand-900">Live</span> · Cloudinary for item photos <span class="chip bg-[#fdf0e1] text-[#9a4a06]">Inactive until keys are set</span> · Resend for claim emails <span class="chip bg-[#ede9fe] text-[#5b21b6]">Simulated to a log file until a key is set</span> · Payments: none, the system collects no money.</p></li>
+  </ol>
+</section>
+
+<section class="flex flex-col gap-3" aria-labelledby="pipeline">
+  <h2 id="pipeline" class="text-2xl font-semibold">Build and deployment pipeline</h2>
+  <ol class="grid gap-2 sm:grid-cols-4 text-sm">
+    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><strong>1. Local</strong><br><code>npm run dev</code>, <code>npm test</code>, SQLite file <span class="chip bg-brand-50 text-brand-900">Live</span></li>
+    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><strong>2. GitHub</strong><br>Feature branches, pull requests, review <span class="chip bg-brand-50 text-brand-900">Live</span></li>
+    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><strong>3. Render</strong><br>Auto-deploy on push to main, start command <code>npm start</code> <span class="chip bg-brand-50 text-brand-900">Live</span></li>
+    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><strong>4. Live URL</strong><br>Seeds sample data if the database is empty <span class="chip bg-brand-50 text-brand-900">Live</span></li>
+  </ol>
+</section>
+
+<section class="grid gap-5 md:grid-cols-2" aria-labelledby="flows">
+  <h2 id="flows" class="text-2xl font-semibold md:col-span-2">Key runtime flows</h2>
+  <div class="card p-5 dark:bg-[#17211d] dark:border-[#2a3a33]">
+    <h3 class="font-semibold mb-2">Submitting a claim</h3>
+    <ol class="list-decimal pl-5 text-sm flex flex-col gap-1">
+      <li>Student opens an item and answers its category's ownership questions.</li>
+      <li><code>item.js</code> sends <code>POST /api/items/:id/claims</code> with JSON.</li>
+      <li><code>requireAuth</code> checks the cookie; <code>requireRole('student','faculty')</code> checks the role.</li>
+      <li><code>createClaim</code> checks status, duplicates (409) and the 3-pending limit.</li>
+      <li><code>validateClaimInput</code> checks answers (400 if invalid).</li>
+      <li><code>scoreClaim</code> compares keywords with the private details.</li>
+      <li>Claim saved; item moves to Claim pending; activity logged; 201 returned without the score.</li>
+    </ol>
+  </div>
+  <div class="card p-5 dark:bg-[#17211d] dark:border-[#2a3a33]">
+    <h3 class="font-semibold mb-2">Approving and releasing an item</h3>
+    <ol class="list-decimal pl-5 text-sm flex flex-col gap-1">
+      <li>Staff open Claim review: answers next to private details, matched words highlighted.</li>
+      <li><code>PATCH /api/claims/:id/decision</code> with <code>approve</code>.</li>
+      <li><code>generateClaimCode</code> (crypto) issues LF-XXXXXXXX; other pending claims are rejected; item becomes Awaiting pickup.</li>
+      <li><code>claimEvents.emit('claim:approved')</code>; a listener sends the email in the background.</li>
+      <li>Owner opens My Activities; <code>GET /api/claims/:id/qr</code> fetches the QR from goQR (cached).</li>
+      <li>At the office, staff enter the code: <code>POST /api/claims/release</code> marks the claim completed and the item released.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="card p-5 dark:bg-[#17211d] dark:border-[#2a3a33]" aria-labelledby="notbuilt">
+  <h2 id="notbuilt" class="text-xl font-semibold mb-2">Not built yet <span class="chip bg-[#f1f1ee] text-[#44474c]">Planned</span></h2>
+  <p class="text-sm">Lost-item reports (owners posting what they lost), automatic matching between lost and found reports, QR scanning with a camera at the office, and an admin page for creating staff accounts (staff accounts come from the seed script for now).</p>
+</section>
+</main>
+</body>
+</html>

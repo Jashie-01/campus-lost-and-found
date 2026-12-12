@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit item · PSU Lost &amp; Found</title>
+<link rel="icon" type="image/png" href="/images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="min-h-screen flex flex-col">
+<header id="site-header" class="bg-brand-900 min-h-14"></header>
+<main class="mx-auto w-full max-w-6xl px-5 py-8 flex-1">
+<div class="mx-auto max-w-2xl flex flex-col gap-6">
+  <div>
+    <a class="link text-sm" id="back-link" href="/staff-items">Back</a>
+    <h1 class="text-3xl font-bold mt-2">Edit item</h1>
+  </div>
+  <form id="item-form" class="card p-6 flex flex-col gap-4" novalidate>
+    <div id="message" hidden></div>
+    <label class="field">What is the item?<input class="input" name="title" required minlength="3" maxlength="100" placeholder="e.g. Gray backpack"></label>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <label class="field">Category<select class="input" name="categoryId" required></select></label>
+      <label class="field">Where was it found?<select class="input" name="locationId" required></select></label>
+    </div>
+    <label class="field">Date found<input class="input" type="date" name="dateFound" required></label>
+    <label class="field">Public description<textarea class="input" name="description" required minlength="10" maxlength="1000" placeholder="General look only, e.g. gray backpack left beside the court"></textarea>
+      <span class="text-xs font-normal text-muted">Everyone can see this. Leave out names, numbers and unique marks.</span></label>
+    <label class="field">Private identifying details<textarea class="input" name="privateDetails" maxlength="500" placeholder="e.g. turtle keychain; PE uniform and Physics notebook inside"></textarea>
+      <span class="text-xs font-normal text-muted">Only security staff see this. It is used to check claims.</span></label>
+    <label class="field">Photo <span class="font-normal text-muted">(optional, JPG/PNG/WEBP up to 3 MB)</span><input class="input py-2" type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+    <button class="btn-primary self-start" type="submit">Save changes</button>
+  </form>
+</div>
+</main>
+<footer class="mt-auto border-t border-brand-100/20 bg-brand-900 text-white">
+  <div class="mx-auto max-w-6xl px-5 py-6">
+    <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <a class="font-display text-lg font-bold text-white" href="/">PSU Lost &amp; Found</a>
+        <p class="mt-1 text-sm text-brand-100">Campus Lost-and-Found Tracker</p>
+      </div>
+      <nav aria-label="Footer navigation" class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <a class="text-brand-100 underline-offset-2 hover:text-white hover:underline" href="/architecture">System architecture</a>
+        <a class="text-brand-100 underline-offset-2 hover:text-white hover:underline" href="/compare">About this project</a>
+      </nav>
+    </div>
+    <p class="mt-5 border-t border-brand-100/20 pt-4 text-sm text-brand-100">&copy; <span data-current-year>2026</span> PSU Lost &amp; Found. All rights reserved.</p>
+  </div>
+</footer>
+<script type="module" src="/js/item-edit.js"></script>
+</body>
+</html>

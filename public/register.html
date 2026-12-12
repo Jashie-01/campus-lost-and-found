@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create account · PSU Lost &amp; Found</title>
+<link rel="icon" type="image/png" href="/images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="min-h-screen flex flex-col">
+<header id="site-header" class="bg-brand-900 min-h-14"></header>
+<main class="mx-auto w-full max-w-6xl px-5 py-8 flex-1">
+<div class="mx-auto max-w-md flex flex-col gap-6 pt-4">
+  <div>
+    <h1 class="text-3xl font-bold mb-1.5">Create an account</h1>
+    <p class="text-muted">Students and faculty can sign up. Security staff accounts are made by the office.</p>
+  </div>
+  <form id="register-form" class="card p-6 flex flex-col gap-4" novalidate>
+    <div id="message" hidden></div>
+    <label class="field">Full name<input class="input" name="name" autocomplete="name" required maxlength="80"></label>
+    <label class="field">Email<input class="input" type="email" name="email" autocomplete="email" required></label>
+    <fieldset class="field">
+      <legend class="mb-1.5">I am a</legend>
+      <div class="flex gap-5 font-normal">
+        <label class="flex items-center gap-2 min-h-11"><input type="radio" name="role" value="student" checked> Student</label>
+        <label class="flex items-center gap-2 min-h-11"><input type="radio" name="role" value="faculty"> Faculty</label>
+      </div>
+    </fieldset>
+    <label class="field">Student or employee ID number<input class="input" name="idNumber" placeholder="e.g. 21-UR-0457" required maxlength="20"></label>
+    <div class="field">
+      <label for="register-password">Password</label>
+      <div class="relative">
+        <input id="register-password" class="input pr-12" type="password" name="password" autocomplete="new-password" required minlength="8" aria-describedby="password-hint">
+        <button class="absolute inset-y-0 right-0 flex min-h-11 items-center px-3 text-muted hover:text-ink" type="button" data-password-toggle aria-controls="register-password" aria-label="Show password" aria-pressed="false" title="Show password">
+          <svg data-password-eye aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          <svg data-password-eye-off aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" hidden><path d="m3 3 18 18"></path><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a14.8 14.8 0 0 1-3.1 3.9"></path><path d="M6.6 6.6C3.6 8.3 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.1-.8"></path></svg>
+        </button>
+      </div>
+      <span id="password-hint" class="text-xs font-normal text-muted">At least 8 characters, with a letter and a number.</span>
+    </div>
+    <div class="field">
+      <label for="confirm-password">Confirm Password</label>
+      <div class="relative">
+        <input id="confirm-password" class="input pr-12" type="password" name="confirmPassword" autocomplete="new-password" required aria-describedby="confirm-password-hint">
+        <button class="absolute inset-y-0 right-0 flex min-h-11 items-center px-3 text-muted hover:text-ink" type="button" data-password-toggle aria-controls="confirm-password" aria-label="Show password" aria-pressed="false" title="Show password">
+          <svg data-password-eye aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          <svg data-password-eye-off aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" hidden><path d="m3 3 18 18"></path><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a14.8 14.8 0 0 1-3.1 3.9"></path><path d="M6.6 6.6C3.6 8.3 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.1-.8"></path></svg>
+        </button>
+      </div>
+      <span id="confirm-password-hint" class="text-xs font-normal text-muted">Re-enter your password.</span>
+    </div>
+    <button class="btn-primary" type="submit">Create account</button>
+    <p class="text-sm text-muted">Already registered? <a class="link" href="/login">Log in</a></p>
+  </form>
+</div>
+</main>
+<footer class="mt-auto border-t border-brand-100/20 bg-brand-900 text-white">
+  <div class="mx-auto max-w-6xl px-5 py-6">
+    <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <a class="font-display text-lg font-bold text-white" href="/">PSU Lost &amp; Found</a>
+        <p class="mt-1 text-sm text-brand-100">Campus Lost-and-Found Tracker</p>
+      </div>
+      <nav aria-label="Footer navigation" class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <a class="text-brand-100 underline-offset-2 hover:text-white hover:underline" href="/architecture">System architecture</a>
+        <a class="text-brand-100 underline-offset-2 hover:text-white hover:underline" href="/compare">About this project</a>
+      </nav>
+    </div>
+    <p class="mt-5 border-t border-brand-100/20 pt-4 text-sm text-brand-100">&copy; <span data-current-year>2026</span> PSU Lost &amp; Found. All rights reserved.</p>
+  </div>
+</footer>
+<script type="module" src="/js/register.js"></script>
+</body>
+</html>

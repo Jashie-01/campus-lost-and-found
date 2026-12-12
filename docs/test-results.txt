@@ -1,0 +1,142 @@
+﻿
+> campus-lost-and-found@1.0.0 test
+> node --test
+
+▶ agingBucket
+  ✔ puts days into the right group (1.2327ms)
+  ✔ boundary: 30/31, 60/61 and 90/91 days (0.3196ms)
+  ✔ rejects negative or non-whole days (0.9931ms)
+✔ agingBucket (5.6776ms)
+▶ buildAgingReport
+  ✔ counts buckets, sorts oldest first and flags donation (3.2049ms)
+  ✔ boundary: an empty list gives zeros (0.2394ms)
+✔ buildAgingReport (3.7122ms)
+▶ auth
+  ✔ POST /api/auth/register creates a user (201) (106.9759ms)
+  ✔ register rejects a duplicate email (409) and bad input (400) (17.8594ms)
+  ✔ login with a wrong password returns 401 (139.1872ms)
+  ✔ all roles can update only their own profile details (38.7391ms)
+  ✔ profile rejects duplicate emails and requires authentication (28.2657ms)
+  ✔ profile page is served by the static app (10.5577ms)
+  ✔ password change verifies the current password and enforces the new one (712.5579ms)
+  ✔ protected routes need a login (401) (8.7516ms)
+✔ auth (1729.1452ms)
+▶ locations
+  ✔ GET /api/locations returns the configured choices and hides legacy options (7.789ms)
+✔ locations (8.5608ms)
+▶ items
+  ✔ GET /api/items lists claimable items without private details (8.0734ms)
+  ✔ a student report appears in Found Items but cannot be claimed until received (24.155ms)
+  ✔ search filter narrows the list (5.9248ms)
+  ✔ GET /api/items/:id returns 404 for a missing item and 400 for a bad id (24.4594ms)
+  ✔ POST /api/items validates input (400) (8.9127ms)
+  ✔ staff create (201), edit (200) and delete (204) an item; students cannot delete (403) (79.5468ms)
+  ✔ PATCH status refuses an invalid change (409) (17.4299ms)
+✔ items (169.7103ms)
+▶ claim workflow
+  ✔ a faculty member submits a claim (201) and cannot submit twice (409) (44.6942ms)
+  ✔ claims with missing answers are rejected (400) (23.368ms)
+  ✔ staff cannot submit claims and students cannot decide (403) (11.4086ms)
+  ✔ staff see the match score and approve the claim (31.7582ms)
+[email] simulated: Your claim for "Scientific calculator" was approved
+  ✔ the owner gets a QR code (goQR mocked) (9.8111ms)
+  ✔ releasing with an unknown code is 404, a bad code is 400, the right code releases the item (63.7724ms)
+  ✔ another user cannot see someone else's claim (404) (16.3948ms)
+✔ claim workflow (202.4844ms)
+▶ reports and errors
+  ✔ staff get the aging report; students get 403 (13.2226ms)
+  ✔ unknown API routes return a JSON 404 (3.8087ms)
+  ✔ invalid JSON returns a clean 400 (5.2186ms)
+✔ reports and errors (22.8921ms)
+▶ scoreClaim
+  ✔ gives a high score when the answers match the private details (4.4455ms)
+  ✔ gives a low score for unrelated answers (0.5278ms)
+  ✔ boundary: no private details means score 0 and nothing to compare (1.6776ms)
+  ✔ accepts { question, answer } objects (0.2564ms)
+  ✔ rejects answers that are not an array (0.5244ms)
+✔ scoreClaim (9.6218ms)
+▶ scoreLabel
+  ✔ labels strong, partial and weak scores at the boundaries (0.1688ms)
+✔ scoreLabel (0.3299ms)
+▶ getQrPng (goQR)
+  ✔ resolves with PNG bytes and caches the result (40.1078ms)
+  ✔ rejects with a friendly 502 when the service is down (1.3356ms)
+  ✔ rejects when the service answers with an error status (1.9037ms)
+  ✔ rejects empty text without calling the API (0.6163ms)
+✔ getQrPng (goQR) (45.8612ms)
+▶ sendEmail (Resend)
+  ✔ calls the Resend API when a key is set (2.3131ms)
+  ✔ rejects when the email API fails (1.036ms)
+  ✔ rejects without a recipient (1.5635ms)
+✔ sendEmail (Resend) (5.4037ms)
+▶ canTransition
+  ✔ allows the normal claim path (1.235ms)
+  ✔ blocks skipping steps and leaving final states (1.2251ms)
+  ✔ boundary: unknown statuses are never allowed (0.1869ms)
+✔ canTransition (4.1454ms)
+▶ manualNextStatuses
+  ✔ staff can receive a reported item or donate an item in custody (1.0957ms)
+  ✔ claim statuses cannot be changed by hand (0.1865ms)
+  ✔ boundary: unknown status gives no options (0.1332ms)
+✔ manualNextStatuses (1.7117ms)
+▶ normalize
+  ✔ lowercases, removes punctuation and extra spaces (1.0664ms)
+  ✔ returns an empty string for non-strings (0.1997ms)
+  ✔ boundary: empty string stays empty (0.1504ms)
+✔ normalize (2.6939ms)
+▶ keywords
+  ✔ keeps meaningful unique words and stems plurals (1.2557ms)
+  ✔ drops stopwords and short words (0.2758ms)
+  ✔ boundary: keeps numbers of any length (0.2001ms)
+✔ keywords (2.0175ms)
+▶ isBlank
+  ✔ detects blank and non-blank text (0.1962ms)
+✔ isBlank (0.3788ms)
+▶ toCsv
+  ✔ builds a header and rows (0.4604ms)
+  ✔ quotes cells with commas and quotes (0.2ms)
+  ✔ boundary: no rows gives only the header (0.2383ms)
+✔ toCsv (1.1511ms)
+▶ daysBetween
+  ✔ counts whole days (0.5789ms)
+  ✔ throws on an invalid date (1.0184ms)
+  ✔ boundary: a future date gives 0, not a negative number (1.052ms)
+✔ daysBetween (2.8578ms)
+▶ validateRegister
+  ✔ accepts valid input and cleans the email (0.976ms)
+  ✔ rejects a weak password and staff self-sign-up (0.6566ms)
+  ✔ boundary: password of exactly 8 characters is allowed (0.1611ms)
+✔ validateRegister (3.0257ms)
+▶ validateProfile
+  ✔ cleans profile values and permits staff without an ID number (0.9714ms)
+  ✔ requires a valid ID for students and faculty (0.218ms)
+✔ validateProfile (1.4067ms)
+▶ validatePasswordChange
+  ✔ requires the current password and a strong new password (0.2694ms)
+✔ validatePasswordChange (0.4202ms)
+▶ validateItemInput
+  ✔ accepts a valid item and converts ids to numbers (0.4605ms)
+  ✔ rejects a future date and lists every error (0.3451ms)
+  ✔ boundary: today is allowed, a 3-character title is allowed (0.3884ms)
+✔ validateItemInput (1.4964ms)
+▶ validateClaimInput
+  ✔ pairs answers with questions (0.5247ms)
+  ✔ rejects a missing answer (0.1594ms)
+  ✔ boundary: a 1-character answer is too short, 2 is enough (0.1843ms)
+✔ validateClaimInput (1.0302ms)
+▶ validateDecision
+  ✔ approve needs no notes (0.1902ms)
+  ✔ reject needs a reason and unknown decisions fail (0.1684ms)
+✔ validateDecision (0.4622ms)
+▶ claim codes
+  ✔ generated codes have the LF-XXXXXXXX format and differ (0.4456ms)
+  ✔ rejects badly formed codes (0.1103ms)
+✔ claim codes (0.6428ms)
+ℹ tests 79
+ℹ suites 25
+ℹ pass 79
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2618.6244
