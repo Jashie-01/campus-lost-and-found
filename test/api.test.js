@@ -75,6 +75,50 @@ describe('auth', () => {
     const res = await call('POST', '/api/auth/login', { body: { email: 'student@example.com', password: 'wrong123' } });
     assert.equal(res.status, 401);
   });
+  test('all roles can update only their own profile details', async () => {
+    for (const role of ['student', 'faculty', 'staff']) {
+      const email = `${role}.profile@example.com`;
+      const res = await call('PATCH', '/api/auth/profile', {
+        token: tokens[role],
+        body: { name: `${role} updated`, email, idNumber: '24-UR-9001', role: 'staff' }
+      });
+      assert.equal(res.status, 200);
+      assert.equal(res.body.user.name, `${role} updated`);
+      assert.equal(res.body.user.email, email);
+      assert.equal(res.body.user.id_number, '24-UR-9001');
+      assert.equal(res.body.user.role, role);
+      assert.equal(res.body.user.password_hash, undefined);
+    }
+  });
+  test('profile rejects duplicate emails and requires authentication', async () => {
+    const duplicate = await call('PATCH', '/api/auth/profile', {
+      token: tokens.student,
+      body: { name: 'Student Updated', email: 'faculty.profile@example.com', idNumber: '24-UR-9001' }
+    });
+    assert.equal(duplicate.status, 409);
+    assert.equal((await call('PATCH', '/api/auth/profile', { body: {} })).status, 401);
+    assert.equal((await call('PATCH', '/api/auth/password', { body: {} })).status, 401);
+  });
+  test('profile page is served by the static app', async () => {
+    const res = await fetch(`${base}/profile`);
+    assert.equal(res.status, 200);
+    assert.match(await res.text(), /\/js\/profile\.js/);
+  });
+  test('password change verifies the current password and enforces the new one', async () => {
+    const wrongCurrent = await call('PATCH', '/api/auth/password', {
+      token: tokens.student,
+      body: { currentPassword: 'wrong123', newPassword: 'Newpass456' }
+    });
+    assert.equal(wrongCurrent.status, 401);
+
+    const changed = await call('PATCH', '/api/auth/password', {
+      token: tokens.student,
+      body: { currentPassword: SAMPLE_PASSWORD, newPassword: 'Newpass456' }
+    });
+    assert.equal(changed.status, 200);
+    assert.equal((await call('POST', '/api/auth/login', { body: { email: 'student.profile@example.com', password: SAMPLE_PASSWORD } })).status, 401);
+    assert.equal((await call('POST', '/api/auth/login', { body: { email: 'student.profile@example.com', password: 'Newpass456' } })).status, 200);
+  });
   test('protected routes need a login (401)', async () => {
     assert.equal((await call('GET', '/api/items')).status, 401);
   });

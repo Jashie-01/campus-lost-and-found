@@ -96,9 +96,9 @@ export function showMessage(el, message, type = 'error') {
 export const hide = (el) => el && (el.hidden = true);
 
 const NAV = {
-  student: [['/', 'Found items'], ['/report', 'Report found item'], ['/my-claims', 'My Activities']],
-  faculty: [['/', 'Found items'], ['/report', 'Report found item'], ['/my-claims', 'My Activities']],
-  staff: [['/staff-claims', 'Claims'], ['/staff-items', 'Items'], ['/aging', 'Aging report'], ['/report', 'Log item'], ['/', 'Public view']]
+  student: [['/', 'Found items'], ['/report', 'Report found item'], ['/my-claims', 'My Activities'], ['/profile', 'Profile']],
+  faculty: [['/', 'Found items'], ['/report', 'Report found item'], ['/my-claims', 'My Activities'], ['/profile', 'Profile']],
+  staff: [['/staff-claims', 'Claims'], ['/staff-items', 'Items'], ['/aging', 'Aging report'], ['/report', 'Log item'], ['/', 'Public view'], ['/profile', 'Profile']]
 };
 const ROLE_LABEL = { student: 'Student', faculty: 'Faculty', staff: 'Security staff' };
 
@@ -119,7 +119,7 @@ function renderHeader(user) {
         <img src="/images/psu-lost-and-found-logo.png" alt="PSU Lost and Found" class="h-10 w-auto max-w-[190px] object-contain">
       </a>
       <div class="ml-auto flex items-center gap-3 text-sm">
-        <span>${escapeHtml(user.name)} · ${ROLE_LABEL[user.role]}</span>
+        <span data-user-summary>${escapeHtml(user.name)} · ${ROLE_LABEL[user.role]}</span>
         <button id="logout-btn" class="rounded-md border border-brand-500 px-3 py-1.5 text-brand-500 hover:bg-brand-950">Log out</button>
       </div>
     </div>

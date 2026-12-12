@@ -43,6 +43,8 @@ ELEC3 Node.js Case Study (CS-02) · Pangasinan State University · BSIT IV · SY
 
 Other rules the system enforces: one active claim per user per item, at most 3 pending claims per user, finders cannot claim items they reported, approving one claim closes the other pending claims, and claimants never see the match score.
 
+All roles can update their own name, email and ID number, and change their password from the Profile page. Role changes are not available through self-service.
+
 ## 4. Tech stack
 
 | Part | Choice |
@@ -124,6 +126,8 @@ All endpoints return JSON. Errors always look like `{ "error": "message" }` (plu
 | POST | `/api/auth/login` | Log in | `{ "email", "password" }` | `200 { "user": {...}, "token": "..." }` | Public |
 | POST | `/api/auth/logout` | Log out | none | `204` | Any |
 | GET | `/api/auth/me` | Current user | none | `200 { "user": { "id": 1, "role": "student" } }` | Logged in |
+| PATCH | `/api/auth/profile` | Update your own name, email and ID number | `{ "name", "email", "idNumber" }` | `200 { "user": {...} }` | Logged in |
+| PATCH | `/api/auth/password` | Change password after verifying the current password | `{ "currentPassword", "newPassword" }` | `200 { "message": "Password updated successfully." }` | Logged in |
 | GET | `/api/items` | List/search items. Query: `q`, `category`, `location`, `status`, `from`, `to`, `page`, `limit` | none | `200 { "items": [...], "page": 1, "total": 20, "pages": 2 }` | Logged in (students/faculty see only claimable items) |
 | GET | `/api/items/mine` | Items I reported | none | `200 { "items": [...] }` | Logged in |
 | GET | `/api/items/:id` | Item details, questions; staff also get private details, claims, activity | none | `200 { "item": {...}, "questions": [...], "can_claim": true }` | Logged in |
@@ -227,7 +231,7 @@ Test accounts (password for all: `Password123`):
 
 ## 12. Testing
 
-Command: `npm test` (Node.js built-in test runner, 70 tests). Results: `docs/test-results.txt`.
+Command: `npm test` (Node.js built-in test runner, 79 tests). Results: `docs/test-results.txt`.
 
 | File | Covers |
 |---|---|
@@ -266,7 +270,7 @@ See `/compare` in the app and the `ai-slop/` folder.
 | Accessibility | (fill in) | Labels on every field, visible focus, 44 px targets |
 | Responsiveness | (fill in) | Layouts stack on phones; tables scroll inside their box |
 | Performance | (fill in) | Paged lists, cached QR codes, emails sent in the background |
-| Tests | (fill in: how many fail) | 70 passing |
+| Tests | (fill in: how many fail) | 79 passing |
 | Documentation | (fill in) | This README and the architecture page |
 
 ## 15. AI usage disclosure

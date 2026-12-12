@@ -26,7 +26,7 @@ async function load() {
           .map(
             (i) => `<tr><td class="!text-center">${i.id}</td><td class="!text-center font-medium">${escapeHtml(i.title)}</td><td class="!text-center">${escapeHtml(i.category)}</td><td class="!text-center">${formatDate(i.date_found)}</td>
             <td class="!text-center">${escapeHtml(i.location)}</td><td class="!text-center">${badge(ITEM_STATUS, i.status)}</td>
-            <td class="!text-center"><div class="flex flex-wrap items-center justify-center gap-2"><a class="btn-primary min-h-9 px-3 py-1 text-sm" href="/item?id=${i.id}">Manage</a><a class="btn-outline min-h-9 px-3 py-1 text-sm" href="/item-edit?id=${i.id}">Edit</a></div></td></tr>`
+            <td class="!text-center whitespace-nowrap"><div class="flex flex-nowrap items-center justify-center gap-2"><a class="btn-primary min-h-9 px-3 py-1 text-sm" href="/item?id=${i.id}">Manage</a><a class="btn-outline min-h-9 px-3 py-1 text-sm" href="/item-edit?id=${i.id}">Edit</a></div></td></tr>`
           )
           .join('')}</tbody></table>`
       : '<p class="p-4 text-muted">No items match.</p>';

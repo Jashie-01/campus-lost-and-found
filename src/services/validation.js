@@ -43,6 +43,34 @@ export function validateLogin(body = {}) {
   return { email, password };
 }
 
+export function validateProfile(body = {}, role) {
+  const errors = [];
+  const name = trimmed(body.name);
+  const email = trimmed(body.email).toLowerCase();
+  const idNumber = trimmed(body.idNumber);
+
+  if (name.length < 2 || name.length > 80) errors.push('Name must be 2 to 80 characters.');
+  if (!EMAIL_RE.test(email)) errors.push('Enter a valid email address.');
+  if ((role !== 'staff' || idNumber) && !ID_NUMBER_RE.test(idNumber)) {
+    errors.push('ID number must be 4 to 20 letters, numbers or dashes.');
+  }
+  fail(errors);
+  return { name, email, idNumber: idNumber || null };
+}
+
+export function validatePasswordChange(body = {}) {
+  const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword : '';
+  const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
+  const errors = [];
+
+  if (!currentPassword) errors.push('Enter your current password.');
+  if (newPassword.length < 8 || !/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) {
+    errors.push('New password must be at least 8 characters with a letter and a number.');
+  }
+  fail(errors);
+  return { currentPassword, newPassword };
+}
+
 export function validateItemInput(body = {}, now = new Date()) {
   const errors = [];
   const title = trimmed(body.title);

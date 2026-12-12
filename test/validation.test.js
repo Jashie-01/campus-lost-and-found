@@ -1,6 +1,13 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateRegister, validateItemInput, validateClaimInput, validateDecision } from '../src/services/validation.js';
+import {
+  validateRegister,
+  validateProfile,
+  validatePasswordChange,
+  validateItemInput,
+  validateClaimInput,
+  validateDecision
+} from '../src/services/validation.js';
 import { generateClaimCode, isClaimCodeFormat } from '../src/services/claimCode.js';
 
 const now = new Date('2026-12-10T12:00:00Z');
@@ -17,6 +24,35 @@ describe('validateRegister', () => {
   });
   test('boundary: password of exactly 8 characters is allowed', () => {
     assert.equal(validateRegister({ ...good, password: 'abcdefg1' }).password, 'abcdefg1');
+  });
+});
+
+describe('validateProfile', () => {
+  const good = { name: 'Ana Reyes', email: 'ANA@example.com ', idNumber: '21-UR-0457' };
+
+  test('cleans profile values and permits staff without an ID number', () => {
+    assert.deepEqual(validateProfile(good, 'student'), {
+      name: 'Ana Reyes',
+      email: 'ana@example.com',
+      idNumber: '21-UR-0457'
+    });
+    assert.equal(validateProfile({ ...good, idNumber: '' }, 'staff').idNumber, null);
+  });
+
+  test('requires a valid ID for students and faculty', () => {
+    assert.throws(() => validateProfile({ ...good, idNumber: '' }, 'student'), /ID number/);
+    assert.throws(() => validateProfile({ ...good, email: 'invalid' }, 'faculty'), /email/);
+  });
+});
+
+describe('validatePasswordChange', () => {
+  test('requires the current password and a strong new password', () => {
+    assert.deepEqual(validatePasswordChange({ currentPassword: 'Current123', newPassword: 'Newpass456' }), {
+      currentPassword: 'Current123',
+      newPassword: 'Newpass456'
+    });
+    assert.throws(() => validatePasswordChange({ newPassword: 'Newpass456' }), /current password/);
+    assert.throws(() => validatePasswordChange({ currentPassword: 'Current123', newPassword: 'weakpass' }), /New password/);
   });
 });
 
