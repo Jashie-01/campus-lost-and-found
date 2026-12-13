@@ -28,8 +28,8 @@ export const config = {
   get cloudinary() {
     return { cloudName: env('CLOUDINARY_CLOUD_NAME'), apiKey: env('CLOUDINARY_API_KEY'), apiSecret: env('CLOUDINARY_API_SECRET') };
   },
-  get resend() {
-    return { apiKey: env('RESEND_API_KEY'), from: env('EMAIL_FROM', 'Lost and Found <onboarding@resend.dev>') };
+  get brevo() {
+    return { apiKey: env('BREVO_API_KEY'), from: env('EMAIL_FROM') };
   },
   publicDir: path.join(ROOT_DIR, 'public'),
   uploadDir: path.join(ROOT_DIR, 'public', 'uploads'),

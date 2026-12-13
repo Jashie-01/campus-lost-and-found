@@ -12,6 +12,7 @@ Notable changes to this project are recorded here.
 - Added a Profile page for all roles to update their name, email, and ID number.
 - Added authenticated profile and password update endpoints; password changes verify the current password.
 - Added a cropped, transparent magnifying-glass favicon across the site.
+- Switched transactional claim email delivery from Resend to Brevo.
 
 ### Changed
 - Renamed the student/faculty “My claims” page to “My Activities.”

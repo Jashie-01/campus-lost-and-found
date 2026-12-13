@@ -72,7 +72,7 @@ Backend: Express app → middleware → routes → controllers → services → 
    │  SQL
 Data: users, items, claims, item_activity, categories, locations
    │  HTTPS (server only, 5 s timeout)
-External APIs: goQR · Cloudinary · Resend
+External APIs: goQR · Cloudinary · Brevo
 ```
 
 Folder structure:
@@ -157,7 +157,7 @@ Status codes used: 200, 201, 204, 400 (validation), 401 (not logged in), 403 (wr
 |---|---|---|---|---|
 | goQR | https://goqr.me/api/ | QR image of the claim code in My Activities | No | Live |
 | Cloudinary (free tier) | https://cloudinary.com/documentation/image_upload_api_reference | Storing item photos | Yes (`CLOUDINARY_*`) | Inactive until keys are added; photos are saved to `public/uploads` instead |
-| Resend (free tier) | https://resend.com/docs/api-reference/emails/send-email | Email when a claim is approved or rejected | Yes (`RESEND_API_KEY`) | Simulated (written to `logs/emails.log`) until a key is added |
+| Brevo (free tier) | https://developers.brevo.com/reference/send-transac-email | Email when a claim is approved or rejected | Yes (`BREVO_API_KEY`, with a verified `EMAIL_FROM`) | Simulated (written to `logs/emails.log`) until a key is added |
 
 All calls are made from the server with a 5-second (photos: 15-second) timeout. Failures return a friendly message and never crash the app; if goQR is down, My Activities shows the text code instead. QR images are cached in memory. **Payments:** none; this system does not collect money.
 
@@ -189,8 +189,8 @@ The first start creates `data/lostfound.db` and loads sample data automatically.
 | `DATABASE_URL` | On Render | `postgresql://user:pass@host/db?sslmode=require` | PostgreSQL; empty = SQLite |
 | `SQLITE_FILE` | No | `data/lostfound.db` | Custom SQLite path |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | No | | Photo uploads to Cloudinary |
-| `RESEND_API_KEY` | No | | Real emails through Resend |
-| `EMAIL_FROM` | No | `Lost and Found <onboarding@resend.dev>` | Sender address |
+| `BREVO_API_KEY` | No | | Real emails through Brevo |
+| `EMAIL_FROM` | When Brevo is enabled | `Lost and Found <verified@example.com>` | Sender address verified in Brevo |
 
 ## 11. Database setup and sample data
 
@@ -231,7 +231,7 @@ Test accounts (password for all: `Password123`):
 
 ## 12. Testing
 
-Command: `npm test` (Node.js built-in test runner, 79 tests). Results: `docs/test-results.txt`.
+Command: `npm test` (Node.js built-in test runner, 80 tests). Results: `docs/test-results.txt`.
 
 | File | Covers |
 |---|---|
@@ -240,7 +240,7 @@ Command: `npm test` (Node.js built-in test runner, 79 tests). Results: `docs/tes
 | `test/itemStatus.test.js` | Allowed status changes |
 | `test/aging.test.js` | Age groups at 30/31, 60/61, 90/91 days; report totals |
 | `test/validation.test.js` | Register, item, claim and decision validation; claim codes |
-| `test/externalApis.test.js` | goQR and Resend with `mock.method(globalThis, 'fetch')`: resolved, rejected, error status, caching |
+| `test/externalApis.test.js` | goQR and Brevo integrations: QR caching, request payloads, and API error handling |
 | `test/api.test.js` | Real app on a test port with in-memory SQLite: 200/201/204/400/401/403/404/409 responses, full claim → approve → QR → release flow |
 
 Add a screenshot of a passing run here: `docs/screenshots/test-results.png`.
@@ -250,7 +250,7 @@ Add a screenshot of a passing run here: `docs/screenshots/test-results.png`.
 1. Create a free PostgreSQL database at https://neon.tech and copy its connection string.
 2. Push this repository to GitHub.
 3. On https://render.com: **New → Blueprint** and pick the repository (uses `render.yaml`), or **New → Web Service** with start command `npm start`.
-4. Add environment variables: `DATABASE_URL` (Neon string), `NODE_ENV=production`, `APP_URL` (your Render URL), `JWT_SECRET`, and optional Cloudinary/Resend keys.
+4. Add environment variables: `DATABASE_URL` (Neon string), `NODE_ENV=production`, `APP_URL` (your Render URL), `JWT_SECRET`, and optional Cloudinary/Brevo keys plus a verified `EMAIL_FROM` sender.
 5. Deploy. The first start creates the tables and loads the sample data.
 6. Test the main workflow, the QR code and the aging report on the live URL.
 
@@ -270,7 +270,7 @@ See `/compare` in the app and the `ai-slop/` folder.
 | Accessibility | (fill in) | Labels on every field, visible focus, 44 px targets |
 | Responsiveness | (fill in) | Layouts stack on phones; tables scroll inside their box |
 | Performance | (fill in) | Paged lists, cached QR codes, emails sent in the background |
-| Tests | (fill in: how many fail) | 79 passing |
+| Tests | (fill in: how many fail) | 80 passing |
 | Documentation | (fill in) | This README and the architecture page |
 
 ## 15. AI usage disclosure
