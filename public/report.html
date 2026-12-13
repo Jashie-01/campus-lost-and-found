@@ -27,8 +27,14 @@
     <label class="field">Date found<input class="input" type="date" name="dateFound" required></label>
     <label class="field">Public description<textarea class="input" name="description" required minlength="10" maxlength="1000" placeholder="General look only, e.g. gray backpack left beside the court"></textarea>
       <span class="text-xs font-normal text-muted">Everyone can see this. Leave out names, numbers and unique marks.</span></label>
-    <label class="field">Private identifying details<textarea class="input" name="privateDetails" maxlength="500" placeholder="e.g. turtle keychain; PE uniform and Physics notebook inside"></textarea>
-      <span class="text-xs font-normal text-muted">Only security staff see this. It is used to check claims.</span></label>
+    <div class="field">
+      <span>Private verification questions</span>
+      <span class="text-xs font-normal text-muted">Answer what you know. Your answers are visible only to staff; claimants see the questions, not your answers.</span>
+      <div id="private-questions" class="flex flex-col gap-3"></div>
+      <input type="hidden" name="privateAnswers" value="[]">
+    </div>
+    <label class="field">Additional private notes <span class="font-normal text-muted">(optional)</span><textarea class="input" name="privateDetails" maxlength="500" placeholder="Anything else useful for staff to verify ownership"></textarea>
+      <span class="text-xs font-normal text-muted">Only security staff see this.</span></label>
     <label class="field">Photo <span class="font-normal text-muted">(optional, JPG/PNG/WEBP up to 3 MB)</span><input class="input py-2" type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
     <button class="btn-primary self-start" type="submit">Submit report</button>
   </form>

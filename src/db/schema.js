@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS items (
   date_found TEXT NOT NULL,
   photo_url TEXT,
   private_details TEXT,
+  private_answers TEXT,
   status TEXT NOT NULL,
   reported_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
   released_at TEXT,

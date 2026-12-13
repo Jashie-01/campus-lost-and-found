@@ -16,7 +16,7 @@ ELEC3 Node.js Case Study (CS-02) · Pangasinan State University · BSIT IV · SY
 
 1. Give the campus one searchable list of found items, filtered by category, location and date.
 2. Hide identifying details from the public so only the true owner can describe them.
-3. Make every claim go through ownership questions and a staff decision.
+3. Have reporters and claimants answer the same category-specific ownership questions, then let staff compare their answers and decide.
 4. Release items only against a one-time claim code, and keep an audit log of every step.
 5. Show staff which items have waited longest (aging report) so old items can be donated.
 
@@ -26,17 +26,17 @@ ELEC3 Node.js Case Study (CS-02) · Pangasinan State University · BSIT IV · SY
 |---|---|
 | Student | Browse and search, report found items, claim items, withdraw claims, get claim code and QR |
 | Faculty | Same as students |
-| Security/office staff | Log items into custody, record private details, review and decide claims, release items, manage items, run the aging report |
+| Security/office staff | Log items into custody, record private answers and notes, review and decide claims, release items, manage items, run the aging report |
 
 ## 3. Features
 
 | Feature | Screenshot |
 |---|---|
 | Found items with search and filters (category, location, date range), paging | ![Found items](docs/screenshots/found-items.png) |
-| Item page with ownership questions picked by category | ![Claim form](docs/screenshots/claim-form.png) |
+| Reporters record private answers to category questions; claimants see the same questions without those answers | ![Claim form](docs/screenshots/claim-form.png) |
 | My Activities: claim status, rejection reason, claim code, QR code, and reported items | ![My Activities](docs/screenshots/my-claims.png) |
 | Staff claims dashboard with counts and release-by-code | ![Staff claims](docs/screenshots/staff-claims.png) |
-| Claim review: answers next to private details, matched words highlighted, advisory match score | ![Claim review](docs/screenshots/claim-review.png) |
+| Claim review: reporter and claimant answers side by side, matched words highlighted, advisory score | ![Claim review](docs/screenshots/claim-review.png) |
 | Items management: status changes, edit, delete, activity log | ![Items](docs/screenshots/staff-items.png) |
 | Unclaimed-item aging report with CSV export | ![Aging report](docs/screenshots/aging-report.png) |
 | Works on phones | ![Phone](docs/screenshots/phone-found-items.png) |
@@ -130,14 +130,14 @@ All endpoints return JSON. Errors always look like `{ "error": "message" }` (plu
 | PATCH | `/api/auth/password` | Change password after verifying the current password | `{ "currentPassword", "newPassword" }` | `200 { "message": "Password updated successfully." }` | Logged in |
 | GET | `/api/items` | List/search items. Query: `q`, `category`, `location`, `status`, `from`, `to`, `page`, `limit` | none | `200 { "items": [...], "page": 1, "total": 20, "pages": 2 }` | Logged in (students/faculty see only claimable items) |
 | GET | `/api/items/mine` | Items I reported | none | `200 { "items": [...] }` | Logged in |
-| GET | `/api/items/:id` | Item details, questions; staff also get private details, claims, activity | none | `200 { "item": {...}, "questions": [...], "can_claim": true }` | Logged in |
+| GET | `/api/items/:id` | Item details and category questions; staff also get private answers, notes, claims, activity | none | `200 { "item": {...}, "questions": [...], "can_claim": true }` | Logged in |
 | POST | `/api/items` | Report/log a found item (multipart; optional `photo`) | `title, description, categoryId, locationId, dateFound, privateDetails` | `201 { "item": {...} }` | Logged in |
 | PUT | `/api/items/:id` | Edit an item | same as POST | `200 { "item": {...} }` | Staff |
 | PATCH | `/api/items/:id/status` | Change status by hand (receive, donate, dispose) | `{ "status": "in_custody" }` | `200 { "item": {...} }` | Staff |
 | DELETE | `/api/items/:id` | Delete item and its claims | none | `204` | Staff |
 | POST | `/api/items/:id/claims` | Submit a claim | `{ "answers": ["...", "...", "..."], "lostDetails": "..." }` | `201 { "claim": { "id": 26, "status": "pending" } }` | Student, faculty |
 | GET | `/api/claims` | My Activities (staff: all claims). Query: `status` | none | `200 { "claims": [...] }` | Logged in |
-| GET | `/api/claims/:id` | Claim; staff also get item private details and match | none | `200 { "claim": {...}, "item": {...}, "match": { "score": 82 } }` | Owner, staff |
+| GET | `/api/claims/:id` | Claim; staff also get item private answers, notes, and match | none | `200 { "claim": {...}, "item": {...}, "match": { "score": 82 } }` | Owner, staff |
 | PATCH | `/api/claims/:id/decision` | Approve or reject | `{ "decision": "approve" }` or `{ "decision": "reject", "notes": "..." }` | `200 { "claim": { "status": "approved", "claim_code": "LF-1A2B3C4D" } }` | Staff |
 | POST | `/api/claims/release` | Release item by claim code | `{ "claimCode": "LF-1A2B3C4D" }` | `200 { "claim": { "status": "completed" } }` | Staff |
 | GET | `/api/claims/:id/qr` | QR image of the claim code (PNG) | none | `200 image/png` | Owner, staff |
@@ -201,13 +201,13 @@ users (id, name, email UNIQUE, password_hash, role, id_number, created_at)
 categories (id, name, questions JSON)              1 ── * items
 locations (id, name, building)                     1 ── * items
 items (id, title, description, category_id, location_id, date_found, photo_url,
-       private_details, status, reported_by → users, released_at, created_at, updated_at)
+       private_details, private_answers JSON, status, reported_by → users, released_at, created_at, updated_at)
 claims (id, item_id → items, claimant_id → users, answers JSON, lost_details, match_score,
         status, claim_code UNIQUE, decided_by → users, decided_at, decision_notes, created_at, updated_at)
 item_activity (id, item_id → items, actor_id → users, action, details, created_at)
 ```
 
-Item statuses: `reported → in_custody → claim_pending → awaiting_pickup → released`, plus `donated` and `disposed`. Claim statuses: `pending → approved → completed`, or `rejected` / `withdrawn`.
+Categories include `Other / not listed` for items that do not fit an existing category. Item statuses: `reported → in_custody → claim_pending → awaiting_pickup → released`, plus `donated` and `disposed`. Claim statuses: `pending → approved → completed`, or `rejected` / `withdrawn`.
 
 Seed command: `npm run seed` (the server also seeds automatically when the database is empty). All names and emails are made up; every password is stored as a bcrypt hash.
 

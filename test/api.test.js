@@ -2,7 +2,7 @@
 import { describe, test, before, after, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { initDb, closeDb, query, queryOne } from '../src/db/index.js';
-import { ensureLocationOptions, seedDatabase, SAMPLE_PASSWORD } from '../src/db/seed.js';
+import { ensureCategoryOptions, ensureLocationOptions, seedDatabase, SAMPLE_PASSWORD } from '../src/db/seed.js';
 import { LOCATIONS } from '../src/data/locations.js';
 import { createApp } from '../src/app.js';
 
@@ -135,6 +135,19 @@ describe('locations', () => {
   });
 });
 
+describe('categories', () => {
+  test('category list includes the fallback category and its verification questions', async () => {
+    const res = await call('GET', '/api/categories', { token: tokens.student });
+    assert.equal(res.status, 200);
+    const other = res.body.categories.find((category) => category.name === 'Other / not listed');
+    assert.equal(other.questions.length, 3);
+
+    await query('DELETE FROM categories WHERE name = $1', ['Other / not listed']);
+    await ensureCategoryOptions();
+    assert.ok(await queryOne('SELECT id FROM categories WHERE name = $1', ['Other / not listed']));
+  });
+});
+
 describe('items', () => {
   test('GET /api/items lists claimable items without private details', async () => {
     const res = await call('GET', '/api/items?limit=50', { token: tokens.student });
@@ -142,6 +155,36 @@ describe('items', () => {
     assert.ok(res.body.total >= 20);
     assert.ok(res.body.items.every((i) => ['reported', 'in_custody', 'claim_pending'].includes(i.status)));
     assert.ok(res.body.items.every((i) => i.private_details === undefined));
+    assert.ok(res.body.items.every((i) => i.private_answers === undefined));
+  });
+  test('reporter answers stay private and claimants receive the same category questions', async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const categories = (await call('GET', '/api/categories', { token: tokens.student })).body.categories;
+    const category = categories.find((entry) => entry.name === 'Other / not listed');
+    const answers = ['Leather wallet', 'Brown, small', 'Silver star sticker'];
+    const created = await call('POST', '/api/items', {
+      token: tokens.student,
+      body: {
+        title: 'Unusual wallet',
+        description: 'Small brown wallet found beside the library',
+        categoryId: category.id,
+        locationId: 1,
+        dateFound: today,
+        privateAnswers: answers,
+        privateDetails: 'Extra clue for staff'
+      }
+    });
+    assert.equal(created.status, 201);
+    assert.equal(created.body.item.private_answers, undefined);
+    assert.equal(created.body.item.private_details, undefined);
+
+    const claimantView = await call('GET', `/api/items/${created.body.item.id}`, { token: tokens.faculty });
+    assert.equal(claimantView.body.item.private_answers, undefined);
+    assert.deepEqual(claimantView.body.questions, category.questions);
+
+    const staffView = await call('GET', `/api/items/${created.body.item.id}`, { token: tokens.staff });
+    assert.deepEqual(staffView.body.item.private_answers, category.questions.map((question, index) => ({ question, answer: answers[index] })));
+    assert.equal(staffView.body.item.private_details, 'Extra clue for staff');
   });
   test('a student report appears in Found Items but cannot be claimed until received', async () => {
     const today = new Date().toISOString().slice(0, 10);

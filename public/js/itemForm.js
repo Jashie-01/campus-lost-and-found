@@ -1,10 +1,47 @@
 // Shared by the "Report found item" and "Edit item" pages.
-import { api, loadLookups, options, showMessage, today } from './common.js';
+import { api, escapeHtml, loadLookups, options, showMessage, today } from './common.js';
 
 export async function setupItemForm(form, item = null) {
   const { categories, locations } = await loadLookups();
   form.categoryId.innerHTML = options(categories, item?.category_id, 'Choose a category');
   form.locationId.innerHTML = options(locations, item?.location_id, 'Choose a location');
+  const questionFields = form.querySelector('#private-questions');
+  const privateAnswersInput = form.querySelector('[name="privateAnswers"]');
+  const answersByQuestion = new Map((item?.private_answers ?? []).map(({ question, answer }) => [question, answer]));
+  let renderedQuestions = [];
+  const selectedCategory = () => categories.find((category) => String(category.id) === form.categoryId.value);
+  const rememberCurrentAnswers = () => {
+    const fields = [...questionFields.querySelectorAll('[data-private-answer]')];
+    renderedQuestions.forEach((question, index) => answersByQuestion.set(question, fields[index]?.value ?? ''));
+  };
+  const syncPrivateAnswers = () => {
+    const category = selectedCategory();
+    privateAnswersInput.value = JSON.stringify(category ? category.questions.map((question) => answersByQuestion.get(question) ?? '') : []);
+  };
+  const renderPrivateQuestions = () => {
+    rememberCurrentAnswers();
+    const category = selectedCategory();
+    renderedQuestions = category?.questions ?? [];
+    questionFields.innerHTML = category
+      ? category.questions.map((question) => `
+          <label class="field">${escapeHtml(question)}
+            <span class="text-xs font-normal text-muted">Optional; leave blank if unknown. Only staff can see your answer.</span>
+            <textarea class="input" data-private-answer rows="2" maxlength="300"></textarea>
+          </label>`).join('')
+      : '<p class="text-sm text-muted">Choose a category to see its private verification questions.</p>';
+    if (category) {
+      [...questionFields.querySelectorAll('[data-private-answer]')].forEach((field, index) => {
+        field.value = answersByQuestion.get(category.questions[index]) ?? '';
+      });
+    }
+    syncPrivateAnswers();
+  };
+  form.categoryId.onchange = renderPrivateQuestions;
+  questionFields.oninput = () => {
+    rememberCurrentAnswers();
+    syncPrivateAnswers();
+  };
+  renderPrivateQuestions();
   if (item?.location_id && !locations.some((location) => String(location.id) === String(item.location_id))) {
     const currentLocation = document.createElement('option');
     currentLocation.value = item.location_id;

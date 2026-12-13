@@ -93,6 +93,51 @@ export function showMessage(el, message, type = 'error') {
   el.setAttribute('role', type === 'error' ? 'alert' : 'status');
 }
 
+let confirmationDialogSequence = 0;
+
+export function confirmDialog({
+  title = 'Confirm action',
+  message,
+  confirmLabel = 'Okay',
+  cancelLabel = 'Cancel',
+  danger = false,
+  filledDanger = false
+} = {}) {
+  return new Promise((resolve) => {
+    const dialog = document.createElement('dialog');
+    const id = `confirmation-${++confirmationDialogSequence}`;
+    dialog.className = 'confirmation-dialog';
+    dialog.setAttribute('aria-labelledby', `${id}-title`);
+    dialog.setAttribute('aria-describedby', `${id}-message`);
+    dialog.innerHTML = `
+      <form method="dialog" class="flex flex-col gap-5 p-6">
+        <div class="flex flex-col gap-2">
+          <h2 id="${id}-title" class="text-xl font-bold">${escapeHtml(title)}</h2>
+          <p id="${id}-message" class="text-sm text-muted">${escapeHtml(message)}</p>
+        </div>
+        <div class="flex justify-end gap-3">
+          <button class="btn-outline" type="submit" value="cancel">${escapeHtml(cancelLabel)}</button>
+          <button class="${danger ? (filledDanger ? 'btn-danger-filled' : 'btn-danger') : 'btn-primary'}" type="submit" value="confirm">${escapeHtml(confirmLabel)}</button>
+        </div>
+      </form>`;
+    dialog.addEventListener(
+      'close',
+      () => {
+        const confirmed = dialog.returnValue === 'confirm';
+        dialog.remove();
+        resolve(confirmed);
+      },
+      { once: true }
+    );
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close('cancel');
+    });
+    document.body.append(dialog);
+    dialog.showModal();
+    dialog.querySelector(danger ? '[value="cancel"]' : '[value="confirm"]').focus();
+  });
+}
+
 export const hide = (el) => el && (el.hidden = true);
 
 const NAV = {
@@ -101,6 +146,28 @@ const NAV = {
   staff: [['/staff-claims', 'Claims'], ['/staff-items', 'Items'], ['/aging', 'Aging report'], ['/report', 'Log item'], ['/', 'Public view'], ['/profile', 'Profile']]
 };
 const ROLE_LABEL = { student: 'Student', faculty: 'Faculty', staff: 'Security staff' };
+const HEADER_USER_CACHE = 'campus-lost-and-found.header-user';
+
+export function cacheHeaderUser(user) {
+  sessionStorage.setItem(HEADER_USER_CACHE, JSON.stringify({ name: user.name, role: user.role }));
+}
+
+function getCachedHeaderUser() {
+  const cached = sessionStorage.getItem(HEADER_USER_CACHE);
+  if (!cached) return null;
+  try {
+    const user = JSON.parse(cached);
+    if (typeof user.name === 'string' && Object.prototype.hasOwnProperty.call(ROLE_LABEL, user.role)) return user;
+  } catch {
+    // Ignore a malformed presentation-only cache and fetch the verified user.
+  }
+  sessionStorage.removeItem(HEADER_USER_CACHE);
+  return null;
+}
+
+function clearCachedHeaderUser() {
+  sessionStorage.removeItem(HEADER_USER_CACHE);
+}
 
 function renderHeader(user) {
   const header = document.getElementById('site-header');
@@ -146,6 +213,7 @@ function renderHeader(user) {
     }
   });
   document.getElementById('logout-btn').addEventListener('click', async () => {
+    clearCachedHeaderUser();
     await api('/api/auth/logout', { method: 'POST' }).catch(() => null);
     location.href = '/login';
   });
@@ -153,15 +221,22 @@ function renderHeader(user) {
 
 // Call at the top of every logged-in page. Redirects to /login when there is no session.
 export async function requireUser(roles) {
+  const cachedUser = getCachedHeaderUser();
+  const canRenderCachedUser = cachedUser && (!roles || roles.includes(cachedUser.role));
+  if (canRenderCachedUser) renderHeader(cachedUser);
+
   try {
     const { user } = await api('/api/auth/me');
     if (roles && !roles.includes(user.role)) {
+      clearCachedHeaderUser();
       location.href = user.role === 'staff' ? '/staff-claims' : '/';
       return new Promise(() => {});
     }
-    renderHeader(user);
+    cacheHeaderUser(user);
+    if (!canRenderCachedUser || cachedUser.name !== user.name || cachedUser.role !== user.role) renderHeader(user);
     return user;
   } catch {
+    clearCachedHeaderUser();
     location.href = `/login?next=${encodeURIComponent(location.pathname + location.search)}`;
     return new Promise(() => {}); // stop the page script while redirecting
   }

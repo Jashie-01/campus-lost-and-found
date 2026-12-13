@@ -13,7 +13,7 @@
 <header class="flex flex-col gap-4">
   <a class="link text-sm dark:text-brand-100" href="https://YOUR-APP.onrender.com/">Back to the system</a>
   <h1 class="text-4xl font-bold">Campus Lost-and-Found Tracker: System Architecture</h1>
-  <p class="max-w-3xl text-muted dark:text-[#b8c2bd]">A Node.js and Express web system that replaces scattered Facebook posts with one place for found items. Finders and staff log items with public descriptions and private identifying details. Students and faculty claim items by answering ownership questions; security staff compare the answers with the private details, approve or reject, and release the item against a one-time claim code and QR code. An aging report shows which items have gone unclaimed the longest.</p>
+  <p class="max-w-3xl text-muted dark:text-[#b8c2bd]">A Node.js and Express web system that replaces scattered Facebook posts with one place for found items. Finders and staff log items with public descriptions and private answers to category-specific ownership questions. Students and faculty answer the same questions when claiming; security staff compare both sets of answers, approve or reject, and release the item against a one-time claim code and QR code. An aging report shows which items have gone unclaimed the longest.</p>
   <ul class="flex flex-wrap gap-2 text-sm" aria-label="Status legend">
     <li class="chip bg-brand-50 text-brand-900">Live: built and running</li>
     <li class="chip bg-[#fdf0e1] text-[#9a4a06]">Inactive: set up, switched on by adding keys</li>
@@ -60,19 +60,19 @@
   <div class="card p-5 dark:bg-[#17211d] dark:border-[#2a3a33]">
     <h3 class="font-semibold mb-2">Submitting a claim</h3>
     <ol class="list-decimal pl-5 text-sm flex flex-col gap-1">
-      <li>Student opens an item and answers its category's ownership questions.</li>
+      <li>Reporter privately answers the item's category questions; the claimant later answers the same prompts.</li>
       <li><code>item.js</code> sends <code>POST /api/items/:id/claims</code> with JSON.</li>
       <li><code>requireAuth</code> checks the cookie; <code>requireRole('student','faculty')</code> checks the role.</li>
       <li><code>createClaim</code> checks status, duplicates (409) and the 3-pending limit.</li>
       <li><code>validateClaimInput</code> checks answers (400 if invalid).</li>
-      <li><code>scoreClaim</code> compares keywords with the private details.</li>
+      <li><code>scoreClaim</code> compares keywords in corresponding reporter and claimant answers; legacy items fall back to their private notes.</li>
       <li>Claim saved; item moves to Claim pending; activity logged; 201 returned without the score.</li>
     </ol>
   </div>
   <div class="card p-5 dark:bg-[#17211d] dark:border-[#2a3a33]">
     <h3 class="font-semibold mb-2">Approving and releasing an item</h3>
     <ol class="list-decimal pl-5 text-sm flex flex-col gap-1">
-      <li>Staff open Claim review: answers next to private details, matched words highlighted.</li>
+      <li>Staff open Claim review: reporter and claimant answers are shown side by side, with matched words highlighted.</li>
       <li><code>PATCH /api/claims/:id/decision</code> with <code>approve</code>.</li>
       <li><code>generateClaimCode</code> (crypto) issues LF-XXXXXXXX; other pending claims are rejected; item becomes Awaiting pickup.</li>
       <li><code>claimEvents.emit('claim:approved')</code>; a listener sends the email in the background.</li>

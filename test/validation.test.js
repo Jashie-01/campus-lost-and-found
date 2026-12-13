@@ -62,6 +62,16 @@ describe('validateItemInput', () => {
     assert.equal(result.categoryId, 3);
     assert.equal(result.privateDetails, null);
   });
+  test('pairs optional private answers with category questions', () => {
+    const questions = ['What color is it?', 'Describe its marks.'];
+    const result = validateItemInput({ ...item, privateAnswers: JSON.stringify([' Blue ', '']) }, now, questions);
+    assert.deepEqual(result.privateAnswers, [
+      { question: questions[0], answer: 'Blue' },
+      { question: questions[1], answer: '' }
+    ]);
+    assert.throws(() => validateItemInput({ ...item, privateAnswers: ['Blue'] }, now, questions), /one private answer/);
+    assert.throws(() => validateItemInput({ ...item, privateAnswers: ['x'.repeat(301), ''] }, now, questions), /300 characters/);
+  });
   test('rejects a future date and lists every error', () => {
     assert.throws(() => validateItemInput({ ...item, dateFound: '2026-12-25' }, now), /future/);
     try {

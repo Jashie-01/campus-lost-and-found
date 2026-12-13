@@ -1,4 +1,4 @@
-import { api, requireUser, escapeHtml, formatDate, badge, CLAIM_STATUS, ITEM_STATUS, showMessage } from './common.js';
+import { api, requireUser, escapeHtml, formatDate, badge, CLAIM_STATUS, ITEM_STATUS, showMessage, confirmDialog } from './common.js';
 
 await requireUser(['student', 'faculty']);
 const claimsEl = document.getElementById('claims');
@@ -43,7 +43,15 @@ async function load() {
 
 claimsEl.addEventListener('click', async (e) => {
   const btn = e.target.closest('button[data-withdraw]');
-  if (!btn || !confirm('Withdraw this claim?')) return;
+  if (
+    !btn ||
+    !(await confirmDialog({
+      title: 'Withdraw this claim?',
+      message: 'You can no longer track this claim after withdrawing it.',
+      confirmLabel: 'Withdraw',
+      danger: true
+    }))
+  ) return;
   try {
     await api(`/api/claims/${btn.dataset.withdraw}`, { method: 'DELETE' });
     showMessage(message, 'Claim withdrawn.', 'success');

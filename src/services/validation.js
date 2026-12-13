@@ -71,11 +71,12 @@ export function validatePasswordChange(body = {}) {
   return { currentPassword, newPassword };
 }
 
-export function validateItemInput(body = {}, now = new Date()) {
+export function validateItemInput(body = {}, now = new Date(), questions = null) {
   const errors = [];
   const title = trimmed(body.title);
   const description = trimmed(body.description);
   const privateDetails = trimmed(body.privateDetails);
+  let privateAnswers = null;
   const categoryId = toPositiveInt(body.categoryId);
   const locationId = toPositiveInt(body.locationId);
   const dateFound = trimmed(body.dateFound);
@@ -83,6 +84,35 @@ export function validateItemInput(body = {}, now = new Date()) {
   if (title.length < 3 || title.length > 100) errors.push('Title must be 3 to 100 characters.');
   if (description.length < 10 || description.length > 1000) errors.push('Description must be 10 to 1000 characters.');
   if (privateDetails.length > 500) errors.push('Private details must be 500 characters or fewer.');
+  if (body.privateAnswers !== undefined) {
+    let answers = body.privateAnswers;
+    if (typeof answers === 'string') {
+      try {
+        answers = JSON.parse(answers);
+      } catch {
+        errors.push('Private answers must be valid JSON.');
+        answers = [];
+      }
+    }
+    if (!Array.isArray(answers)) {
+      errors.push('Private answers must be a list.');
+    } else {
+      const cleanedAnswers = answers.map((answer) => {
+        if (typeof answer !== 'string') {
+          errors.push('Private answers must be text.');
+          return '';
+        }
+        const cleaned = answer.trim();
+        if (cleaned.length > 300) errors.push('Each private answer must be 300 characters or fewer.');
+        return cleaned;
+      });
+      if (questions && cleanedAnswers.length !== questions.length) {
+        errors.push(`Provide one private answer for each of the ${questions.length} category questions.`);
+      } else if (questions) {
+        privateAnswers = questions.map((question, index) => ({ question, answer: cleanedAnswers[index] }));
+      }
+    }
+  }
   if (!categoryId) errors.push('Choose a category.');
   if (!locationId) errors.push('Choose the location where the item was found.');
 
@@ -94,7 +124,7 @@ export function validateItemInput(body = {}, now = new Date()) {
     errors.push('Date found cannot be more than a year ago.');
   }
   fail(errors);
-  return { title, description, privateDetails: privateDetails || null, categoryId, locationId, dateFound };
+  return { title, description, privateDetails: privateDetails || null, privateAnswers, categoryId, locationId, dateFound };
 }
 
 // questions come from the item's category; one answer per question.

@@ -24,7 +24,7 @@ const CSV_COLUMNS = [
 // GET /api/reports/aging[?format=csv] (staff)
 export async function agingReport(req, res) {
   const items = await listItemsByStatuses(UNCLAIMED_STATUSES);
-  const report = buildAgingReport(items.map(({ private_details, ...rest }) => rest));
+  const report = buildAgingReport(items.map(({ private_details, private_answers, ...rest }) => rest));
 
   if (req.query.format !== 'csv') return res.json(report);
 
