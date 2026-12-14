@@ -1,4 +1,4 @@
-import { api, requireUser, param, escapeHtml, formatDate, badge, ITEM_STATUS, CLAIM_STATUS, photoBlock, showMessage, confirmDialog } from './common.js';
+import { api, requireUser, param, escapeHtml, formatDate, badge, ITEM_STATUS, CLAIM_STATUS, photoBlock, showMessage, confirmDialog, completePageLoading } from './common.js';
 
 const content = document.getElementById('content');
 const message = document.getElementById('message');
@@ -153,4 +153,5 @@ function wire(data) {
   });
 }
 
-load();
+await load();
+completePageLoading();

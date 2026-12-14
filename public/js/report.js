@@ -1,4 +1,4 @@
-import { requireUser, showMessage } from './common.js';
+import { requireUser, showMessage, completePageLoading } from './common.js';
 import { setupItemForm, submitItemForm } from './itemForm.js';
 
 const form = document.getElementById('item-form');
@@ -9,7 +9,11 @@ if (user.role === 'staff') {
   intro.textContent = 'Items you log go straight into custody and appear in the public list.';
   intro.hidden = false;
 }
-await setupItemForm(form);
+try {
+  await setupItemForm(form);
+} catch (err) {
+  showMessage(form.querySelector('#message'), err.message);
+}
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -27,3 +31,5 @@ form.addEventListener('submit', async (e) => {
     'success'
   );
 });
+
+completePageLoading();

@@ -6,6 +6,17 @@ const form = document.getElementById('login-form');
 const message = document.getElementById('message');
 setupPasswordToggle(form);
 
+const emailInput = form.elements.namedItem('email');
+const passwordInput = form.elements.namedItem('password');
+const sampleAccounts = document.querySelector('[data-sample-password]');
+
+sampleAccounts.querySelectorAll('[data-sample-email]').forEach((button) => {
+  button.addEventListener('click', () => {
+    emailInput.value = button.dataset.sampleEmail;
+    passwordInput.value = sampleAccounts.dataset.samplePassword;
+  });
+});
+
 // Already logged in? Go straight in.
 api('/api/auth/me')
   .then(({ user }) => goHome(user))

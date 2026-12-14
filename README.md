@@ -1,289 +1,359 @@
 # Campus Lost-and-Found Tracker with Claim Verification
 
-One place for found items on campus, where owners prove an item is theirs before staff release it.
+Pangasinan State University lost-and-found management for reporting, finding, verifying, and releasing campus items.
 
-**Live URL:** https://YOUR-APP.onrender.com (replace after deploying) · **Architecture:** `/architecture` · **AI slop comparison:** `/compare`
+**Repository:** https://github.com/Jashie-01/campus-lost-and-found  
+**Live URL:** Not yet published in the repository. Deploy with the Render steps below, then add the public URL here.  
+**Architecture:** [`/architecture`](https://github.com/Jashie-01/campus-lost-and-found/blob/main/docs/architecture.html) · **AI comparison:** [`/compare`](public/compare.html)
 
-ELEC3 Node.js Case Study (CS-02) · Pangasinan State University · BSIT IV · SY 2026-2027
+ELEC3 Node.js Case Study (CS-02) · Pangasinan State University · BSIT · SY 2026-2027
 
 ---
 
-## 2. Problem statement, objectives and users
+## 1. Project title and description
 
-**Problem.** Lost items are posted in scattered Facebook groups, and anyone can claim them without proof of ownership.
+**Campus Lost-and-Found Tracker with Claim Verification** is a full-stack web system that replaces scattered campus lost-and-found posts with one searchable record of found items.
 
-**Objectives**
+The system lets students and faculty report and claim items, protects hidden ownership details, gives security staff tools to review claims and release items, and tracks every custody or claim action. Local development uses SQLite; hosted deployment uses PostgreSQL.
 
-1. Give the campus one searchable list of found items, filtered by category, location and date.
-2. Hide identifying details from the public so only the true owner can describe them.
-3. Have reporters and claimants answer the same category-specific ownership questions, then let staff compare their answers and decide.
-4. Release items only against a one-time claim code, and keep an audit log of every step.
-5. Show staff which items have waited longest (aging report) so old items can be donated.
+## 2. Problem statement, objectives and intended users
 
-**Intended users**
+### Problem statement
 
-| Role | What they do |
+Lost items are often reported through informal social-media posts. Public descriptions can be incomplete, and a claimant may not need to prove ownership before an item is handed over.
+
+### Objectives
+
+1. Provide one searchable list of campus found items with category, location, date, and status filters.
+2. Keep ownership answers private while allowing claimants to answer the same category-specific prompts.
+3. Give staff an evidence-based claim review and prevent unauthorized users from deciding claims or releasing items.
+4. Issue a one-time claim code and QR code for approved claims, then record the final release.
+5. Track item custody, aging, claims, and activity in an auditable workflow.
+6. Support local SQLite and hosted PostgreSQL databases from the same application code.
+
+### Intended users
+
+| Role | Intended use |
 |---|---|
-| Student | Browse and search, report found items, claim items, withdraw claims, get claim code and QR |
-| Faculty | Same as students |
-| Security/office staff | Log items into custody, record private answers and notes, review and decide claims, release items, manage items, run the aging report |
+| Student | Register, browse items, report found items, submit and withdraw claims, and view claim codes or QR codes |
+| Faculty | Perform the same item-browsing and claim activities as students |
+| Staff | Log items into custody, manage items and statuses, review claims, approve or reject claims, release items, and view reports |
 
 ## 3. Features
 
 | Feature | Screenshot |
 |---|---|
-| Found items with search and filters (category, location, date range), paging | ![Found items](docs/screenshots/found-items.png) |
-| Reporters record private answers to category questions; claimants see the same questions without those answers | ![Claim form](docs/screenshots/claim-form.png) |
-| My Activities: claim status, rejection reason, claim code, QR code, and reported items | ![My Activities](docs/screenshots/my-claims.png) |
-| Staff claims dashboard with counts and release-by-code | ![Staff claims](docs/screenshots/staff-claims.png) |
-| Claim review: reporter and claimant answers side by side, matched words highlighted, advisory score | ![Claim review](docs/screenshots/claim-review.png) |
-| Items management: status changes, edit, delete, activity log | ![Items](docs/screenshots/staff-items.png) |
+| Found-items search and filters for category, location, date range, and status | ![Found items](docs/screenshots/found-items.png) |
+| Category-specific claim form | ![Claim form](docs/screenshots/claim-form.png) |
+| Student and faculty “My Activities” view for claims and reported items | ![My Activities](docs/screenshots/my-claims.png) |
+| Staff claim queue and release-by-code interface | ![Staff claims](docs/screenshots/staff-claims.png) |
+| Side-by-side claim-review comparison | ![Claim review](docs/screenshots/claim-review.png) |
+| Staff item management and status actions | ![Staff items](docs/screenshots/staff-items.png) |
 | Unclaimed-item aging report with CSV export | ![Aging report](docs/screenshots/aging-report.png) |
-| Works on phones | ![Phone](docs/screenshots/phone-found-items.png) |
+| Responsive phone layout | ![Phone found items](docs/screenshots/phone-found-items.png) |
+| Login and account access | ![Login](docs/screenshots/login.png) |
 
-Other rules the system enforces: one active claim per user per item, at most 3 pending claims per user, finders cannot claim items they reported, approving one claim closes the other pending claims, and claimants never see the match score.
+Additional enforced behavior includes:
 
-All roles can update their own name, email and ID number, and change their password from the Profile page. Role changes are not available through self-service.
+- One active claim per student or faculty member per item.
+- A maximum of three pending claims per claimant.
+- A finder cannot claim an item that they reported.
+- Staff can approve or reject claims and approve one claim closes competing pending claims.
+- Claimants cannot view the staff-only match score.
+- Passwords are bcrypt hashes and authentication uses signed JWTs stored in an HTTP-only cookie.
+- Private item answers are hidden from students and faculty.
 
 ## 4. Tech stack
 
-| Part | Choice |
+| Part | Technology |
 |---|---|
-| Language and runtime | JavaScript (ES Modules), Node.js 22 LTS (22.13 or newer) |
-| Framework | Express 5 |
-| Database | PostgreSQL (free Neon database) on Render; built-in `node:sqlite` locally and in tests |
-| Frontend | HTML pages with vanilla JavaScript modules; Tailwind CSS 4 (built to `public/css/app.css`) |
-| npm packages | express, helmet, cors, cookie-parser, jsonwebtoken, bcryptjs, multer, pg; dev: tailwindcss, @tailwindcss/cli |
-| Testing | Node.js built-in test runner (`node:test`, `node:assert`) |
-| Hosting | Render free web service |
+| Language | JavaScript, ES modules |
+| Runtime | Node.js 22.13 or newer |
+| Backend framework | Express 5 |
+| Database | SQLite through `node:sqlite` locally and in tests; PostgreSQL through `pg` with `DATABASE_URL` on Render |
+| Frontend | HTML, vanilla JavaScript modules, Tailwind CSS 4 |
+| Authentication | bcryptjs and JSON Web Tokens |
+| Upload handling | Multer |
+| Security middleware | Helmet and CORS |
+| Testing | Node.js built-in `node:test` and `node:assert` |
+| Hosting | Render Blueprint or Web Service |
+| npm packages | Express, bcryptjs, cookie-parser, cors, helmet, jsonwebtoken, multer, pg |
 
 ## 5. System architecture
 
-The architecture page is inside the app at **`/architecture`** and in this repository at **`docs/architecture.html`**.
+The architecture page is available at [`public/architecture.html`](public/architecture.html) and [`docs/architecture.html`](docs/architecture.html).
 
-```
-Users (student, faculty, staff)
-   │  HTTPS · browser
-Render (npm start) ── GitHub
-   │  HTML · CSS · JS
-Frontend: public/*.html + public/js/*.js (Tailwind)
-   │  fetch · JSON · httpOnly JWT cookie
-Backend: Express app → middleware → routes → controllers → services → models
-   │  SQL
-Data: users, items, claims, item_activity, categories, locations
-   │  HTTPS (server only, 5 s timeout)
-External APIs: goQR · Cloudinary · Brevo
+```text
+Browser
+  |
+  | HTTPS / HTML / CSS / JavaScript
+  v
+Express 5 application
+  | helmet -> CORS -> cookies -> JSON middleware -> logger -> authentication
+  v
+Routes -> Controllers -> Services -> Models
+  |
+  v
+SQLite locally/tests OR PostgreSQL on Render
+
+Server-side integrations:
+  goQR -> PNG QR codes
+  Cloudinary -> item photo storage when configured
+  Brevo -> claim notifications when configured
 ```
 
-Folder structure:
+Main folders:
 
-```
+```text
 src/
-  server.js            starts the app (loads .env, database, auto-seed)
-  app.js               Express app, middleware order, routes, error handler
-  config.js            settings from environment variables
-  routes/              authRoutes, itemRoutes, claimRoutes, reportRoutes, lookupRoutes
-  controllers/         authController, itemController, claimController, reportController, lookupController
-  services/            validation, claimMatching, itemStatus, aging, claimCode, qr, photoStorage, email, events
-  middleware/          logger, auth (requireAuth, requireRole), upload (multer), errorHandler
-  models/              userModel, itemModel, claimModel, activityModel, lookupModel
-  db/                  index.js (pg + sqlite drivers), schema.js, seed.js
-  utils/               httpError, text, csv, dates
-  styles/input.css     Tailwind source
-public/                pages, js/, css/app.css, uploads/
-test/                  *.test.js
-docs/                  architecture.html, test-results.txt, screenshots/
-ai-slop/               unreviewed AI version (see section 14)
+  server.js             application entry point
+  app.js                middleware, routes, static pages, and error handling
+  config.js             environment and directory configuration
+  routes/               REST endpoint definitions
+  controllers/          HTTP request and response handlers
+  models/               database operations
+  services/             claim matching, status rules, aging, QR, email, and validation
+  middleware/           authentication, upload, logging, and errors
+  db/                   SQLite/PostgreSQL driver, schema, and seed data
+  utils/                shared formatting and HTTP helpers
+public/                 HTML pages, browser JavaScript, CSS, images, and uploads
+test/                   Node.js test files
+docs/                   architecture document, test evidence, and screenshots
+ai-slop/                AI comparison area
 ```
 
 ## 6. Course topics map
 
-| Syllabus topic | File and function |
+| Syllabus topic | Where it is used |
 |---|---|
-| Variables, constants, data types, operators, conditionals, loops, arrays, objects | `src/services/aging.js` `buildAgingReport()`; `src/db/seed.js` `seedDatabase()` (for loop, status pattern); `src/services/validation.js` `validateItemInput()` |
-| Functions, parameters, return values, arrow functions, built-in methods | `src/utils/text.js` `normalize()` (`toLowerCase`, `replace`, `trim`), `keywords()` (`split`, `filter`, `map`, `Set`); `src/controllers/helpers.js` `withoutKeys()` (`Object.entries`, `Object.fromEntries`) |
-| Arrays and array methods (case study focus) | `src/services/claimMatching.js` `scoreClaim()` (`flatMap`, `filter`); `aging.js` (`map`, `sort`, `reduce`, `forEach`, `find`); `itemStatus.js` `canTransition()` (`includes`) |
-| String methods (case study focus) | `src/utils/text.js`; `src/services/claimCode.js` `isClaimCodeFormat()`; `public/js/claim-review.js` `highlight()` |
-| Callback functions | `src/middleware/logger.js` `fs.appendFile(path, data, callback)`; `src/services/events.js` `claimEvents.on('claim:approved', listener)`; `src/middleware/upload.js` `fileFilter(req, file, cb)`; array callbacks everywhere |
-| Sync vs. async, blocking vs. non-blocking | Async: every database call (`src/db/index.js` `query()`), `getQrPng()`, `savePhoto()`. Sync on purpose: `agingBucket()` (pure calculation) and `fs.mkdirSync` in `server.js` (runs once before requests). The logger uses non-blocking `fs.appendFile` so requests never wait for the disk |
-| Promises `.then/.catch/.finally` | `src/services/events.js` `notify()` |
-| async/await | All controllers, e.g. `claimController.js` `createClaim()`; `src/services/qr.js` `getQrPng()` |
-| Error handling: throw, try...catch...finally, async errors | `src/utils/httpError.js` `HttpError`; `qr.js` try/catch around `fetch`; `public/js/login.js` try/catch/finally; `src/middleware/errorHandler.js` `errorHandler()` (one JSON format) |
-| Modules (ES Modules, CommonJS awareness) | `"type": "module"` in `package.json`; every file uses `import`/`export`. CommonJS packages (`jsonwebtoken`, `cors`) are imported with ES syntax |
-| npm and package.json | `package.json`: dependencies, devDependencies, scripts `prestart`, `start`, `dev`, `test`, `seed`, `build:css` |
-| Built-in modules | `fs`, `path` (`reportController.js` CSV export, `photoStorage.js` uploads, `logger.js`); `crypto` (`claimCode.js` `randomBytes`, `photoStorage.js` `randomUUID`, `createHash`); `events` (`events.js`); `url` (`config.js` `fileURLToPath`); `node:sqlite` |
-| Web server, HTTP methods, REST, JSON | `src/app.js`, `src/routes/*` (GET, POST, PUT, PATCH, DELETE under `/api`) |
-| Middleware: built-in, custom, third-party, error-handling | Built-in `express.json()`, `express.static()`; custom `requestLogger`, `requireAuth`, `requireRole`; third-party `helmet`, `cors`, `cookie-parser`, `multer`; error-handling `errorHandler` (all in `src/app.js`) |
-| Git and GitHub | This repository: feature branches, pull requests, commits from every member |
+| Variables, constants, types, operators, conditions, loops, arrays, objects | [`src/db/seed.js`](src/db/seed.js), [`src/services/aging.js`](src/services/aging.js), [`src/services/validation.js`](src/services/validation.js) |
+| Functions and parameters | [`src/utils/text.js`](src/utils/text.js), [`src/controllers/helpers.js`](src/controllers/helpers.js) |
+| Array methods | [`src/services/claimMatching.js`](src/services/claimMatching.js), [`src/services/aging.js`](src/services/aging.js), [`src/services/itemStatus.js`](src/services/itemStatus.js) |
+| String methods | [`src/utils/text.js`](src/utils/text.js), [`src/services/claimCode.js`](src/services/claimCode.js), [`public/js/claim-review.js`](public/js/claim-review.js) |
+| Callbacks | [`src/middleware/upload.js`](src/middleware/upload.js), [`src/middleware/logger.js`](src/middleware/logger.js), array callbacks throughout the project |
+| Sync and async JavaScript | Database calls use `async/await`; `agingBucket()` is synchronous; startup directories use `mkdirSync()`; logger writes asynchronously |
+| Promises and async/await | [`src/services/events.js`](src/services/events.js), [`src/services/qr.js`](src/services/qr.js), and the controllers |
+| Error handling | [`src/utils/httpError.js`](src/utils/httpError.js), [`src/middleware/errorHandler.js`](src/middleware/errorHandler.js), and integration `try/catch` blocks |
+| ES Modules | `"type": "module"` in [`package.json`](package.json); source files use `import` and `export` |
+| npm | [`package.json`](package.json) defines dependencies and start, development, test, seed, and CSS scripts |
+| Built-in modules | `node:sqlite`, `node:fs`, `node:path`, `node:crypto`, `node:events`, `node:url` |
+| Web server and REST | [`src/app.js`](src/app.js) and files in [`src/routes/`](src/routes/) |
+| Middleware | Third-party, built-in, authentication, upload, logging, and error middleware in [`src/app.js`](src/app.js) |
+| Git and GitHub | Repository branches, merges, and GitHub pull requests |
 
 ## 7. RESTful API
 
-All endpoints return JSON. Errors always look like `{ "error": "message" }` (plus `details` when several fields are wrong). Log in first; the API reads the `lf_token` cookie, or `Authorization: Bearer <token>` (Postman: copy `token` from the login response).
+The API returns JSON unless it is an image or CSV download. The standard error shape is `{ "error": "message" }`, with optional `details` for multiple validation failures. Authentication accepts the `lf_token` HTTP-only cookie or `Authorization: Bearer <token>`.
 
-| Method | Path | Description | Request body | Sample response | Role |
+| Method | Path | Purpose | Body or query | Response | Access |
 |---|---|---|---|---|---|
-| POST | `/api/auth/register` | Create a student/faculty account | `{ "name", "email", "password", "role": "student", "idNumber" }` | `201 { "user": {...}, "token": "..." }` | Public |
-| POST | `/api/auth/login` | Log in | `{ "email", "password" }` | `200 { "user": {...}, "token": "..." }` | Public |
-| POST | `/api/auth/logout` | Log out | none | `204` | Any |
-| GET | `/api/auth/me` | Current user | none | `200 { "user": { "id": 1, "role": "student" } }` | Logged in |
-| PATCH | `/api/auth/profile` | Update your own name, email and ID number | `{ "name", "email", "idNumber" }` | `200 { "user": {...} }` | Logged in |
-| PATCH | `/api/auth/password` | Change password after verifying the current password | `{ "currentPassword", "newPassword" }` | `200 { "message": "Password updated successfully." }` | Logged in |
-| GET | `/api/items` | List/search items. Query: `q`, `category`, `location`, `status`, `from`, `to`, `page`, `limit` | none | `200 { "items": [...], "page": 1, "total": 20, "pages": 2 }` | Logged in (students/faculty see only claimable items) |
-| GET | `/api/items/mine` | Items I reported | none | `200 { "items": [...] }` | Logged in |
-| GET | `/api/items/:id` | Item details and category questions; staff also get private answers, notes, claims, activity | none | `200 { "item": {...}, "questions": [...], "can_claim": true }` | Logged in |
-| POST | `/api/items` | Report/log a found item (multipart; optional `photo`) | `title, description, categoryId, locationId, dateFound, privateDetails`; `locationDetails` is required when `locationId` is Other / not listed | `201 { "item": {...} }` | Logged in |
-| PUT | `/api/items/:id` | Edit an item | same as POST | `200 { "item": {...} }` | Staff |
-| PATCH | `/api/items/:id/status` | Change status by hand (receive, donate, dispose) | `{ "status": "in_custody" }` | `200 { "item": {...} }` | Staff |
-| DELETE | `/api/items/:id` | Delete item and its claims | none | `204` | Staff |
-| POST | `/api/items/:id/claims` | Submit a claim | `{ "answers": ["...", "...", "..."], "lostDetails": "..." }` | `201 { "claim": { "id": 26, "status": "pending" } }` | Student, faculty |
-| GET | `/api/claims` | My Activities (staff: all claims). Query: `status` | none | `200 { "claims": [...] }` | Logged in |
-| GET | `/api/claims/:id` | Claim; staff also get item private answers, notes, and match | none | `200 { "claim": {...}, "item": {...}, "match": { "score": 82 } }` | Owner, staff |
-| PATCH | `/api/claims/:id/decision` | Approve or reject | `{ "decision": "approve" }` or `{ "decision": "reject", "notes": "..." }` | `200 { "claim": { "status": "approved", "claim_code": "LF-1A2B3C4D" } }` | Staff |
-| POST | `/api/claims/release` | Release item by claim code | `{ "claimCode": "LF-1A2B3C4D" }` | `200 { "claim": { "status": "completed" } }` | Staff |
-| GET | `/api/claims/:id/qr` | QR image of the claim code (PNG) | none | `200 image/png` | Owner, staff |
-| DELETE | `/api/claims/:id` | Withdraw a pending claim | none | `204` | Claim owner |
-| GET | `/api/reports/aging` | Aging report (`?format=csv` downloads CSV) | none | `200 { "total": 24, "buckets": {...}, "items": [...] }` | Staff |
-| GET | `/api/reports/summary` | Counts by status and role | none | `200 { "items": {...}, "claims": {...}, "users": {...} }` | Staff |
-| GET | `/api/categories` | Categories with ownership questions | none | `200 { "categories": [...] }` | Public |
-| GET | `/api/locations` | Campus locations | none | `200 { "locations": [...] }` | Public |
-| GET | `/api/statuses` | Item statuses and labels | none | `200 { "statuses": [...] }` | Public |
-| GET | `/api/status` | Health check and integration status | none | `200 { "status": "ok", "database": "PostgreSQL" }` | Public |
+| POST | `/api/auth/register` | Create a student or faculty account | `name`, `email`, `password`, `role`, `idNumber` | `201 user`, `token` | Public |
+| POST | `/api/auth/login` | Authenticate | `email`, `password` | `200 user`, `token` | Public |
+| POST | `/api/auth/logout` | Clear login cookie | None | `204` | Public |
+| GET | `/api/auth/me` | Current session | None | `200 user` | Logged in |
+| PATCH | `/api/auth/profile` | Update current profile | `name`, `email`, `idNumber` | `200 user` | Logged in |
+| PATCH | `/api/auth/password` | Change password | `currentPassword`, `newPassword` | `200 message` | Logged in |
+| GET | `/api/items` | Search and list items | `q`, `category`, `location`, `status`, `from`, `to`, `page`, `limit` | `200 items`, pagination | Logged in |
+| GET | `/api/items/mine` | List items reported by the current user | None | `200 items` | Logged in |
+| GET | `/api/items/:id` | Item details and category questions | None | `200 item`, `questions`, claim state | Logged in |
+| POST | `/api/items` | Report or log a found item | Multipart fields plus optional `photo` | `201 item` | Logged in |
+| PUT | `/api/items/:id` | Edit an item | Same item fields | `200 item` | Staff |
+| PATCH | `/api/items/:id/status` | Change item status | `status` | `200 item` | Staff |
+| DELETE | `/api/items/:id` | Delete an item and related claims | None | `204` | Staff |
+| POST | `/api/items/:id/claims` | Submit a claim | `answers`, `lostDetails` | `201 claim` | Student, faculty |
+| GET | `/api/claims` | List the current user's claims or all claims for staff | Optional `status` | `200 claims` | Logged in |
+| GET | `/api/claims/:id` | Claim detail; staff receive private verification data | None | `200 claim`, `item`, `match` | Claim owner or staff |
+| PATCH | `/api/claims/:id/decision` | Approve or reject a claim | `decision`, optional `notes` | `200 claim` | Staff |
+| POST | `/api/claims/release` | Complete release with a claim code | `claimCode` | `200 claim` | Staff |
+| GET | `/api/claims/:id/qr` | Return a claim-code QR image | None | `200 image/png` | Claim owner or staff |
+| DELETE | `/api/claims/:id` | Withdraw a pending claim | None | `204` | Claim owner |
+| GET | `/api/reports/aging` | Aging report or CSV | Optional `format=csv` | `200 report` or CSV | Staff |
+| GET | `/api/reports/summary` | Item, claim, and user counts | None | `200 summary` | Staff |
+| GET | `/api/categories` | Categories and ownership questions | None | `200 categories` | Public |
+| GET | `/api/locations` | Campus location choices | None | `200 locations` | Public |
+| GET | `/api/statuses` | Item statuses | None | `200 statuses` | Public |
+| GET | `/api/status` | Health and database status | None | `200 status` | Public |
 
-Status codes used: 200, 201, 204, 400 (validation), 401 (not logged in), 403 (wrong role), 404, 409 (duplicate claim, claim limit, invalid status change, already decided), 500, 502 (external API down).
+Status codes include `200`, `201`, `204`, `400`, `401`, `403`, `404`, `409`, `500`, and `502`. Validation and duplicate/limit errors use `409` or `400` as appropriate.
 
 ## 8. External APIs
 
-| API | Link | Used for | Key needed | Status |
+| API | Link | Purpose | Key required | Actual status |
 |---|---|---|---|---|
-| goQR | https://goqr.me/api/ | QR image of the claim code in My Activities | No | Live |
-| Cloudinary (free tier) | https://cloudinary.com/documentation/image_upload_api_reference | Storing item photos | Yes (`CLOUDINARY_*`) | Inactive until keys are added; photos are saved to `public/uploads` instead |
-| Brevo (free tier) | https://developers.brevo.com/reference/send-transac-email | Email when a claim is approved or rejected | Yes (`BREVO_API_KEY`, with a verified `EMAIL_FROM`) | Simulated (written to `logs/emails.log`) until a key is added |
+| goQR | https://goqr.me/api/ | Generate claim-code PNG QR codes | No | Live call, with in-memory cache |
+| Cloudinary | https://cloudinary.com/documentation/image_upload_api_reference | Store uploaded item photos | Yes | Configured in code; falls back to `public/uploads` without keys |
+| Brevo | https://developers.brevo.com/reference/send-transac-email | Send claim approval and rejection email | Yes | Simulated to `logs/emails.log` when not configured |
 
-All calls are made from the server with a 5-second (photos: 15-second) timeout. Failures return a friendly message and never crash the app; if goQR is down, My Activities shows the text code instead. QR images are cached in memory. **Payments:** none; this system does not collect money.
+Server API calls use a five-second timeout for general HTTP calls and fifteen seconds for photos. Integration failures return friendly errors and do not stop the rest of the application.
+
+**Payment provider:** none. The system does not collect payments.
 
 ## 9. Installation and run
 
-Requirements: Node.js 22.13 or newer (`node -v`), Git.
+Requirements:
+
+- Node.js 22.13 or newer
+- Git
+- PostgreSQL only when deploying with a hosted database; local development and tests use SQLite
 
 ```bash
-git clone https://github.com/YOUR-ORG/campus-lost-and-found.git
+git clone https://github.com/Jashie-01/campus-lost-and-found.git
 cd campus-lost-and-found
-cp .env.example .env        # Windows PowerShell: copy .env.example .env
-npm start                   # installs everything (prestart), then starts on http://localhost:3000
-npm run dev                 # development: restarts on save, reads .env
-npm test                    # runs all tests
-npm run seed                # wipe and reload the sample data
-npm run build:css           # rebuild Tailwind after changing classes (watch:css to keep rebuilding)
+copy .env.example .env
+npm start
 ```
 
-The first start creates `data/lostfound.db` and loads sample data automatically. Node prints `ExperimentalWarning: SQLite is an experimental feature`; that is expected for the built-in SQLite module and does not affect the app.
+For macOS or Linux, copy the environment file with `cp .env.example .env`.
+
+| Command | Purpose |
+|---|---|
+| `npm start` | Installs through `prestart`, then starts the server at `http://localhost:3000` |
+| `npm run dev` | Runs with Node watch mode and loads `.env` |
+| `npm test` | Runs the Node.js test suite |
+| `npm run seed` | Drops and recreates the database tables, then loads sample data |
+| `npm run build:css` | Builds and minifies Tailwind CSS |
+| `npm run watch:css` | Rebuilds CSS on stylesheet changes |
+
+The first server start creates the SQLite file and loads sample data if the database is empty. Node may print an SQLite experimental warning during startup; this is not an application startup failure.
 
 ## 10. Environment variables
 
+Copy `.env.example` to `.env` and do not commit `.env`.
+
 | Variable | Required | Example | Purpose |
-|---|---|---|---|
-| `PORT` | No | `3000` | Port (Render sets its own) |
-| `NODE_ENV` | On Render | `production` | Turns on secure cookies |
-| `APP_URL` | On Render | `https://your-app.onrender.com` | Links in emails, CORS origin |
-| `JWT_SECRET` | Yes | long random text | Signs login tokens |
-| `DATABASE_URL` | On Render | `postgresql://user:pass@host/db?sslmode=require` | PostgreSQL; empty = SQLite |
-| `SQLITE_FILE` | No | `data/lostfound.db` | Custom SQLite path |
-| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | No | | Photo uploads to Cloudinary |
-| `BREVO_API_KEY` | No | | Real emails through Brevo |
-| `EMAIL_FROM` | When Brevo is enabled | `Lost and Found <verified@example.com>` | Sender address verified in Brevo |
+|---|---|---:|---|
+| `PORT` | No | `3000` | Local server port |
+| `NODE_ENV` | Production | `production` | Enables production cookie behavior |
+| `APP_URL` | Production | `https://your-service.onrender.com` | CORS origin and email links |
+| `JWT_SECRET` | Yes | Long random secret | Signs authentication JWTs |
+| `DATABASE_URL` | Production | `postgresql://user:password@host/database?sslmode=require` | Uses PostgreSQL instead of SQLite |
+| `SQLITE_FILE` | No | `data/lostfound.db` | Custom local SQLite path |
+| `CLOUDINARY_CLOUD_NAME` | No | Cloudinary cloud name | Cloud photo storage |
+| `CLOUDINARY_API_KEY` | No | Cloudinary API key | Cloud photo storage |
+| `CLOUDINARY_API_SECRET` | No | Cloudinary API secret | Cloud photo storage |
+| `BREVO_API_KEY` | No | Brevo API key | Real transactional email |
+| `EMAIL_FROM` | When Brevo is enabled | `Lost and Found <sender@example.com>` | Verified Brevo sender |
 
 ## 11. Database setup and sample data
 
-Tables (see `src/db/schema.js`):
+Database implementation: [`src/db/schema.js`](src/db/schema.js), [`src/db/index.js`](src/db/index.js), and [`src/db/seed.js`](src/db/seed.js).
 
+```text
+users
+  id, name, email, password_hash, role, id_number, created_at
+
+categories
+  id, name, questions
+
+locations
+  id, name, building
+
+items
+  id, title, description, category_id, location_id, location_details,
+  date_found, photo_url, private_details, private_answers, status,
+  reported_by, released_at, created_at, updated_at
+
+claims
+  id, item_id, claimant_id, answers, lost_details, match_score,
+  status, claim_code, decided_by, decided_at, decision_notes,
+  created_at, updated_at
+
+item_activity
+  id, item_id, actor_id, action, details, created_at
 ```
-users (id, name, email UNIQUE, password_hash, role, id_number, created_at)
-categories (id, name, questions JSON)              1 ── * items
-locations (id, name, building)                     1 ── * items
-items (id, title, description, category_id, location_id, location_details, date_found, photo_url,
-       private_details, private_answers JSON, status, reported_by → users, released_at, created_at, updated_at)
-claims (id, item_id → items, claimant_id → users, answers JSON, lost_details, match_score,
-        status, claim_code UNIQUE, decided_by → users, decided_at, decision_notes, created_at, updated_at)
-item_activity (id, item_id → items, actor_id → users, action, details, created_at)
-```
 
-Categories include `Other / not listed` for items that do not fit an existing category. Locations also include `Other / not listed`; its typed-in detail is saved only on that item and is not automatically added to the shared choices. Item statuses: `reported → in_custody → claim_pending → awaiting_pickup → released`, plus `donated` and `disposed`. Claim statuses: `pending → approved → completed`, or `rejected` / `withdrawn`.
+Run `npm run seed` to reset and seed the database. The server also runs `seedIfEmpty()` at startup.
 
-Seed command: `npm run seed` (the server also seeds automatically when the database is empty). All names and emails are made up; every password is stored as a bcrypt hash.
+Every sample password is `Password123` and is stored as a bcrypt hash.
 
-| Role / table | Sample records |
-|---|---|
+| Table or role | Sample count |
+|---|---:|
 | Students | 20 |
 | Faculty | 20 |
-| Security staff | 20 |
-| Items | 36 (15 in custody, 6 claim pending, 3 awaiting pickup, 6 released, 3 reported, 3 donated) |
-| Claims | 24 (pending, approved, completed, rejected) |
-| Item activity | 90+ |
-| Categories / locations (lookup tables) | 10 / 20 |
+| Staff | 20 |
+| Items | 36 |
+| Claims | At least 24 generated through the sample workflow |
+| Item activity | At least 90 generated through the sample workflow |
+| Categories | 11 |
+| Locations | 15 |
 
-Test accounts (password for all: `Password123`):
-
-| Role | Email |
+| Role | Login email |
 |---|---|
-| Student | student@example.com |
-| Faculty | faculty@example.com |
-| Staff | staff@example.com |
+| Student | `student@example.com` |
+| Faculty | `faculty@example.com` |
+| Staff | `staff@example.com` |
 
 ## 12. Testing
 
-Command: `npm test` (Node.js built-in test runner, 80 tests). Results: `docs/test-results.txt`.
+Run:
 
-| File | Covers |
+```bash
+npm test
+```
+
+The suite currently contains **89 passing tests across 27 suites**. Terminal evidence is saved in [`docs/test-results.txt`](docs/test-results.txt).
+
+| Test file | Coverage |
 |---|---|
-| `test/text.test.js` | String helpers, CSV, dates (positive, negative, boundary) |
-| `test/claimMatching.test.js` | Match score and labels |
-| `test/itemStatus.test.js` | Allowed status changes |
-| `test/aging.test.js` | Age groups at 30/31, 60/61, 90/91 days; report totals |
-| `test/validation.test.js` | Register, item, claim and decision validation; claim codes |
-| `test/externalApis.test.js` | goQR and Brevo integrations: QR caching, request payloads, and API error handling |
-| `test/api.test.js` | Real app on a test port with in-memory SQLite: 200/201/204/400/401/403/404/409 responses, full claim → approve → QR → release flow |
+| [`test/aging.test.js`](test/aging.test.js) | Aging buckets and report calculations |
+| [`test/api.test.js`](test/api.test.js) | HTTP endpoints, authentication, authorization, claim workflow, and release flow |
+| [`test/claimMatching.test.js`](test/claimMatching.test.js) | Match-score calculation and labels |
+| [`test/dbMigration.test.js`](test/dbMigration.test.js) | SQLite schema migration behavior |
+| [`test/externalApis.test.js`](test/externalApis.test.js) | goQR and Brevo request and error handling |
+| [`test/itemStatus.test.js`](test/itemStatus.test.js) | Item status transitions |
+| [`test/text.test.js`](test/text.test.js) | Text, CSV, and date helpers |
+| [`test/validation.test.js`](test/validation.test.js) | Registration, profile, item, claim, decision, and claim-code validation |
 
-Add a screenshot of a passing run here: `docs/screenshots/test-results.png`.
+The test suite result screenshot is not included in [`docs/screenshots/`](docs/screenshots/) yet. Use the terminal output or [`docs/test-results.txt`](docs/test-results.txt) until `test-results.png` is added.
 
-## 13. Deployment (Render + Neon)
+## 13. Deployment
 
-1. Create a free PostgreSQL database at https://neon.tech and copy its connection string.
-2. Push this repository to GitHub.
-3. On https://render.com: **New → Blueprint** and pick the repository (uses `render.yaml`), or **New → Web Service** with start command `npm start`.
-4. Add environment variables: `DATABASE_URL` (Neon string), `NODE_ENV=production`, `APP_URL` (your Render URL), `JWT_SECRET`, and optional Cloudinary/Brevo keys plus a verified `EMAIL_FROM` sender.
-5. Deploy. The first start creates the tables and loads the sample data.
-6. Test the main workflow, the QR code and the aging report on the live URL.
+### Render with Neon or another PostgreSQL provider
 
-Free-tier notes: Render's free service sleeps after 15 minutes without traffic and takes about a minute to wake, so open the URL a few minutes before presenting. The free plan has no permanent disk, which is why the live site uses Neon instead of the SQLite file; uploaded photos also need Cloudinary to survive restarts.
+1. Create a PostgreSQL database and copy its connection string.
+2. Push the repository to GitHub.
+3. In Render, select **New > Blueprint** and use [`render.yaml`](render.yaml), or create a Web Service manually.
+4. Set `NODE_ENV=production`, `APP_URL`, `JWT_SECRET`, `DATABASE_URL`, and optional Cloudinary/Brevo variables.
+5. Use `npm install` as the build command and `npm start` as the start command.
+6. Open the Render URL and test login, reporting, claiming, claim approval, QR generation, and release.
 
-## 14. AI slop vs. engineered comparison
+Render's free service can sleep after inactivity. PostgreSQL is required for durable hosted data because the free web service does not guarantee a permanent SQLite file. Cloudinary is recommended for durable photo uploads.
 
-See `/compare` in the app and the `ai-slop/` folder.
+## 14. AI slop vs engineered comparison
 
-| Area | AI slop | Engineered |
+The comparison page is implemented at [`public/compare.html`](public/compare.html), but the repository's comparison evidence is incomplete:
+
+- [`ai-slop/`](ai-slop/) contains only instructions and no saved AI-generated implementation.
+- Desktop and phone screenshots are not present under `public/images/compare/`.
+- No separate AI-slop test run has been recorded.
+
+| User need | Current implementation | Why it matters |
 |---|---|---|
-| Code structure | (fill in) | Routes, controllers, services, models in separate modules |
-| Readability | (fill in) | Small named functions (`scoreClaim`, `canTransition`, `agingBucket`) |
-| Validation | (fill in) | Server validation on every POST/PUT, plus browser checks |
-| Error handling | (fill in) | One error middleware, one JSON error format, friendly messages |
-| Security | (fill in) | bcrypt hashes, httpOnly cookie, role checks, private details hidden, keys only in `.env` |
-| Accessibility | (fill in) | Labels on every field, visible focus, 44 px targets |
-| Responsiveness | (fill in) | Layouts stack on phones; tables scroll inside their box |
-| Performance | (fill in) | Paged lists, cached QR codes, emails sent in the background |
-| Tests | (fill in: how many fail) | 80 passing |
-| Documentation | (fill in) | This README and the architecture page |
+| Code structure | Not available | Express routes, controllers, models, services, middleware, and data modules |
+| Readability | Not available | Named helpers such as `scoreClaim()`, `canTransition()`, and `agingBucket()` |
+| Validation | Not available | Shared server validation plus browser checks |
+| Error handling | Not available | Central error middleware and consistent JSON errors |
+| Security | Not available | bcrypt passwords, JWT cookies, role checks, private answers, and environment-only secrets |
+| Accessibility | Not available | Form labels, keyboard focus styles, visible status text, and 44 px touch targets |
+| Responsiveness | Not available | Responsive Tailwind layouts and horizontally contained tables |
+| Performance | Not available | Paged item lists, QR caching, and background notification handling |
+| Tests | Not run for an AI-slop implementation | 89 passing tests |
+| Documentation | AI-slop README instructions only | README, API table, test evidence, and architecture page |
 
 ## 15. AI usage disclosure
 
-| Tool | Used for |
+| Tool | Disclosure |
 |---|---|
-| Claude (Anthropic) | Project plan, first version of the code and documentation, which the group reviewed, tested and changed |
-| (add others) | |
+| GitHub Copilot | Used to inspect the repository and update this README, including replacing placeholder deployment and contributor information where no source evidence was available |
+
+Any implementation-time use of AI tools should be recorded by the project team in this table. No additional AI-generated implementation was found in the repository when this documentation was updated.
 
 ## 16. Contributors
 
-| Name | GitHub username | Role |
+Contributors below are taken from the GitHub contributors and local Git author records.
+
+| Name | GitHub username | Role or contribution |
 |---|---|---|
-| Member 1 | @username | Backend and data: database, seed, auth, items API, deployment |
-| Member 2 | @username | Claims and business logic: claim flow, match score, aging report, external APIs, tests |
-| Member 3 | @username | Frontend and docs: pages, UI/UX, AI slop comparison, architecture page, README |
+| Yasmien | [@Asmir2004](https://github.com/Asmir2004) | UI and frontend updates; status, styling, profile, and password-related changes |
+| Jashie | [@Jashie-01](https://github.com/Jashie-01) | Repository, project structure, README, UI, and integration work |
+| verde | [@a-little-verde-told-me](https://github.com/a-little-verde-told-me) | Backend and verification features, location/category updates, database logic, and external email integration |

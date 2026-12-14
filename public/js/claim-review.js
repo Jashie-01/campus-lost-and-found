@@ -1,4 +1,4 @@
-import { api, requireUser, param, escapeHtml, formatDate, badge, CLAIM_STATUS, showMessage, confirmDialog } from './common.js';
+import { api, requireUser, param, escapeHtml, formatDate, badge, CLAIM_STATUS, showMessage, confirmDialog, completePageLoading } from './common.js';
 
 await requireUser(['staff']);
 const id = param('id');
@@ -101,4 +101,5 @@ async function load() {
     showMessage(message, err.message);
   }
 }
-load();
+await load();
+completePageLoading();

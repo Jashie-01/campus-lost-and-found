@@ -24,7 +24,7 @@ function parseSender(value) {
   return { ...(name ? { name } : {}), email };
 }
 
-function escapeHtml(value) {
+export function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (character) => ({
     '&': '&amp;',
     '<': '&lt;',
@@ -34,7 +34,7 @@ function escapeHtml(value) {
   })[character]);
 }
 
-export async function sendEmail({ to, subject, text }) {
+export async function sendEmail({ to, subject, text, html }) {
   if (!to || !subject) throw new Error('Email needs a recipient and a subject');
 
   if (!config.brevo.apiKey) {
@@ -53,7 +53,7 @@ export async function sendEmail({ to, subject, text }) {
       sender,
       to: [{ email: to }],
       subject,
-      htmlContent: `<div style="font-family:Arial,sans-serif;white-space:pre-wrap">${escapeHtml(text)}</div>`,
+      htmlContent: html ?? `<div style="font-family:Arial,sans-serif;white-space:pre-wrap">${escapeHtml(text)}</div>`,
       textContent: text
     }),
     signal: AbortSignal.timeout(5000)

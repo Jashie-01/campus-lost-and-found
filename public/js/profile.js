@@ -1,4 +1,4 @@
-import { api, requireUser, showMessage } from './common.js';
+import { api, requireUser, showMessage, completePageLoading } from './common.js';
 
 const user = await requireUser();
 const profileForm = document.getElementById('profile-form');
@@ -62,3 +62,5 @@ passwordForm.addEventListener('submit', async (event) => {
     button.textContent = 'Change password';
   }
 });
+
+completePageLoading();

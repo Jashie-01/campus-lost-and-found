@@ -3,6 +3,56 @@ document.querySelectorAll('[data-current-year]').forEach((el) => {
   el.textContent = new Date().getFullYear();
 });
 
+const skeletonBlock = (classes = '') => `<span class="skeleton-block ${classes}"></span>`;
+const skeletonHeader = `
+  <div class="skeleton-header">
+    ${skeletonBlock('skeleton-logo')}
+    ${skeletonBlock('skeleton-user')}
+  </div>
+  <div class="skeleton-nav">${skeletonBlock()}${skeletonBlock()}${skeletonBlock()}${skeletonBlock()}</div>`;
+const skeletonRows = (count = 6) => Array.from({ length: count }, () =>
+  `<div class="skeleton-row">${skeletonBlock()}${skeletonBlock()}${skeletonBlock()}${skeletonBlock()}</div>`
+).join('');
+const skeletonLayouts = {
+  browse: `
+    <div class="skeleton-heading">${skeletonBlock('skeleton-heading-title')}</div>
+    <div class="skeleton-filter-grid">${Array.from({ length: 5 }, () => `<div>${skeletonBlock('skeleton-label')}${skeletonBlock('skeleton-input')}</div>`).join('')}</div>
+    <div class="skeleton-card-grid">${Array.from({ length: 3 }, () => `<div class="skeleton-card">${skeletonBlock('skeleton-card-image')}${skeletonBlock('skeleton-line')}${skeletonBlock('skeleton-line skeleton-line-short')}${skeletonBlock('skeleton-button')}</div>`).join('')}</div>`,
+  table: `
+    <div class="skeleton-heading">${skeletonBlock('skeleton-heading-title')}</div>
+    <div class="skeleton-toolbar">${skeletonBlock('skeleton-input')}${skeletonBlock('skeleton-button')}</div>
+    <div class="skeleton-table">${skeletonRows()}</div>`,
+  activities: `
+    <div class="skeleton-heading">${skeletonBlock('skeleton-heading-title')}</div>
+    <div class="skeleton-section-heading">${skeletonBlock('skeleton-line skeleton-line-short')}</div>
+    <div class="skeleton-card-grid skeleton-card-grid-two">${Array.from({ length: 2 }, () => `<div class="skeleton-card">${skeletonBlock('skeleton-line')}${skeletonBlock('skeleton-line skeleton-line-short')}${skeletonBlock('skeleton-line')}${skeletonBlock('skeleton-line skeleton-line-medium')}</div>`).join('')}</div>
+    <div class="skeleton-section-heading">${skeletonBlock('skeleton-line skeleton-line-short')}</div>
+    <div class="skeleton-table">${skeletonRows(3)}</div>`,
+  dashboard: `
+    <div class="skeleton-heading">${skeletonBlock('skeleton-heading-title')}</div>
+    <div class="skeleton-metrics">${Array.from({ length: 4 }, () => `<div class="skeleton-card">${skeletonBlock('skeleton-line skeleton-line-short')}${skeletonBlock('skeleton-metric')}</div>`).join('')}</div>
+    <div class="skeleton-toolbar">${skeletonBlock('skeleton-button')}${skeletonBlock('skeleton-button')}${skeletonBlock('skeleton-button')}</div>
+    <div class="skeleton-table">${skeletonRows()}</div>`,
+  aging: `
+    <div class="skeleton-heading">${skeletonBlock('skeleton-heading-title')}</div>
+    <div class="skeleton-metrics">${Array.from({ length: 3 }, () => `<div class="skeleton-card">${skeletonBlock('skeleton-line skeleton-line-short')}${skeletonBlock('skeleton-metric')}</div>`).join('')}</div>
+    <div class="skeleton-table">${skeletonRows()}</div>`,
+  form: `
+    <div class="skeleton-heading">${skeletonBlock('skeleton-heading-title')}</div>
+    <div class="skeleton-form">${Array.from({ length: 5 }, () => `<div>${skeletonBlock('skeleton-label')}${skeletonBlock('skeleton-input')}</div>`).join('')}${skeletonBlock('skeleton-button')}</div>`,
+  detail: `
+    <div class="skeleton-heading">${skeletonBlock('skeleton-heading-title')}</div>
+    <div class="skeleton-detail-grid">
+      <div class="skeleton-card">${skeletonBlock('skeleton-detail-image')}${skeletonBlock('skeleton-line')}${skeletonBlock('skeleton-line skeleton-line-short')}</div>
+      <div class="skeleton-card">${skeletonBlock('skeleton-line')}${skeletonBlock('skeleton-line skeleton-line-short')}${skeletonBlock('skeleton-input')}${skeletonBlock('skeleton-input')}${skeletonBlock('skeleton-button')}</div>
+    </div>`
+};
+const pageLoader = document.getElementById('page-loader');
+if (pageLoader) {
+  const layout = skeletonLayouts[document.body.dataset.loadingLayout] || skeletonLayouts.form;
+  pageLoader.innerHTML = `<span class="sr-only">Loading page…</span><div class="skeleton-page" aria-hidden="true">${skeletonHeader}<main class="skeleton-main">${layout}</main></div>`;
+}
+
 export async function api(path, { method = 'GET', body, form } = {}) {
   const options = { method, headers: {}, credentials: 'same-origin' };
   if (form) options.body = form; // FormData: the browser sets the multipart header
@@ -140,13 +190,20 @@ export function confirmDialog({
 
 export const hide = (el) => el && (el.hidden = true);
 
+export function completePageLoading() {
+  document.getElementById('page-loader')?.remove();
+  document.body.classList.remove('page-loading');
+  document.body.setAttribute('aria-busy', 'false');
+}
+
 const NAV = {
   student: [['/', 'Found items'], ['/report', 'Report found item'], ['/my-claims', 'My Activities'], ['/profile', 'Profile']],
   faculty: [['/', 'Found items'], ['/report', 'Report found item'], ['/my-claims', 'My Activities'], ['/profile', 'Profile']],
-  staff: [['/staff-claims', 'Claims'], ['/staff-items', 'Items'], ['/aging', 'Aging report'], ['/report', 'Log item'], ['/', 'Public view'], ['/profile', 'Profile']]
+  staff: [['/', 'Public view'], ['/staff-claims', 'Claims'], ['/staff-items', 'Items'], ['/aging', 'Aging report'], ['/report', 'Log item'], ['/profile', 'Profile']]
 };
 const ROLE_LABEL = { student: 'Student', faculty: 'Faculty', staff: 'Security staff' };
 const HEADER_USER_CACHE = 'campus-lost-and-found.header-user';
+const STAFF_WORKSPACE_PATHS = new Set(['/', '/staff-claims', '/staff-items', '/aging', '/report', '/item', '/item-edit', '/claim-review', '/profile']);
 
 export function cacheHeaderUser(user) {
   sessionStorage.setItem(HEADER_USER_CACHE, JSON.stringify({ name: user.name, role: user.role }));
@@ -173,6 +230,7 @@ function renderHeader(user) {
   const header = document.getElementById('site-header');
   if (!header) return;
   const here = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
+  document.body.classList.toggle('staff-theme', user.role === 'staff' && STAFF_WORKSPACE_PATHS.has(here));
   const links = (NAV[user.role] || [])
     .map(([href, label]) => {
       const active = href === here;
@@ -187,7 +245,7 @@ function renderHeader(user) {
       </a>
       <div class="ml-auto flex items-center gap-3 text-sm">
         <span data-user-summary>${escapeHtml(user.name)} · ${ROLE_LABEL[user.role]}</span>
-        <button id="logout-btn" class="rounded-md border border-brand-500 px-3 py-1.5 text-brand-500 hover:bg-brand-950">Log out</button>
+        <button id="logout-btn" class="btn-primary min-h-9 px-3 py-1 text-sm">Log out</button>
       </div>
     </div>
     <div class="bg-ground text-ink">
