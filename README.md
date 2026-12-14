@@ -256,22 +256,18 @@ Add a screenshot of a passing run here: `docs/screenshots/test-results.png`.
 
 Free-tier notes: Render's free service sleeps after 15 minutes without traffic and takes about a minute to wake, so open the URL a few minutes before presenting. The free plan has no permanent disk, which is why the live site uses Neon instead of the SQLite file; uploaded photos also need Cloudinary to survive restarts.
 
-## 14. AI slop vs. engineered comparison
+## 14. Product review
 
-See `/compare` in the app and the `ai-slop/` folder.
+See `/compare` in the app for the login screen's archived-before/current-after comparison, workflow screenshots, and design decisions. The `ai-slop/` folder contains instructions only; the original prototype was not preserved, so the page does not present unrelated archived screenshots as prototype evidence.
 
-| Area | AI slop | Engineered |
+| User need | Current implementation | Why it matters |
 |---|---|---|
-| Code structure | (fill in) | Routes, controllers, services, models in separate modules |
-| Readability | (fill in) | Small named functions (`scoreClaim`, `canTransition`, `agingBucket`) |
-| Validation | (fill in) | Server validation on every POST/PUT, plus browser checks |
-| Error handling | (fill in) | One error middleware, one JSON error format, friendly messages |
-| Security | (fill in) | bcrypt hashes, httpOnly cookie, role checks, private details hidden, keys only in `.env` |
-| Accessibility | (fill in) | Labels on every field, visible focus, 44 px targets |
-| Responsiveness | (fill in) | Layouts stack on phones; tables scroll inside their box |
-| Performance | (fill in) | Paged lists, cached QR codes, emails sent in the background |
-| Tests | (fill in: how many fail) | 80 passing |
-| Documentation | (fill in) | This README and the architecture page |
+| Find an item | Search and filter by category, location, and date | People can narrow a growing inventory instead of scanning every item |
+| Protect ownership details | Reporters add private details; claimants answer matching questions without seeing them | Claimants need to demonstrate ownership without being shown the answers |
+| Review claims | Staff compare both sets of answers; the match score is advisory | Automated matching supports, but does not replace, a human decision |
+| Release property | Approval issues a one-time claim code; staff release against the code | A clear handoff reduces the chance of releasing an item to the wrong person |
+| Control access | Server-side authentication and role checks protect staff actions and private details | Hiding a control in the interface is not a substitute for protecting the API |
+| Use on phones | Layouts adapt to small screens and wide tables scroll within their container | Students and staff can use the system while moving around campus |
 
 ## 15. AI usage disclosure
 

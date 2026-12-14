@@ -187,7 +187,7 @@ function renderHeader(user) {
       </a>
       <div class="ml-auto flex items-center gap-3 text-sm">
         <span data-user-summary>${escapeHtml(user.name)} · ${ROLE_LABEL[user.role]}</span>
-        <button id="logout-btn" class="rounded-md border border-brand-500 px-3 py-1.5 text-brand-500 hover:bg-brand-950">Log out</button>
+        <button id="logout-btn" class="btn-primary min-h-9 px-3 py-1 text-sm">Log out</button>
       </div>
     </div>
     <div class="bg-ground text-ink">

@@ -8,85 +8,240 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
 <link rel="stylesheet" href="/css/app.css">
 </head>
-<body class="dark:bg-[#101714] dark:text-[#e7ece9]">
-<main class="mx-auto max-w-5xl px-5 py-10 flex flex-col gap-10">
+<body class="architecture-page" data-theme="dark">
+<main class="mx-auto max-w-6xl px-5 py-8 sm:py-12">
+  <header class="flex flex-col gap-5">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <a href="/" class="arch-brand-tag">PSU LOST &amp; FOUND</a>
+        <h1 class="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">System Architecture</h1>
+      </div>
+      <button id="theme-toggle" class="arch-theme-toggle" type="button" aria-pressed="false">Switch to light mode</button>
+    </div>
+    <p class="max-w-3xl text-base leading-relaxed arch-muted">A map of how campus users report found items, verify ownership, and collect approved claims. Each block below corresponds to real pages, services, tables, or integrations in this repository.</p>
+    <ul class="flex flex-wrap gap-2 text-sm" aria-label="Status legend">
+      <li class="arch-status" data-status="live">Live · implemented in the app</li>
+      <li class="arch-status" data-status="inactive">Optional · enabled when configured</li>
+      <li class="arch-status" data-status="simulated">Simulated · local fallback</li>
+      <li class="arch-status" data-status="planned">Planned · not built yet</li>
+    </ul>
+  </header>
 
-<header class="flex flex-col gap-4">
-  <a class="link text-sm dark:text-brand-100" href="/">Back to the system</a>
-  <h1 class="text-4xl font-bold">Campus Lost-and-Found Tracker: System Architecture</h1>
-  <p class="max-w-3xl text-muted dark:text-[#b8c2bd]">A Node.js and Express web system that replaces scattered Facebook posts with one place for found items. Finders and staff log items with public descriptions and private answers to category-specific ownership questions. Students and faculty answer the same questions when claiming; security staff compare both sets of answers, approve or reject, and release the item against a one-time claim code and QR code. An aging report shows which items have gone unclaimed the longest.</p>
-  <ul class="flex flex-wrap gap-2 text-sm" aria-label="Status legend">
-    <li class="chip bg-brand-50 text-brand-900">Live: built and running</li>
-    <li class="chip bg-[#fdf0e1] text-[#9a4a06]">Inactive: set up, switched on by adding keys</li>
-    <li class="chip bg-[#ede9fe] text-[#5b21b6]">Simulated: stands in for a real service</li>
-    <li class="chip bg-[#f1f1ee] text-[#44474c]">Planned: not built yet</li>
-  </ul>
-</header>
+  <nav class="mt-5 flex flex-wrap gap-2" aria-label="Architecture sections">
+    <a class="arch-anchor" href="#layers">Layers</a>
+    <a class="arch-anchor" href="#build">Build and deployment</a>
+    <a class="arch-anchor" href="#flows">Runtime flows</a>
+    <a class="arch-anchor" href="#planned">Planned work</a>
+  </nav>
 
-<section class="flex flex-col gap-3" aria-labelledby="layers">
-  <h2 id="layers" class="text-2xl font-semibold">Layered architecture</h2>
-  <ol class="flex flex-col gap-2">
-    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><h3 class="font-semibold mb-1">1. Users</h3>
-      <p class="text-sm">Students and faculty (browse, report, claim) · Security and office staff (custody, claim review, release, reports). <span class="chip bg-brand-50 text-brand-900">Live</span></p></li>
-    <li class="text-center text-sm text-muted dark:text-[#b8c2bd]">HTTPS · browser</li>
-    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><h3 class="font-semibold mb-1">2. Hosting and delivery</h3>
-      <p class="text-sm">Render free web service runs <code>npm start</code>; GitHub repository; Neon free PostgreSQL. <span class="chip bg-brand-50 text-brand-900">Live</span></p></li>
-    <li class="text-center text-sm text-muted dark:text-[#b8c2bd]">HTML · CSS · JS files</li>
-    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><h3 class="font-semibold mb-1">3. Frontend</h3>
-      <p class="text-sm">Static pages in <code>public/</code>: Found items, Item and claim form, Report found item, My Activities (claims, claim code + QR, and reported items), Staff claims, Claim review, Items, Edit item, Aging report, Architecture, Compare. Tailwind CSS (built to <code>public/css/app.css</code>), vanilla ES modules calling the API with <code>fetch</code>. <span class="chip bg-brand-50 text-brand-900">Live</span></p></li>
-    <li class="text-center text-sm text-muted dark:text-[#b8c2bd]">HTTPS · JSON · httpOnly JWT cookie</li>
-    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><h3 class="font-semibold mb-1">4. Backend (Node.js 22, Express 5, ES Modules)</h3>
-      <p class="text-sm">Middleware in order: helmet → cors → cookie-parser → express.json → requestLogger (custom) → routes → requireAuth / requireRole (custom) → multer (photo upload) → errorHandler. Routes: <code>/api/auth</code>, <code>/api/items</code>, <code>/api/claims</code>, <code>/api/reports</code>, lookups. Controllers call services: validation, claimMatching (score), itemStatus (status rules), aging, claimCode (crypto), qr, photoStorage, email, events (EventEmitter). <span class="chip bg-brand-50 text-brand-900">Live</span></p></li>
-    <li class="text-center text-sm text-muted dark:text-[#b8c2bd]">SQL queries (pg on Render, node:sqlite locally)</li>
-    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><h3 class="font-semibold mb-1">5. Data</h3>
-      <p class="text-sm">Tables: users, items (including per-item custom location details), claims, item_activity (audit log), categories (with ownership questions), locations. A typed Other / not listed location is saved on its item and is not automatically added to shared choices. Files: logs/access.log, logs/emails.log, exports/*.csv, public/uploads. <span class="chip bg-brand-50 text-brand-900">Live</span></p></li>
-    <li class="text-center text-sm text-muted dark:text-[#b8c2bd]">HTTPS · fetch with 5-second timeout (server side only)</li>
-    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><h3 class="font-semibold mb-1">6. External APIs</h3>
-      <p class="text-sm">goQR for claim QR codes <span class="chip bg-brand-50 text-brand-900">Live</span> · Cloudinary for item photos <span class="chip bg-[#fdf0e1] text-[#9a4a06]">Inactive until keys are set</span> · Brevo for claim emails <span class="chip bg-[#ede9fe] text-[#5b21b6]">Simulated to a log file until a key is set</span> · Payments: none, the system collects no money.</p></li>
-  </ol>
-</section>
+  <section id="layers" class="mt-12 scroll-mt-6" aria-labelledby="layers-title">
+    <div class="mb-4">
+      <h2 id="layers-title" class="text-2xl font-bold sm:text-3xl">Layers, from campus users to item data</h2>
+      <p class="mt-2 arch-muted">The connectors describe how each layer communicates with the next.</p>
+    </div>
+    <div class="arch-diagram" aria-label="Campus Lost and Found architecture layers">
+      <article class="arch-layer-row" aria-labelledby="layer-users">
+        <div class="arch-layer-label">
+          <h3 id="layer-users">Users</h3>
+          <p>Browser on phone or computer</p>
+        </div>
+        <div class="arch-nodes">
+          <div class="arch-node" data-layer="users">
+            <h4><span class="arch-node-dot" data-status="live" aria-hidden="true"></span>Students and faculty</h4>
+            <p>Browse, report found items, submit and track claims</p>
+          </div>
+          <div class="arch-node" data-layer="users">
+            <h4><span class="arch-node-dot" data-status="live" aria-hidden="true"></span>Security and office staff</h4>
+            <p>Receive items, review claims, release property, run reports</p>
+          </div>
+        </div>
+      </article>
+      <div class="arch-connector"><span aria-hidden="true">&darr;</span> HTTPS · browser requests and responses</div>
+      <article class="arch-layer-row" aria-labelledby="layer-hosting">
+        <div class="arch-layer-label">
+          <h3 id="layer-hosting">Hosting and delivery</h3>
+          <p>Render web service</p>
+        </div>
+        <div class="arch-nodes">
+          <div class="arch-node" data-layer="hosting">
+            <h4><span class="arch-node-dot" data-status="live" aria-hidden="true"></span>Render service config</h4>
+            <p><code>render.yaml</code> · build <code>npm install</code> · start <code>npm start</code></p>
+          </div>
+          <div class="arch-node" data-layer="hosting">
+            <h4><span class="arch-node-dot" data-status="live" aria-hidden="true"></span>Node.js 22 server</h4>
+            <p><code>src/server.js</code> starts Express and initializes the database</p>
+          </div>
+          <div class="arch-node" data-layer="hosting">
+            <h4><span class="arch-node-dot" data-status="live" aria-hidden="true"></span>Static assets</h4>
+            <p>Express serves pages and files from <code>public/</code></p>
+          </div>
+        </div>
+      </article>
+      <div class="arch-connector"><span aria-hidden="true">&darr;</span> HTML · CSS · images · browser ES modules</div>
+      <article class="arch-layer-row" aria-labelledby="layer-frontend">
+        <div class="arch-layer-label">
+          <h3 id="layer-frontend">Frontend</h3>
+          <p>HTML, Tailwind CSS, JavaScript</p>
+        </div>
+        <div class="arch-nodes">
+          <div class="arch-node" data-layer="frontend">
+            <h4><span class="arch-node-dot" data-status="live" aria-hidden="true"></span>Page templates</h4>
+            <p>Found items, report, claims, staff tools, profile and architecture pages</p>
+          </div>
+          <div class="arch-node" data-layer="frontend">
+            <h4><span class="arch-node-dot" data-status="live" aria-hidden="true"></span>Browser modules</h4>
+            <p><code>public/js/</code> calls JSON endpoints with same-origin credentials</p>
+          </div>
+          <div class="arch-node" data-layer="frontend">
+            <h4><span class="arch-node-dot" data-status="live" aria-hidden="true"></span>Tailwind CSS 4</h4>
+            <p><code>src/styles/input.css</code> builds to <code>public/css/app.css</code></p>
+          </div>
+        </div>
+      </article>
+      <div class="arch-connector"><span aria-hidden="true">&darr;</span> <code>fetch</code> · JSON · httpOnly JWT cookie</div>
+      <article class="arch-layer-row" aria-labelledby="layer-backend">
+        <div class="arch-layer-label">
+          <h3 id="layer-backend">Backend</h3>
+          <p>Express 5 · ES modules</p>
+        </div>
+        <div class="arch-nodes">
+          <div class="arch-node" data-layer="backend">
+            <h4><span class="arch-node-dot" data-status="live" aria-hidden="true"></span>Middleware</h4>
+            <p>Helmet · CORS · cookies · request logging · JSON parsing · auth and role checks</p>
+          </div>
+          <div class="arch-node" data-layer="backend">
+            <h4><span class="arch-node-dot" data-status="live" aria-hidden="true"></span>Routes and controllers</h4>
+            <p><code>/api/auth</code> · <code>/api/items</code> · <code>/api/claims</code> · reports · lookups</p>
+          </div>
+          <div class="arch-node" data-layer="backend">
+            <h4><span class="arch-node-dot" data-status="live" aria-hidden="true"></span>Domain services</h4>
+            <p>Validation · claim scoring · status rules · aging · claim codes · photos · email · events</p>
+          </div>
+        </div>
+      </article>
+      <div class="arch-connector"><span aria-hidden="true">&darr;</span> Parameterized SQL · PostgreSQL or SQLite driver</div>
+      <article class="arch-layer-row" aria-labelledby="layer-data">
+        <div class="arch-layer-label">
+          <h3 id="layer-data">Data and files</h3>
+          <p>Selected by environment</p>
+        </div>
+        <div class="arch-nodes">
+          <div class="arch-node" data-layer="data">
+            <h4><span class="arch-node-dot" data-status="live" aria-hidden="true"></span>PostgreSQL</h4>
+            <p><code>pg</code> driver when <code>DATABASE_URL</code> is set</p>
+          </div>
+          <div class="arch-node" data-layer="data">
+            <h4><span class="arch-node-dot" data-status="live" aria-hidden="true"></span>SQLite</h4>
+            <p>Built-in <code>node:sqlite</code> for local development and tests</p>
+          </div>
+          <div class="arch-node" data-layer="data">
+            <h4><span class="arch-node-dot" data-status="live" aria-hidden="true"></span>Core tables</h4>
+            <p><code>users</code> · <code>items</code> · <code>claims</code> · <code>item_activity</code> · categories · locations</p>
+          </div>
+          <div class="arch-node" data-layer="data">
+            <h4><span class="arch-node-dot" data-status="live" aria-hidden="true"></span>Files</h4>
+            <p><code>public/uploads/</code> · <code>logs/</code> · <code>exports/</code></p>
+          </div>
+        </div>
+      </article>
+      <div class="arch-connector"><span aria-hidden="true">&darr;</span> Server-side HTTPS calls · 5-second timeout (15 seconds for photos)</div>
+      <article class="arch-layer-row" aria-labelledby="layer-integrations">
+        <div class="arch-layer-label">
+          <h3 id="layer-integrations">External services</h3>
+          <p>Optional integrations and fallbacks</p>
+        </div>
+        <div class="arch-nodes">
+          <div class="arch-node" data-layer="external">
+            <h4><span class="arch-node-dot" data-status="live" aria-hidden="true"></span>goQR</h4>
+            <p>Creates QR images for approved claim codes; results are cached in memory</p>
+          </div>
+          <div class="arch-node" data-layer="external">
+            <h4><span class="arch-node-dot" data-status="inactive" aria-hidden="true"></span>Cloudinary</h4>
+            <p>Optional photo hosting; without keys, uploads use local storage</p>
+          </div>
+          <div class="arch-node" data-layer="external">
+            <h4><span class="arch-node-dot" data-status="simulated" aria-hidden="true"></span>Brevo</h4>
+            <p>Claim notifications use the email log until service credentials are configured</p>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
 
-<section class="flex flex-col gap-3" aria-labelledby="pipeline">
-  <h2 id="pipeline" class="text-2xl font-semibold">Build and deployment pipeline</h2>
-  <ol class="grid gap-2 sm:grid-cols-4 text-sm">
-    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><strong>1. Local</strong><br><code>npm run dev</code>, <code>npm test</code>, SQLite file <span class="chip bg-brand-50 text-brand-900">Live</span></li>
-    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><strong>2. GitHub</strong><br>Feature branches, pull requests, review <span class="chip bg-brand-50 text-brand-900">Live</span></li>
-    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><strong>3. Render</strong><br>Auto-deploy on push to main, start command <code>npm start</code> <span class="chip bg-brand-50 text-brand-900">Live</span></li>
-    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><strong>4. Live URL</strong><br>Seeds sample data if the database is empty <span class="chip bg-brand-50 text-brand-900">Live</span></li>
-  </ol>
-</section>
+  <section id="build" class="mt-12 scroll-mt-6" aria-labelledby="build-title">
+    <div class="mb-4">
+      <h2 id="build-title" class="text-2xl font-bold sm:text-3xl">Build and deployment</h2>
+      <p class="mt-2 arch-muted">The app runs directly on Node.js; the stylesheet has its own Tailwind build command.</p>
+    </div>
+    <div class="arch-pipeline">
+      <article class="arch-pipeline-card">
+        <h3>Local development</h3>
+        <p><code>npm run dev</code> · <code>npm test</code> · SQLite by default</p>
+      </article>
+      <div class="arch-pipeline-arrow" aria-hidden="true">&rarr;</div>
+      <article class="arch-pipeline-card">
+        <h3>GitHub repository</h3>
+        <p>Source, tests and compiled public assets</p>
+      </article>
+      <div class="arch-pipeline-arrow" aria-hidden="true">&rarr;</div>
+      <article class="arch-pipeline-card">
+        <h3>Render blueprint</h3>
+        <p><code>npm install</code> → <code>npm start</code> · Node.js 22</p>
+      </article>
+      <div class="arch-pipeline-arrow" aria-hidden="true">&rarr;</div>
+      <article class="arch-pipeline-card">
+        <h3>Web application</h3>
+        <p>Express serves the UI and API; <code>DATABASE_URL</code> selects PostgreSQL</p>
+      </article>
+    </div>
+    <p class="arch-note mt-4">To regenerate styles locally, run <code>npm run build:css</code>. Render's configured build command installs dependencies; it does not run the Tailwind build.</p>
+  </section>
 
-<section class="grid gap-5 md:grid-cols-2" aria-labelledby="flows">
-  <h2 id="flows" class="text-2xl font-semibold md:col-span-2">Key runtime flows</h2>
-  <div class="card p-5 dark:bg-[#17211d] dark:border-[#2a3a33]">
-    <h3 class="font-semibold mb-2">Submitting a claim</h3>
-    <ol class="list-decimal pl-5 text-sm flex flex-col gap-1">
-      <li>Reporter privately answers the item's category questions; the claimant later answers the same prompts.</li>
-      <li><code>item.js</code> sends <code>POST /api/items/:id/claims</code> with JSON.</li>
-      <li><code>requireAuth</code> checks the cookie; <code>requireRole('student','faculty')</code> checks the role.</li>
-      <li><code>createClaim</code> checks status, duplicates (409) and the 3-pending limit.</li>
-      <li><code>validateClaimInput</code> checks answers (400 if invalid).</li>
-      <li><code>scoreClaim</code> compares keywords in corresponding reporter and claimant answers; legacy items fall back to their private notes.</li>
-      <li>Claim saved; item moves to Claim pending; activity logged; 201 returned without the score.</li>
-    </ol>
-  </div>
-  <div class="card p-5 dark:bg-[#17211d] dark:border-[#2a3a33]">
-    <h3 class="font-semibold mb-2">Approving and releasing an item</h3>
-    <ol class="list-decimal pl-5 text-sm flex flex-col gap-1">
-      <li>Staff open Claim review: reporter and claimant answers are shown side by side, with matched words highlighted.</li>
-      <li><code>PATCH /api/claims/:id/decision</code> with <code>approve</code>.</li>
-      <li><code>generateClaimCode</code> (crypto) issues LF-XXXXXXXX; other pending claims are rejected; item becomes Awaiting pickup.</li>
-      <li><code>claimEvents.emit('claim:approved')</code>; a listener sends the email in the background.</li>
-      <li>Owner opens My Activities; <code>GET /api/claims/:id/qr</code> fetches the QR from goQR (cached).</li>
-      <li>At the office, staff enter the code: <code>POST /api/claims/release</code> marks the claim completed and the item released.</li>
-    </ol>
-  </div>
-</section>
+  <section id="flows" class="mt-12 scroll-mt-6" aria-labelledby="flows-title">
+    <div class="mb-4">
+      <h2 id="flows-title" class="text-2xl font-bold sm:text-3xl">Key runtime flows</h2>
+      <p class="mt-2 arch-muted">The main path from an ownership claim to a verified pickup.</p>
+    </div>
+    <div class="grid gap-4 lg:grid-cols-2">
+      <article class="arch-flow-card">
+        <h3>Submit and review a claim</h3>
+        <ol class="arch-step-list">
+          <li><span class="arch-step-number">1</span><span>A student or faculty member opens a claimable found item and answers its category questions.</span></li>
+          <li><span class="arch-step-number">2</span><span>The browser sends <code>POST /api/items/:id/claims</code> with the answers.</span></li>
+          <li><span class="arch-step-number">3</span><span>Authentication, role checks and input validation run before the claim is stored.</span></li>
+          <li><span class="arch-step-number">4</span><span><code>scoreClaim</code> compares corresponding answers; the activity is recorded for staff review.</span></li>
+          <li><span class="arch-step-number">5</span><span>Staff review the reporter and claimant answers, then approve or reject the claim.</span></li>
+        </ol>
+      </article>
+      <article class="arch-flow-card">
+        <h3>Approve and release an item</h3>
+        <ol class="arch-step-list">
+          <li><span class="arch-step-number">1</span><span>Approval creates a one-time claim code and moves the item to Awaiting pickup.</span></li>
+          <li><span class="arch-step-number">2</span><span>A background event sends a notification through Brevo or records it in the email log.</span></li>
+          <li><span class="arch-step-number">3</span><span>The owner views the code and QR image in My Activities; the QR comes from goQR.</span></li>
+          <li><span class="arch-step-number">4</span><span>Staff enter the code through the release workflow, which completes the claim and releases the item.</span></li>
+          <li><span class="arch-step-number">5</span><span>Item activity preserves the actions taken during the process.</span></li>
+        </ol>
+      </article>
+    </div>
+  </section>
 
-<section class="card p-5 dark:bg-[#17211d] dark:border-[#2a3a33]" aria-labelledby="notbuilt">
-  <h2 id="notbuilt" class="text-xl font-semibold mb-2">Not built yet <span class="chip bg-[#f1f1ee] text-[#44474c]">Planned</span></h2>
-  <p class="text-sm">Lost-item reports (owners posting what they lost), automatic matching between lost and found reports, QR scanning with a camera at the office, and an admin page for creating staff accounts (staff accounts come from the seed script for now).</p>
-</section>
+  <section id="planned" class="arch-planned mt-12 scroll-mt-6" aria-labelledby="planned-title">
+    <h2 id="planned-title" class="text-2xl font-bold">Not built yet <span class="arch-status" data-status="planned">Planned</span></h2>
+    <p class="mt-2 arch-muted">These ideas are not part of the current application:</p>
+    <ul class="arch-planned-list mt-4">
+      <li>Owner-submitted lost-item reports and automatic lost/found matching</li>
+      <li>Camera-based QR scanning at the office (staff currently enter the claim code)</li>
+      <li>Self-service staff account creation and management</li>
+    </ul>
+  </section>
+
+  <footer class="mt-12 border-t border-[var(--arch-border)] pt-5 text-sm arch-muted">
+    <a class="arch-footer-link" href="/">PSU Lost &amp; Found</a>
+    <span> · System architecture</span>
+  </footer>
 </main>
+<script type="module" src="/js/architecture.js"></script>
+</body>
 </body>
 </html>
