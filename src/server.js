@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { config } from './config.js';
 import { initDb } from './db/index.js';
-import { ensureLocationOptions, seedIfEmpty } from './db/seed.js';
+import { ensureCategoryOptions, ensureLocationOptions, seedIfEmpty } from './db/seed.js';
 import { createApp } from './app.js';
 
 try {
@@ -16,6 +16,7 @@ for (const dir of [config.logDir, config.uploadDir, config.exportDir]) fs.mkdirS
 
 const db = await initDb();
 if (await seedIfEmpty()) console.log('Empty database: sample data loaded.');
+await ensureCategoryOptions();
 await ensureLocationOptions();
 
 createApp().listen(config.port, () => {

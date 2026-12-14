@@ -1,6 +1,13 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateRegister, validateItemInput, validateClaimInput, validateDecision } from '../src/services/validation.js';
+import {
+  validateRegister,
+  validateProfile,
+  validatePasswordChange,
+  validateItemInput,
+  validateClaimInput,
+  validateDecision
+} from '../src/services/validation.js';
 import { generateClaimCode, isClaimCodeFormat } from '../src/services/claimCode.js';
 
 const now = new Date('2026-12-10T12:00:00Z');
@@ -20,11 +27,57 @@ describe('validateRegister', () => {
   });
 });
 
+describe('validateProfile', () => {
+  const good = { name: 'Ana Reyes', email: 'ANA@example.com ', idNumber: '21-UR-0457' };
+
+  test('cleans profile values and permits staff without an ID number', () => {
+    assert.deepEqual(validateProfile(good, 'student'), {
+      name: 'Ana Reyes',
+      email: 'ana@example.com',
+      idNumber: '21-UR-0457'
+    });
+    assert.equal(validateProfile({ ...good, idNumber: '' }, 'staff').idNumber, null);
+  });
+
+  test('requires a valid ID for students and faculty', () => {
+    assert.throws(() => validateProfile({ ...good, idNumber: '' }, 'student'), /ID number/);
+    assert.throws(() => validateProfile({ ...good, email: 'invalid' }, 'faculty'), /email/);
+  });
+});
+
+describe('validatePasswordChange', () => {
+  test('requires the current password and a strong new password', () => {
+    assert.deepEqual(validatePasswordChange({ currentPassword: 'Current123', newPassword: 'Newpass456' }), {
+      currentPassword: 'Current123',
+      newPassword: 'Newpass456'
+    });
+    assert.throws(() => validatePasswordChange({ newPassword: 'Newpass456' }), /current password/);
+    assert.throws(() => validatePasswordChange({ currentPassword: 'Current123', newPassword: 'weakpass' }), /New password/);
+  });
+});
+
 describe('validateItemInput', () => {
   test('accepts a valid item and converts ids to numbers', () => {
     const result = validateItemInput(item, now);
     assert.equal(result.categoryId, 3);
     assert.equal(result.privateDetails, null);
+  });
+  test('pairs optional private answers with category questions', () => {
+    const questions = ['What color is it?', 'Describe its marks.'];
+    const result = validateItemInput({ ...item, privateAnswers: JSON.stringify([' Blue ', '']) }, now, questions);
+    assert.deepEqual(result.privateAnswers, [
+      { question: questions[0], answer: 'Blue' },
+      { question: questions[1], answer: '' }
+    ]);
+    assert.throws(() => validateItemInput({ ...item, privateAnswers: ['Blue'] }, now, questions), /one private answer/);
+    assert.throws(() => validateItemInput({ ...item, privateAnswers: ['x'.repeat(301), ''] }, now, questions), /300 characters/);
+  });
+  test('requires a bounded custom location only when Other is selected', () => {
+    const custom = validateItemInput({ ...item, locationDetails: ' Room 204 ' }, now, null, true);
+    assert.equal(custom.locationDetails, 'Room 204');
+    assert.throws(() => validateItemInput(item, now, null, true), /specific location/);
+    assert.throws(() => validateItemInput({ ...item, locationDetails: 'Room 204' }, now), /Select Other/);
+    assert.throws(() => validateItemInput({ ...item, locationDetails: 'x'.repeat(161) }, now, null, true), /160 characters/);
   });
   test('rejects a future date and lists every error', () => {
     assert.throws(() => validateItemInput({ ...item, dateFound: '2026-12-25' }, now), /future/);

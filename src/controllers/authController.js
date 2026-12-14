@@ -1,6 +1,12 @@
 import bcrypt from 'bcryptjs';
-import { validateRegister, validateLogin } from '../services/validation.js';
-import { createUser, findUserByEmail } from '../models/userModel.js';
+import { validateRegister, validateLogin, validateProfile, validatePasswordChange } from '../services/validation.js';
+import {
+  createUser,
+  findUserByEmail,
+  findUserCredentialsById,
+  updateUserProfile,
+  updateUserPassword
+} from '../models/userModel.js';
 import { COOKIE_NAME, cookieOptions, signToken } from '../middleware/auth.js';
 import { conflict, unauthorized } from '../utils/httpError.js';
 
@@ -32,3 +38,26 @@ export function logout(req, res) {
 }
 
 export const me = (req, res) => res.json({ user: req.user });
+
+export async function updateProfile(req, res) {
+  const input = validateProfile(req.body, req.user.role);
+  const existing = await findUserByEmail(input.email);
+  if (existing && existing.id !== req.user.id) throw conflict('An account with this email already exists.');
+
+  const user = await updateUserProfile(req.user.id, input);
+  if (!user) throw unauthorized('Account not found. Please log in again.');
+  res.json({ user });
+}
+
+export async function changePassword(req, res) {
+  const { currentPassword, newPassword } = validatePasswordChange(req.body);
+  const account = await findUserCredentialsById(req.user.id);
+  if (!account || !(await bcrypt.compare(currentPassword, account.password_hash))) {
+    throw unauthorized('Current password is incorrect.');
+  }
+
+  const passwordHash = await bcrypt.hash(newPassword, 10);
+  const updated = await updateUserPassword(req.user.id, passwordHash);
+  if (!updated) throw unauthorized('Account not found. Please log in again.');
+  res.json({ message: 'Password updated successfully.' });
+}

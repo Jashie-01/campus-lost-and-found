@@ -22,6 +22,29 @@ describe('scoreClaim', () => {
     const result = scoreClaim([{ question: 'Marks?', answer: 'cat sticker' }], PRIVATE);
     assert.ok(result.matched.includes('cat'));
   });
+  test('compares structured answers with the corresponding question only', () => {
+    const privateAnswers = [
+      { question: 'Color?', answer: 'Blue bag' },
+      { question: 'Marks?', answer: 'Silver star' }
+    ];
+    const result = scoreClaim(
+      [
+        { question: 'Color?', answer: 'Blue bag' },
+        { question: 'Marks?', answer: 'No marks' }
+      ],
+      privateAnswers
+    );
+    assert.equal(result.score, 50);
+    assert.deepEqual(result.matched, ['blue', 'bag']);
+
+    const wrongQuestion = scoreClaim([{ question: 'Other?', answer: 'Blue bag' }], privateAnswers);
+    assert.equal(wrongQuestion.score, 0);
+  });
+  test('uses legacy private details when an existing item has no structured answers', () => {
+    const result = scoreClaim([{ question: 'Marks?', answer: 'Blue silicone cover and cat sticker' }], [], PRIVATE);
+    assert.ok(result.matched.includes('silicone'));
+    assert.ok(result.score > 0);
+  });
   test('rejects answers that are not an array', () => {
     assert.throws(() => scoreClaim('cat sticker', PRIVATE), TypeError);
   });

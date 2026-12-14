@@ -23,7 +23,8 @@ const CATEGORIES = [
   ['Books and Notes', ['What is the title or subject?', 'What name or notes are written inside?', 'Describe the cover or any stickers.']],
   ['Bottles and Tumblers', ['What brand and color is it?', 'Describe any stickers, dents or engravings.', 'What size is it?']],
   ['Accessories', ['What kind of item is it and what color?', 'Describe any engraving or unique detail.', 'Where and when did you lose it?']],
-  ['Umbrellas', ['What color and pattern is it?', 'Is it folding or long? Any brand?', 'Describe any damage or marks.']]
+  ['Umbrellas', ['What color and pattern is it?', 'Is it folding or long? Any brand?', 'Describe any damage or marks.']],
+  ['Other / not listed', ['What type, brand or model is the item?', 'What color, size or material is it?', 'What unique marks, attachments, contents or damage does it have?']]
 ];
 
 // [title, category, public description, private details (staff only), the true owner's three answers]
@@ -109,8 +110,8 @@ export async function seedDatabase() {
     await query('INSERT INTO item_activity (item_id, actor_id, action, details, created_at) VALUES ($1, $2, $3, $4, $5)', [itemId, actorId, action, details, when]);
     counts.activity += 1;
   };
-  const addClaim = async (itemId, claimantId, answers, privateDetails, status, staffId, when) => {
-    const { score } = scoreClaim(answers, privateDetails);
+  const addClaim = async (itemId, claimantId, answers, privateAnswers, privateDetails, status, staffId, when) => {
+    const { score } = scoreClaim(answers, privateAnswers, privateDetails);
     const decided = status !== 'pending' && status !== 'withdrawn';
     const code = status === 'approved' || status === 'completed' ? generateClaimCode() : null;
     const notes = status === 'rejected' ? 'Answers did not match the item details.' : null;
@@ -132,13 +133,14 @@ export async function seedDatabase() {
     const reporter = status === 'reported' ? ids.student[(i + 5) % 20] : i % 3 === 0 ? ids.faculty[i % 20] : staffId;
     const foundAt = created(daysAgo);
     const questions = CATEGORIES.find(([name]) => name === category)[1];
+    const privateAnswers = questions.map((question, index) => ({ question, answer: ownerAnswers[index] }));
     const owner = questions.map((q, k) => ({ question: q, answer: ownerAnswers[k] }));
     const wrong = questions.map((q, k) => ({ question: q, answer: WRONG_ANSWERS[k] }));
 
     const itemId = await insert(
-      `INSERT INTO items (title, description, category_id, location_id, date_found, photo_url, private_details, status, reported_by, released_at, created_at, updated_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
-      [title, description, categoryIds[category], locationIds[i % locationIds.length], isoDateOnly(foundAt), null, privateDetails, status, reporter, status === 'released' ? created(Math.max(0, daysAgo - 2)) : null, foundAt, foundAt]
+      `INSERT INTO items (title, description, category_id, location_id, date_found, photo_url, private_details, private_answers, status, reported_by, released_at, created_at, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+      [title, description, categoryIds[category], locationIds[i % locationIds.length], isoDateOnly(foundAt), null, privateDetails, JSON.stringify(privateAnswers), status, reporter, status === 'released' ? created(Math.max(0, daysAgo - 2)) : null, foundAt, foundAt]
     );
     counts.items += 1;
     await activity(itemId, reporter, reporter === staffId ? 'received' : 'reported', 'Sample data', foundAt);
@@ -146,16 +148,16 @@ export async function seedDatabase() {
 
     const later = created(Math.max(0, daysAgo - 1));
     if (status === 'claim_pending') {
-      await addClaim(itemId, nextClaimant(reporter), owner, privateDetails, 'pending', staffId, later);
-      if (i % 2 === 0) await addClaim(itemId, nextClaimant(reporter), wrong, privateDetails, 'pending', staffId, later);
+      await addClaim(itemId, nextClaimant(reporter), owner, privateAnswers, privateDetails, 'pending', staffId, later);
+      if (i % 2 === 0) await addClaim(itemId, nextClaimant(reporter), wrong, privateAnswers, privateDetails, 'pending', staffId, later);
     } else if (status === 'awaiting_pickup') {
-      await addClaim(itemId, nextClaimant(reporter), owner, privateDetails, 'approved', staffId, later);
-      await addClaim(itemId, nextClaimant(reporter), wrong, privateDetails, 'rejected', staffId, later);
+      await addClaim(itemId, nextClaimant(reporter), owner, privateAnswers, privateDetails, 'approved', staffId, later);
+      await addClaim(itemId, nextClaimant(reporter), wrong, privateAnswers, privateDetails, 'rejected', staffId, later);
     } else if (status === 'released') {
-      await addClaim(itemId, nextClaimant(reporter), owner, privateDetails, 'completed', staffId, later);
+      await addClaim(itemId, nextClaimant(reporter), owner, privateAnswers, privateDetails, 'completed', staffId, later);
       await activity(itemId, staffId, 'released', 'Released to owner', later);
     } else if (status === 'in_custody' && i % 3 === 0) {
-      await addClaim(itemId, nextClaimant(reporter), wrong, privateDetails, i % 2 === 0 ? 'rejected' : 'withdrawn', staffId, later);
+      await addClaim(itemId, nextClaimant(reporter), wrong, privateAnswers, privateDetails, i % 2 === 0 ? 'rejected' : 'withdrawn', staffId, later);
     } else if (status === 'donated') {
       await activity(itemId, staffId, 'status_changed', 'in_custody -> donated', created(5));
     }
@@ -166,6 +168,12 @@ export async function seedDatabase() {
 export async function ensureLocationOptions() {
   for (const name of LOCATIONS) {
     await query('INSERT INTO locations (name, building) VALUES ($1, $2) ON CONFLICT(name) DO NOTHING', [name, null]);
+  }
+}
+
+export async function ensureCategoryOptions() {
+  for (const [name, questions] of CATEGORIES) {
+    await query('INSERT INTO categories (name, questions) VALUES ($1, $2) ON CONFLICT(name) DO NOTHING', [name, JSON.stringify(questions)]);
   }
 }
 

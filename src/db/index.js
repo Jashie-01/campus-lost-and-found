@@ -66,6 +66,19 @@ export async function initDb(options = {}) {
     ? await createSqliteDriver(options.file || config.sqliteFile)
     : await createPgDriver(config.databaseUrl);
   await driver.exec(schemaFor(driver.dialect));
+  if (driver.dialect === 'sqlite') {
+    let columns = await driver.query('PRAGMA table_info(items)');
+    if (!columns.some((column) => column.name === 'private_answers')) {
+      await driver.exec('ALTER TABLE items ADD COLUMN private_answers TEXT');
+    }
+    columns = await driver.query('PRAGMA table_info(items)');
+    if (!columns.some((column) => column.name === 'location_details')) {
+      await driver.exec('ALTER TABLE items ADD COLUMN location_details TEXT');
+    }
+  } else {
+    await driver.exec('ALTER TABLE items ADD COLUMN IF NOT EXISTS private_answers TEXT');
+    await driver.exec('ALTER TABLE items ADD COLUMN IF NOT EXISTS location_details TEXT');
+  }
   return driver;
 }
 

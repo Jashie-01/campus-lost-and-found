@@ -43,11 +43,41 @@ export function validateLogin(body = {}) {
   return { email, password };
 }
 
-export function validateItemInput(body = {}, now = new Date()) {
+export function validateProfile(body = {}, role) {
+  const errors = [];
+  const name = trimmed(body.name);
+  const email = trimmed(body.email).toLowerCase();
+  const idNumber = trimmed(body.idNumber);
+
+  if (name.length < 2 || name.length > 80) errors.push('Name must be 2 to 80 characters.');
+  if (!EMAIL_RE.test(email)) errors.push('Enter a valid email address.');
+  if ((role !== 'staff' || idNumber) && !ID_NUMBER_RE.test(idNumber)) {
+    errors.push('ID number must be 4 to 20 letters, numbers or dashes.');
+  }
+  fail(errors);
+  return { name, email, idNumber: idNumber || null };
+}
+
+export function validatePasswordChange(body = {}) {
+  const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword : '';
+  const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
+  const errors = [];
+
+  if (!currentPassword) errors.push('Enter your current password.');
+  if (newPassword.length < 8 || !/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) {
+    errors.push('New password must be at least 8 characters with a letter and a number.');
+  }
+  fail(errors);
+  return { currentPassword, newPassword };
+}
+
+export function validateItemInput(body = {}, now = new Date(), questions = null, isOtherLocation = false) {
   const errors = [];
   const title = trimmed(body.title);
   const description = trimmed(body.description);
   const privateDetails = trimmed(body.privateDetails);
+  const locationDetails = trimmed(body.locationDetails);
+  let privateAnswers = null;
   const categoryId = toPositiveInt(body.categoryId);
   const locationId = toPositiveInt(body.locationId);
   const dateFound = trimmed(body.dateFound);
@@ -55,8 +85,40 @@ export function validateItemInput(body = {}, now = new Date()) {
   if (title.length < 3 || title.length > 100) errors.push('Title must be 3 to 100 characters.');
   if (description.length < 10 || description.length > 1000) errors.push('Description must be 10 to 1000 characters.');
   if (privateDetails.length > 500) errors.push('Private details must be 500 characters or fewer.');
+  if (body.privateAnswers !== undefined) {
+    let answers = body.privateAnswers;
+    if (typeof answers === 'string') {
+      try {
+        answers = JSON.parse(answers);
+      } catch {
+        errors.push('Private answers must be valid JSON.');
+        answers = [];
+      }
+    }
+    if (!Array.isArray(answers)) {
+      errors.push('Private answers must be a list.');
+    } else {
+      const cleanedAnswers = answers.map((answer) => {
+        if (typeof answer !== 'string') {
+          errors.push('Private answers must be text.');
+          return '';
+        }
+        const cleaned = answer.trim();
+        if (cleaned.length > 300) errors.push('Each private answer must be 300 characters or fewer.');
+        return cleaned;
+      });
+      if (questions && cleanedAnswers.length !== questions.length) {
+        errors.push(`Provide one private answer for each of the ${questions.length} category questions.`);
+      } else if (questions) {
+        privateAnswers = questions.map((question, index) => ({ question, answer: cleanedAnswers[index] }));
+      }
+    }
+  }
   if (!categoryId) errors.push('Choose a category.');
   if (!locationId) errors.push('Choose the location where the item was found.');
+  if (isOtherLocation && !locationDetails) errors.push('Enter the specific location where the item was found.');
+  if (locationDetails.length > 160) errors.push('Location details must be 160 characters or fewer.');
+  if (!isOtherLocation && locationDetails) errors.push('Select Other / not listed to enter a custom location.');
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateFound) || Number.isNaN(new Date(dateFound).getTime())) {
     errors.push('Date found must be a valid date (YYYY-MM-DD).');
@@ -66,7 +128,16 @@ export function validateItemInput(body = {}, now = new Date()) {
     errors.push('Date found cannot be more than a year ago.');
   }
   fail(errors);
-  return { title, description, privateDetails: privateDetails || null, categoryId, locationId, dateFound };
+  return {
+    title,
+    description,
+    privateDetails: privateDetails || null,
+    privateAnswers,
+    categoryId,
+    locationId,
+    locationDetails: isOtherLocation ? locationDetails : null,
+    dateFound
+  };
 }
 
 // questions come from the item's category; one answer per question.

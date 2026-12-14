@@ -46,7 +46,7 @@ export async function createClaim(req, res) {
 
   const category = await findCategory(item.category_id);
   const input = validateClaimInput(req.body, category.questions);
-  const { score } = scoreClaim(input.answers, item.private_details);
+  const { score } = scoreClaim(input.answers, item.private_answers, item.private_details);
 
   const claim = await Claims.createClaim({ itemId, claimantId: req.user.id, ...input, matchScore: score });
   if (item.status === 'in_custody') await setItemStatus(itemId, 'claim_pending');
@@ -68,7 +68,7 @@ export async function getClaim(req, res) {
   if (!isStaff(req.user)) return res.json({ claim: forClaimant(claim) });
 
   const item = await findItemById(claim.item_id);
-  const match = scoreClaim(claim.answers, item.private_details);
+  const match = scoreClaim(claim.answers, item.private_answers, item.private_details);
   res.json({ claim, item, match: { ...match, label: scoreLabel(match.score) } });
 }
 

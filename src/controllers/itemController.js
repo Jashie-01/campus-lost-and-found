@@ -8,13 +8,19 @@ import { CLAIMABLE_STATUSES, ITEM_STATUSES, PUBLIC_STATUSES, canTransition, isVa
 import { isStaff } from '../middleware/auth.js';
 import { badRequest, conflict, notFound } from '../utils/httpError.js';
 import { parseId, withoutKeys } from './helpers.js';
+import { OTHER_LOCATION } from '../data/locations.js';
 
-const PRIVATE = ['private_details'];
+const PRIVATE = ['private_details', 'private_answers'];
 
-async function assertLookupsExist({ categoryId, locationId }) {
-  const [category, location] = await Promise.all([findCategory(categoryId), findLocation(locationId)]);
+async function validateItemRequest(body) {
+  const categoryId = Number(body?.categoryId);
+  const category = Number.isInteger(categoryId) && categoryId > 0 ? await findCategory(categoryId) : null;
+  const locationId = Number(body?.locationId);
+  const location = Number.isInteger(locationId) && locationId > 0 ? await findLocation(locationId) : null;
+  const input = validateItemInput(body, new Date(), category?.questions ?? null, location?.name === OTHER_LOCATION);
   if (!category) throw badRequest('Choose a valid category.');
   if (!location) throw badRequest('Choose a valid location.');
+  return input;
 }
 
 // GET /api/items?q=&category=&location=&status=&from=&to=&page=&limit=
@@ -86,8 +92,7 @@ export async function getItem(req, res) {
 
 // POST /api/items (multipart/form-data, optional "photo")
 export async function createItem(req, res) {
-  const input = validateItemInput(req.body);
-  await assertLookupsExist(input);
+  const input = await validateItemRequest(req.body);
   const photoUrl = await savePhoto(req.file);
   const staff = isStaff(req.user);
   const item = await Items.createItem({
@@ -105,8 +110,7 @@ export async function updateItem(req, res) {
   const id = parseId(req.params.id, 'item id');
   const existing = await Items.findItemById(id);
   if (!existing) throw notFound('Item not found.');
-  const input = validateItemInput(req.body);
-  await assertLookupsExist(input);
+  const input = await validateItemRequest(req.body);
   const photoUrl = await savePhoto(req.file);
   const item = await Items.updateItem(id, { ...input, photoUrl });
   await logActivity(id, req.user.id, 'edited', 'Item details updated');

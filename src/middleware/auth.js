@@ -23,6 +23,33 @@ function readToken(req) {
   return req.cookies?.[COOKIE_NAME];
 }
 
+export function requirePageAuth(...roles) {
+  return async (req, res, next) => {
+    const token = req.cookies?.[COOKIE_NAME];
+    if (!token) {
+      return res.redirect(`/login?next=${encodeURIComponent(req.originalUrl)}`);
+    }
+
+    let payload;
+    try {
+      payload = jwt.verify(token, config.jwtSecret);
+    } catch {
+      return res.redirect(`/login?next=${encodeURIComponent(req.originalUrl)}`);
+    }
+
+    const user = await findUserById(payload.sub);
+    if (!user) {
+      return res.redirect(`/login?next=${encodeURIComponent(req.originalUrl)}`);
+    }
+
+    if (roles.length > 0 && !roles.includes(user.role)) {
+      return res.redirect(user.role === 'staff' ? '/staff-claims' : '/');
+    }
+
+    return next();
+  };
+}
+
 export async function requireAuth(req, res, next) {
   const token = readToken(req);
   if (!token) throw unauthorized();

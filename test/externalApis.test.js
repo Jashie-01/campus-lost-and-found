@@ -39,24 +39,44 @@ describe('getQrPng (goQR)', () => {
   });
 });
 
-describe('sendEmail (Resend)', () => {
+describe('sendEmail (Brevo)', () => {
   afterEach(() => {
     mock.restoreAll();
-    delete process.env.RESEND_API_KEY;
+    delete process.env.BREVO_API_KEY;
+    delete process.env.EMAIL_FROM;
   });
 
-  test('calls the Resend API when a key is set', async () => {
-    process.env.RESEND_API_KEY = 'test-key';
-    const fetchMock = mock.method(globalThis, 'fetch', async () => Response.json({ id: 'email_1' }));
-    const result = await sendEmail({ to: 'a@example.com', subject: 'Hi', text: 'Body' });
-    assert.equal(result.id, 'email_1');
-    assert.equal(fetchMock.mock.calls[0].arguments[1].headers.Authorization, 'Bearer test-key');
+  test('calls the Brevo API with the configured sender when a key is set', async () => {
+    process.env.BREVO_API_KEY = 'test-key';
+    process.env.EMAIL_FROM = 'Lost and Found <verified@example.com>';
+    const fetchMock = mock.method(globalThis, 'fetch', async () => Response.json({ messageId: 'email_1' }, { status: 201 }));
+    const text = 'Body <script>&';
+    const result = await sendEmail({ to: 'a@example.com', subject: 'Hi', text });
+    const [url, options] = fetchMock.mock.calls[0].arguments;
+    assert.equal(result.messageId, 'email_1');
+    assert.equal(url, 'https://api.brevo.com/v3/smtp/email');
+    assert.equal(options.headers['api-key'], 'test-key');
+    assert.deepEqual(JSON.parse(options.body), {
+      sender: { name: 'Lost and Found', email: 'verified@example.com' },
+      to: [{ email: 'a@example.com' }],
+      subject: 'Hi',
+      htmlContent: '<div style="font-family:Arial,sans-serif;white-space:pre-wrap">Body &lt;script&gt;&amp;</div>',
+      textContent: text
+    });
   });
 
-  test('rejects when the email API fails', async () => {
-    process.env.RESEND_API_KEY = 'test-key';
+  test('requires a sender when a Brevo key is configured', async () => {
+    process.env.BREVO_API_KEY = 'test-key';
+    const fetchMock = mock.method(globalThis, 'fetch', async () => Response.json({ messageId: 'email_1' }));
+    await assert.rejects(sendEmail({ to: 'a@example.com', subject: 'Hi', text: 'x' }), /EMAIL_FROM/);
+    assert.equal(fetchMock.mock.callCount(), 0);
+  });
+
+  test('rejects when the Brevo API fails', async () => {
+    process.env.BREVO_API_KEY = 'test-key';
+    process.env.EMAIL_FROM = 'verified@example.com';
     mock.method(globalThis, 'fetch', async () => new Response('error', { status: 500 }));
-    await assert.rejects(sendEmail({ to: 'a@example.com', subject: 'Hi', text: 'x' }), /500/);
+    await assert.rejects(sendEmail({ to: 'a@example.com', subject: 'Hi', text: 'x' }), /Brevo API returned 500/);
   });
 
   test('rejects without a recipient', async () => {

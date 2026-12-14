@@ -6,6 +6,7 @@ import cookieParser from 'cookie-parser';
 import { config } from './config.js';
 import { requestLogger } from './middleware/logger.js';
 import { errorHandler, notFoundApi } from './middleware/errorHandler.js';
+import { requirePageAuth } from './middleware/auth.js';
 import authRoutes from './routes/authRoutes.js';
 import itemRoutes from './routes/itemRoutes.js';
 import claimRoutes from './routes/claimRoutes.js';
@@ -44,6 +45,24 @@ export function createApp() {
   app.use('/api/reports', reportRoutes);
   app.use('/api', lookupRoutes);
   app.use('/api', notFoundApi);
+
+  const pageRoles = new Map([
+    ['/', []],
+    ['/item', []],
+    ['/report', []],
+    ['/my-claims', ['student', 'faculty']],
+    ['/profile', []],
+    ['/staff-claims', ['staff']],
+    ['/staff-items', ['staff']],
+    ['/aging', ['staff']],
+    ['/claim-review', ['staff']],
+    ['/item-edit', ['staff']]
+  ]);
+  app.use((req, res, next) => {
+    const page = req.path.replace(/\/+$/, '').replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
+    if (!pageRoles.has(page)) return next();
+    return requirePageAuth(...pageRoles.get(page))(req, res, next);
+  });
 
   // Pages (public/*.html served without the .html extension, e.g. /architecture)
   app.use(express.static(config.publicDir, { extensions: ['html'] }));

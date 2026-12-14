@@ -16,7 +16,7 @@ ELEC3 Node.js Case Study (CS-02) · Pangasinan State University · BSIT IV · SY
 
 1. Give the campus one searchable list of found items, filtered by category, location and date.
 2. Hide identifying details from the public so only the true owner can describe them.
-3. Make every claim go through ownership questions and a staff decision.
+3. Have reporters and claimants answer the same category-specific ownership questions, then let staff compare their answers and decide.
 4. Release items only against a one-time claim code, and keep an audit log of every step.
 5. Show staff which items have waited longest (aging report) so old items can be donated.
 
@@ -26,22 +26,24 @@ ELEC3 Node.js Case Study (CS-02) · Pangasinan State University · BSIT IV · SY
 |---|---|
 | Student | Browse and search, report found items, claim items, withdraw claims, get claim code and QR |
 | Faculty | Same as students |
-| Security/office staff | Log items into custody, record private details, review and decide claims, release items, manage items, run the aging report |
+| Security/office staff | Log items into custody, record private answers and notes, review and decide claims, release items, manage items, run the aging report |
 
 ## 3. Features
 
 | Feature | Screenshot |
 |---|---|
 | Found items with search and filters (category, location, date range), paging | ![Found items](docs/screenshots/found-items.png) |
-| Item page with ownership questions picked by category | ![Claim form](docs/screenshots/claim-form.png) |
+| Reporters record private answers to category questions; claimants see the same questions without those answers | ![Claim form](docs/screenshots/claim-form.png) |
 | My Activities: claim status, rejection reason, claim code, QR code, and reported items | ![My Activities](docs/screenshots/my-claims.png) |
 | Staff claims dashboard with counts and release-by-code | ![Staff claims](docs/screenshots/staff-claims.png) |
-| Claim review: answers next to private details, matched words highlighted, advisory match score | ![Claim review](docs/screenshots/claim-review.png) |
+| Claim review: reporter and claimant answers side by side, matched words highlighted, advisory score | ![Claim review](docs/screenshots/claim-review.png) |
 | Items management: status changes, edit, delete, activity log | ![Items](docs/screenshots/staff-items.png) |
 | Unclaimed-item aging report with CSV export | ![Aging report](docs/screenshots/aging-report.png) |
 | Works on phones | ![Phone](docs/screenshots/phone-found-items.png) |
 
 Other rules the system enforces: one active claim per user per item, at most 3 pending claims per user, finders cannot claim items they reported, approving one claim closes the other pending claims, and claimants never see the match score.
+
+All roles can update their own name, email and ID number, and change their password from the Profile page. Role changes are not available through self-service.
 
 ## 4. Tech stack
 
@@ -70,7 +72,7 @@ Backend: Express app → middleware → routes → controllers → services → 
    │  SQL
 Data: users, items, claims, item_activity, categories, locations
    │  HTTPS (server only, 5 s timeout)
-External APIs: goQR · Cloudinary · Resend
+External APIs: goQR · Cloudinary · Brevo
 ```
 
 Folder structure:
@@ -124,16 +126,18 @@ All endpoints return JSON. Errors always look like `{ "error": "message" }` (plu
 | POST | `/api/auth/login` | Log in | `{ "email", "password" }` | `200 { "user": {...}, "token": "..." }` | Public |
 | POST | `/api/auth/logout` | Log out | none | `204` | Any |
 | GET | `/api/auth/me` | Current user | none | `200 { "user": { "id": 1, "role": "student" } }` | Logged in |
+| PATCH | `/api/auth/profile` | Update your own name, email and ID number | `{ "name", "email", "idNumber" }` | `200 { "user": {...} }` | Logged in |
+| PATCH | `/api/auth/password` | Change password after verifying the current password | `{ "currentPassword", "newPassword" }` | `200 { "message": "Password updated successfully." }` | Logged in |
 | GET | `/api/items` | List/search items. Query: `q`, `category`, `location`, `status`, `from`, `to`, `page`, `limit` | none | `200 { "items": [...], "page": 1, "total": 20, "pages": 2 }` | Logged in (students/faculty see only claimable items) |
 | GET | `/api/items/mine` | Items I reported | none | `200 { "items": [...] }` | Logged in |
-| GET | `/api/items/:id` | Item details, questions; staff also get private details, claims, activity | none | `200 { "item": {...}, "questions": [...], "can_claim": true }` | Logged in |
-| POST | `/api/items` | Report/log a found item (multipart; optional `photo`) | `title, description, categoryId, locationId, dateFound, privateDetails` | `201 { "item": {...} }` | Logged in |
+| GET | `/api/items/:id` | Item details and category questions; staff also get private answers, notes, claims, activity | none | `200 { "item": {...}, "questions": [...], "can_claim": true }` | Logged in |
+| POST | `/api/items` | Report/log a found item (multipart; optional `photo`) | `title, description, categoryId, locationId, dateFound, privateDetails`; `locationDetails` is required when `locationId` is Other / not listed | `201 { "item": {...} }` | Logged in |
 | PUT | `/api/items/:id` | Edit an item | same as POST | `200 { "item": {...} }` | Staff |
 | PATCH | `/api/items/:id/status` | Change status by hand (receive, donate, dispose) | `{ "status": "in_custody" }` | `200 { "item": {...} }` | Staff |
 | DELETE | `/api/items/:id` | Delete item and its claims | none | `204` | Staff |
 | POST | `/api/items/:id/claims` | Submit a claim | `{ "answers": ["...", "...", "..."], "lostDetails": "..." }` | `201 { "claim": { "id": 26, "status": "pending" } }` | Student, faculty |
 | GET | `/api/claims` | My Activities (staff: all claims). Query: `status` | none | `200 { "claims": [...] }` | Logged in |
-| GET | `/api/claims/:id` | Claim; staff also get item private details and match | none | `200 { "claim": {...}, "item": {...}, "match": { "score": 82 } }` | Owner, staff |
+| GET | `/api/claims/:id` | Claim; staff also get item private answers, notes, and match | none | `200 { "claim": {...}, "item": {...}, "match": { "score": 82 } }` | Owner, staff |
 | PATCH | `/api/claims/:id/decision` | Approve or reject | `{ "decision": "approve" }` or `{ "decision": "reject", "notes": "..." }` | `200 { "claim": { "status": "approved", "claim_code": "LF-1A2B3C4D" } }` | Staff |
 | POST | `/api/claims/release` | Release item by claim code | `{ "claimCode": "LF-1A2B3C4D" }` | `200 { "claim": { "status": "completed" } }` | Staff |
 | GET | `/api/claims/:id/qr` | QR image of the claim code (PNG) | none | `200 image/png` | Owner, staff |
@@ -153,7 +157,7 @@ Status codes used: 200, 201, 204, 400 (validation), 401 (not logged in), 403 (wr
 |---|---|---|---|---|
 | goQR | https://goqr.me/api/ | QR image of the claim code in My Activities | No | Live |
 | Cloudinary (free tier) | https://cloudinary.com/documentation/image_upload_api_reference | Storing item photos | Yes (`CLOUDINARY_*`) | Inactive until keys are added; photos are saved to `public/uploads` instead |
-| Resend (free tier) | https://resend.com/docs/api-reference/emails/send-email | Email when a claim is approved or rejected | Yes (`RESEND_API_KEY`) | Simulated (written to `logs/emails.log`) until a key is added |
+| Brevo (free tier) | https://developers.brevo.com/reference/send-transac-email | Email when a claim is approved or rejected | Yes (`BREVO_API_KEY`, with a verified `EMAIL_FROM`) | Simulated (written to `logs/emails.log`) until a key is added |
 
 All calls are made from the server with a 5-second (photos: 15-second) timeout. Failures return a friendly message and never crash the app; if goQR is down, My Activities shows the text code instead. QR images are cached in memory. **Payments:** none; this system does not collect money.
 
@@ -185,8 +189,8 @@ The first start creates `data/lostfound.db` and loads sample data automatically.
 | `DATABASE_URL` | On Render | `postgresql://user:pass@host/db?sslmode=require` | PostgreSQL; empty = SQLite |
 | `SQLITE_FILE` | No | `data/lostfound.db` | Custom SQLite path |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | No | | Photo uploads to Cloudinary |
-| `RESEND_API_KEY` | No | | Real emails through Resend |
-| `EMAIL_FROM` | No | `Lost and Found <onboarding@resend.dev>` | Sender address |
+| `BREVO_API_KEY` | No | | Real emails through Brevo |
+| `EMAIL_FROM` | When Brevo is enabled | `Lost and Found <verified@example.com>` | Sender address verified in Brevo |
 
 ## 11. Database setup and sample data
 
@@ -196,14 +200,14 @@ Tables (see `src/db/schema.js`):
 users (id, name, email UNIQUE, password_hash, role, id_number, created_at)
 categories (id, name, questions JSON)              1 ── * items
 locations (id, name, building)                     1 ── * items
-items (id, title, description, category_id, location_id, date_found, photo_url,
-       private_details, status, reported_by → users, released_at, created_at, updated_at)
+items (id, title, description, category_id, location_id, location_details, date_found, photo_url,
+       private_details, private_answers JSON, status, reported_by → users, released_at, created_at, updated_at)
 claims (id, item_id → items, claimant_id → users, answers JSON, lost_details, match_score,
         status, claim_code UNIQUE, decided_by → users, decided_at, decision_notes, created_at, updated_at)
 item_activity (id, item_id → items, actor_id → users, action, details, created_at)
 ```
 
-Item statuses: `reported → in_custody → claim_pending → awaiting_pickup → released`, plus `donated` and `disposed`. Claim statuses: `pending → approved → completed`, or `rejected` / `withdrawn`.
+Categories include `Other / not listed` for items that do not fit an existing category. Locations also include `Other / not listed`; its typed-in detail is saved only on that item and is not automatically added to the shared choices. Item statuses: `reported → in_custody → claim_pending → awaiting_pickup → released`, plus `donated` and `disposed`. Claim statuses: `pending → approved → completed`, or `rejected` / `withdrawn`.
 
 Seed command: `npm run seed` (the server also seeds automatically when the database is empty). All names and emails are made up; every password is stored as a bcrypt hash.
 
@@ -227,7 +231,7 @@ Test accounts (password for all: `Password123`):
 
 ## 12. Testing
 
-Command: `npm test` (Node.js built-in test runner, 70 tests). Results: `docs/test-results.txt`.
+Command: `npm test` (Node.js built-in test runner, 80 tests). Results: `docs/test-results.txt`.
 
 | File | Covers |
 |---|---|
@@ -236,7 +240,7 @@ Command: `npm test` (Node.js built-in test runner, 70 tests). Results: `docs/tes
 | `test/itemStatus.test.js` | Allowed status changes |
 | `test/aging.test.js` | Age groups at 30/31, 60/61, 90/91 days; report totals |
 | `test/validation.test.js` | Register, item, claim and decision validation; claim codes |
-| `test/externalApis.test.js` | goQR and Resend with `mock.method(globalThis, 'fetch')`: resolved, rejected, error status, caching |
+| `test/externalApis.test.js` | goQR and Brevo integrations: QR caching, request payloads, and API error handling |
 | `test/api.test.js` | Real app on a test port with in-memory SQLite: 200/201/204/400/401/403/404/409 responses, full claim → approve → QR → release flow |
 
 Add a screenshot of a passing run here: `docs/screenshots/test-results.png`.
@@ -246,7 +250,7 @@ Add a screenshot of a passing run here: `docs/screenshots/test-results.png`.
 1. Create a free PostgreSQL database at https://neon.tech and copy its connection string.
 2. Push this repository to GitHub.
 3. On https://render.com: **New → Blueprint** and pick the repository (uses `render.yaml`), or **New → Web Service** with start command `npm start`.
-4. Add environment variables: `DATABASE_URL` (Neon string), `NODE_ENV=production`, `APP_URL` (your Render URL), `JWT_SECRET`, and optional Cloudinary/Resend keys.
+4. Add environment variables: `DATABASE_URL` (Neon string), `NODE_ENV=production`, `APP_URL` (your Render URL), `JWT_SECRET`, and optional Cloudinary/Brevo keys plus a verified `EMAIL_FROM` sender.
 5. Deploy. The first start creates the tables and loads the sample data.
 6. Test the main workflow, the QR code and the aging report on the live URL.
 
@@ -266,7 +270,7 @@ See `/compare` in the app and the `ai-slop/` folder.
 | Accessibility | (fill in) | Labels on every field, visible focus, 44 px targets |
 | Responsiveness | (fill in) | Layouts stack on phones; tables scroll inside their box |
 | Performance | (fill in) | Paged lists, cached QR codes, emails sent in the background |
-| Tests | (fill in: how many fail) | 70 passing |
+| Tests | (fill in: how many fail) | 80 passing |
 | Documentation | (fill in) | This README and the architecture page |
 
 ## 15. AI usage disclosure

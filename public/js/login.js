@@ -1,4 +1,4 @@
-import { api, showMessage, param, renderPublicHeader, setupPasswordToggle } from './common.js';
+import { api, showMessage, param, renderPublicHeader, setupPasswordToggle, cacheHeaderUser } from './common.js';
 
 renderPublicHeader();
 
@@ -12,6 +12,7 @@ api('/api/auth/me')
   .catch(() => {});
 
 function goHome(user) {
+  cacheHeaderUser(user);
   const next = param('next');
   location.href = next && next.startsWith('/') ? next : user.role === 'staff' ? '/staff-claims' : '/';
 }

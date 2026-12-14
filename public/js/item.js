@@ -1,4 +1,4 @@
-import { api, requireUser, param, escapeHtml, formatDate, badge, ITEM_STATUS, CLAIM_STATUS, photoBlock, showMessage } from './common.js';
+import { api, requireUser, param, escapeHtml, formatDate, badge, ITEM_STATUS, CLAIM_STATUS, photoBlock, showMessage, confirmDialog } from './common.js';
 
 const content = document.getElementById('content');
 const message = document.getElementById('message');
@@ -57,6 +57,12 @@ function staffPanel(data) {
   const statusButtons = next.length
     ? next.map((s) => `<button class="btn-outline" data-status="${s.value}">Mark as ${escapeHtml(s.label.toLowerCase())}</button>`).join('')
     : '<p class="text-sm text-muted">Status changes for this item happen through its claims.</p>';
+  const privateAnswers = item.private_answers ?? [];
+  const privateAnswersMarkup = privateAnswers.length
+    ? `<div class="flex flex-col gap-2">${privateAnswers.map(({ question, answer }) => `
+        <div><p class="text-sm font-semibold">${escapeHtml(question)}</p><p>${escapeHtml(answer || 'Not provided')}</p></div>`).join('')}</div>`
+    : '';
+  const privateDetailsLabel = privateAnswers.length ? 'Additional private notes' : 'Private details (staff only)';
   const claimRows = claims.length
     ? claims
         .map((c) => `<li class="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-line last:border-0">
@@ -69,12 +75,13 @@ function staffPanel(data) {
     .join('');
   return `<div class="flex flex-col gap-5">
     <section class="card p-5 flex flex-col gap-2 border-[#f2c48d] bg-[#fffaf3]">
-      <h2 class="text-lg font-semibold">Private details (staff only)</h2>
-      <p>${escapeHtml(item.private_details || 'None recorded yet. Add details so claims can be checked.')}</p>
+      <h2 class="text-lg font-semibold">Private verification details (staff only)</h2>
+      ${privateAnswersMarkup}
+      <p><span class="font-semibold">${privateDetailsLabel}:</span> ${escapeHtml(item.private_details || (privateAnswers.length ? 'None recorded.' : 'None recorded yet. Add details so claims can be checked.'))}</p>
     </section>
     <section class="card p-5 flex flex-col gap-3">
       <h2 class="text-lg font-semibold">Actions</h2>
-      <div class="flex flex-wrap gap-2">${statusButtons}<a class="btn-outline" href="/item-edit?id=${item.id}">Edit item</a><button class="btn-danger" id="delete-btn">Delete</button></div>
+      <div class="flex flex-wrap gap-2">${statusButtons}<a class="btn-outline" href="/item-edit?id=${item.id}">Edit item</a><button class="btn-danger-filled" id="delete-btn">Delete</button></div>
     </section>
     <section class="card p-5"><h2 class="text-lg font-semibold mb-2">Claims</h2><ul>${claimRows}</ul></section>
     <section class="card p-5"><h2 class="text-lg font-semibold mb-2">Activity</h2><ul class="flex flex-col gap-1.5">${log}</ul></section>
@@ -128,7 +135,15 @@ function wire(data) {
   );
 
   document.getElementById('delete-btn')?.addEventListener('click', async () => {
-    if (!confirm(`Delete "${data.item.title}" and all of its claims? This cannot be undone.`)) return;
+    if (
+      !(await confirmDialog({
+        title: 'Delete this item?',
+        message: `Delete "${data.item.title}" and all of its claims? This cannot be undone.`,
+        confirmLabel: 'Delete',
+        danger: true,
+        filledDanger: true
+      }))
+    ) return;
     try {
       await api(`/api/items/${data.item.id}`, { method: 'DELETE' });
       location.href = '/staff-items';

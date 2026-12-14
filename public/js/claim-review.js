@@ -1,4 +1,4 @@
-import { api, requireUser, param, escapeHtml, formatDate, badge, CLAIM_STATUS, showMessage } from './common.js';
+import { api, requireUser, param, escapeHtml, formatDate, badge, CLAIM_STATUS, showMessage, confirmDialog } from './common.js';
 
 await requireUser(['staff']);
 const id = param('id');
@@ -15,6 +15,19 @@ const highlight = (text, words) =>
 function render({ claim, item, match }) {
   const barColor = match.score >= 60 ? 'bg-brand-700' : match.score >= 30 ? 'bg-[#d97706]' : 'bg-red-700';
   const decided = claim.status !== 'pending';
+  const privateAnswers = item.private_answers ?? [];
+  const claimantAnswers = new Map(claim.answers.map((answer) => [answer.question, answer.answer]));
+  const answerComparisons = privateAnswers.length
+    ? privateAnswers.map(({ question, answer }) => `
+        <article class="rounded-lg border border-line p-3">
+          <h3 class="font-semibold">${escapeHtml(question)}</h3>
+          <div class="mt-2 grid gap-3 sm:grid-cols-2">
+            <p class="text-sm"><span class="font-medium">Reporter’s private answer:</span><br>${answer ? highlight(answer, match.matched) : '<span class="text-muted">Not provided</span>'}</p>
+            <p class="text-sm"><span class="font-medium">Claimant’s answer:</span><br>${claimantAnswers.has(question) ? highlight(claimantAnswers.get(question), match.matched) : '<span class="text-muted">No answer for this question</span>'}</p>
+          </div>
+        </article>`).join('')
+    : `<p class="text-sm text-muted">This item has no structured reporter answers. Existing private details are shown separately.</p>
+       ${claim.answers.map((answer) => `<div><p class="text-sm font-semibold">${escapeHtml(answer.question)}</p><p>${highlight(answer.answer, match.matched)}</p></div>`).join('')}`;
   content.innerHTML = `
     <div>
       <h1 class="text-3xl font-bold mb-1.5">Claim #${claim.id} · ${escapeHtml(item.title)}</h1>
@@ -22,8 +35,8 @@ function render({ claim, item, match }) {
     </div>
     <div class="grid gap-5 md:grid-cols-2">
       <section class="card p-5 flex flex-col gap-3 border-[#f2c48d] bg-[#fffaf3]">
-        <h2 class="text-lg font-semibold">Private details (staff only)</h2>
-        <p>${highlight(item.private_details || 'No private details recorded.', match.matched)}</p>
+        <h2 class="text-lg font-semibold">${privateAnswers.length ? 'Additional private notes' : 'Private details'} (staff only)</h2>
+        <p>${highlight(item.private_details || 'No private notes recorded.', match.matched)}</p>
         <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
           <dt class="text-muted">Category</dt><dd>${escapeHtml(item.category)}</dd>
           <dt class="text-muted">Found</dt><dd>${escapeHtml(item.location)}, ${formatDate(item.date_found)}</dd>
@@ -31,8 +44,8 @@ function render({ claim, item, match }) {
         <a class="link text-sm" href="/item?id=${item.id}">Open item</a>
       </section>
       <section class="card p-5 flex flex-col gap-3">
-        <h2 class="text-lg font-semibold">Claimant's answers</h2>
-        ${claim.answers.map((a) => `<div><p class="text-sm font-semibold">${escapeHtml(a.question)}</p><p>${highlight(a.answer, match.matched)}</p></div>`).join('')}
+        <h2 class="text-lg font-semibold">Verification answers</h2>
+        ${answerComparisons}
         ${claim.lost_details ? `<div><p class="text-sm font-semibold">Where and when they lost it</p><p>${escapeHtml(claim.lost_details)}</p></div>` : ''}
       </section>
     </div>
@@ -60,7 +73,14 @@ function render({ claim, item, match }) {
     const decision = e.submitter.value;
     const notes = e.target.notes.value.trim();
     if (decision === 'reject' && notes.length < 5) return showMessage(message, 'Write a short reason before rejecting.');
-    if (decision === 'approve' && !confirm('Approve this claim? Other pending claims for this item will be rejected.')) return;
+    if (
+      decision === 'approve' &&
+      !(await confirmDialog({
+        title: 'Approve this claim?',
+        message: 'Other pending claims for this item will be rejected.',
+        confirmLabel: 'Approve'
+      }))
+    ) return;
     e.target.querySelectorAll('button').forEach((b) => (b.disabled = true));
     try {
       const { claim: updated } = await api(`/api/claims/${claim.id}/decision`, { method: 'PATCH', body: { decision, notes } });
