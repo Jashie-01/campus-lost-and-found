@@ -72,6 +72,13 @@ describe('validateItemInput', () => {
     assert.throws(() => validateItemInput({ ...item, privateAnswers: ['Blue'] }, now, questions), /one private answer/);
     assert.throws(() => validateItemInput({ ...item, privateAnswers: ['x'.repeat(301), ''] }, now, questions), /300 characters/);
   });
+  test('requires a bounded custom location only when Other is selected', () => {
+    const custom = validateItemInput({ ...item, locationDetails: ' Room 204 ' }, now, null, true);
+    assert.equal(custom.locationDetails, 'Room 204');
+    assert.throws(() => validateItemInput(item, now, null, true), /specific location/);
+    assert.throws(() => validateItemInput({ ...item, locationDetails: 'Room 204' }, now), /Select Other/);
+    assert.throws(() => validateItemInput({ ...item, locationDetails: 'x'.repeat(161) }, now, null, true), /160 characters/);
+  });
   test('rejects a future date and lists every error', () => {
     assert.throws(() => validateItemInput({ ...item, dateFound: '2026-12-25' }, now), /future/);
     try {

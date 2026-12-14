@@ -8,15 +8,17 @@ import { CLAIMABLE_STATUSES, ITEM_STATUSES, PUBLIC_STATUSES, canTransition, isVa
 import { isStaff } from '../middleware/auth.js';
 import { badRequest, conflict, notFound } from '../utils/httpError.js';
 import { parseId, withoutKeys } from './helpers.js';
+import { OTHER_LOCATION } from '../data/locations.js';
 
 const PRIVATE = ['private_details', 'private_answers'];
 
 async function validateItemRequest(body) {
   const categoryId = Number(body?.categoryId);
   const category = Number.isInteger(categoryId) && categoryId > 0 ? await findCategory(categoryId) : null;
-  const input = validateItemInput(body, new Date(), category?.questions ?? null);
+  const locationId = Number(body?.locationId);
+  const location = Number.isInteger(locationId) && locationId > 0 ? await findLocation(locationId) : null;
+  const input = validateItemInput(body, new Date(), category?.questions ?? null, location?.name === OTHER_LOCATION);
   if (!category) throw badRequest('Choose a valid category.');
-  const location = await findLocation(input.locationId);
   if (!location) throw badRequest('Choose a valid location.');
   return input;
 }

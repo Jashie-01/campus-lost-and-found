@@ -14,7 +14,7 @@ describe('database migrations', () => {
     let legacyDb;
     try {
       legacyDb = new DatabaseSync(file);
-      legacyDb.exec(schemaFor('sqlite').replace('  private_answers TEXT,\n', ''));
+      legacyDb.exec(schemaFor('sqlite').replace('  private_answers TEXT,\n', '').replace('  location_details TEXT,\n', ''));
       legacyDb.exec(`
         INSERT INTO categories (name, questions) VALUES ('Bags', '[]');
         INSERT INTO locations (name, building) VALUES ('Library', 'Main');
@@ -31,9 +31,11 @@ describe('database migrations', () => {
       await initDb({ file });
       const columns = await query('PRAGMA table_info(items)');
       assert.ok(columns.some((column) => column.name === 'private_answers'));
-      const item = await queryOne('SELECT title, private_details, private_answers FROM items WHERE title = $1', ['Old backpack']);
+      assert.ok(columns.some((column) => column.name === 'location_details'));
+      const item = await queryOne('SELECT title, private_details, private_answers, location_details FROM items WHERE title = $1', ['Old backpack']);
       assert.equal(item.private_details, 'Legacy private clue');
       assert.equal(item.private_answers, null);
+      assert.equal(item.location_details, null);
     } finally {
       if (legacyDb) legacyDb.close();
       await closeDb();

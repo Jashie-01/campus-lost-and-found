@@ -71,11 +71,12 @@ export function validatePasswordChange(body = {}) {
   return { currentPassword, newPassword };
 }
 
-export function validateItemInput(body = {}, now = new Date(), questions = null) {
+export function validateItemInput(body = {}, now = new Date(), questions = null, isOtherLocation = false) {
   const errors = [];
   const title = trimmed(body.title);
   const description = trimmed(body.description);
   const privateDetails = trimmed(body.privateDetails);
+  const locationDetails = trimmed(body.locationDetails);
   let privateAnswers = null;
   const categoryId = toPositiveInt(body.categoryId);
   const locationId = toPositiveInt(body.locationId);
@@ -115,6 +116,9 @@ export function validateItemInput(body = {}, now = new Date(), questions = null)
   }
   if (!categoryId) errors.push('Choose a category.');
   if (!locationId) errors.push('Choose the location where the item was found.');
+  if (isOtherLocation && !locationDetails) errors.push('Enter the specific location where the item was found.');
+  if (locationDetails.length > 160) errors.push('Location details must be 160 characters or fewer.');
+  if (!isOtherLocation && locationDetails) errors.push('Select Other / not listed to enter a custom location.');
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateFound) || Number.isNaN(new Date(dateFound).getTime())) {
     errors.push('Date found must be a valid date (YYYY-MM-DD).');
@@ -124,7 +128,16 @@ export function validateItemInput(body = {}, now = new Date(), questions = null)
     errors.push('Date found cannot be more than a year ago.');
   }
   fail(errors);
-  return { title, description, privateDetails: privateDetails || null, privateAnswers, categoryId, locationId, dateFound };
+  return {
+    title,
+    description,
+    privateDetails: privateDetails || null,
+    privateAnswers,
+    categoryId,
+    locationId,
+    locationDetails: isOtherLocation ? locationDetails : null,
+    dateFound
+  };
 }
 
 // questions come from the item's category; one answer per question.

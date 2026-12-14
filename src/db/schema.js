@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS items (
   description TEXT NOT NULL,
   category_id INTEGER NOT NULL REFERENCES categories(id),
   location_id INTEGER NOT NULL REFERENCES locations(id),
+  location_details TEXT,
   date_found TEXT NOT NULL,
   photo_url TEXT,
   private_details TEXT,

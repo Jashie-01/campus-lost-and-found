@@ -7,6 +7,7 @@ Notable changes to this project are recorded here.
 ### Added
 - Added category-specific private verification answers to item reports and staff item edits, matching claimant prompts, and an “Other / not listed” category.
 - Added per-question reporter/claimant comparison in staff review with a backward-compatible private-details fallback for existing items.
+- Added an “Other / not listed” location with required per-item details, searchable display, and no automatic additions to the shared location choices.
 - Added password visibility toggles to the login and registration forms.
 - Added a Confirm Password field and validation to account registration.
 - Made student-reported found items appear in Found Items immediately while keeping them unclaimable until staff receive them.

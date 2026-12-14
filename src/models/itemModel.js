@@ -4,7 +4,9 @@ import { nowIso } from '../utils/dates.js';
 const SELECT_ITEM = `
   SELECT i.id, i.title, i.description, i.date_found, i.photo_url, i.private_details, i.private_answers, i.status,
          i.reported_by, i.released_at, i.created_at, i.updated_at,
-         i.category_id, c.name AS category, i.location_id, l.name AS location,
+         i.category_id, c.name AS category, i.location_id, i.location_details,
+         CASE WHEN i.location_details IS NOT NULL AND i.location_details <> ''
+              THEN l.name || ': ' || i.location_details ELSE l.name END AS location,
          u.name AS reported_by_name
   FROM items i
   JOIN categories c ON c.id = i.category_id
@@ -22,7 +24,7 @@ function buildFilters({ q, categoryId, locationId, statuses, from, to, reportedB
   };
   if (q) {
     const p = add(`%${q.toLowerCase()}%`);
-    where.push(`(LOWER(i.title) LIKE ${p} OR LOWER(i.description) LIKE ${p} OR LOWER(c.name) LIKE ${p})`);
+    where.push(`(LOWER(i.title) LIKE ${p} OR LOWER(i.description) LIKE ${p} OR LOWER(c.name) LIKE ${p} OR LOWER(i.location_details) LIKE ${p})`);
   }
   if (categoryId) where.push(`i.category_id = ${add(categoryId)}`);
   if (locationId) where.push(`i.location_id = ${add(locationId)}`);
@@ -51,14 +53,15 @@ export const findItemById = async (id) => parseItem(await queryOne(`${SELECT_ITE
 export async function createItem(data) {
   const now = nowIso();
   const row = await queryOne(
-    `INSERT INTO items (title, description, category_id, location_id, date_found, photo_url, private_details, private_answers,
+    `INSERT INTO items (title, description, category_id, location_id, location_details, date_found, photo_url, private_details, private_answers,
                         status, reported_by, created_at, updated_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING id`,
     [
       data.title,
       data.description,
       data.categoryId,
       data.locationId,
+      data.locationDetails,
       data.dateFound,
       data.photoUrl ?? null,
       data.privateDetails ?? null,
@@ -74,15 +77,16 @@ export async function createItem(data) {
 
 export async function updateItem(id, data) {
   await query(
-    `UPDATE items SET title = $1, description = $2, category_id = $3, location_id = $4, date_found = $5,
-            private_details = $6, private_answers = COALESCE($7, private_answers),
-            photo_url = COALESCE($8, photo_url), updated_at = $9
-     WHERE id = $10`,
+    `UPDATE items SET title = $1, description = $2, category_id = $3, location_id = $4, location_details = $5, date_found = $6,
+            private_details = $7, private_answers = COALESCE($8, private_answers),
+            photo_url = COALESCE($9, photo_url), updated_at = $10
+     WHERE id = $11`,
     [
       data.title,
       data.description,
       data.categoryId,
       data.locationId,
+      data.locationDetails,
       data.dateFound,
       data.privateDetails,
       data.privateAnswers == null ? null : JSON.stringify(data.privateAnswers),

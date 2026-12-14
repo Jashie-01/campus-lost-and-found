@@ -5,6 +5,15 @@ export async function setupItemForm(form, item = null) {
   const { categories, locations } = await loadLookups();
   form.categoryId.innerHTML = options(categories, item?.category_id, 'Choose a category');
   form.locationId.innerHTML = options(locations, item?.location_id, 'Choose a location');
+  const customLocationField = form.querySelector('#custom-location-field');
+  const updateCustomLocationField = () => {
+    const isOtherLocation = form.locationId.selectedOptions[0]?.textContent === 'Other / not listed';
+    customLocationField.hidden = !isOtherLocation;
+    form.locationDetails.required = isOtherLocation;
+    form.locationDetails.disabled = !isOtherLocation;
+    if (!isOtherLocation) form.locationDetails.value = '';
+  };
+  form.locationId.addEventListener('change', updateCustomLocationField);
   const questionFields = form.querySelector('#private-questions');
   const privateAnswersInput = form.querySelector('[name="privateAnswers"]');
   const answersByQuestion = new Map((item?.private_answers ?? []).map(({ question, answer }) => [question, answer]));
@@ -55,7 +64,9 @@ export async function setupItemForm(form, item = null) {
     form.title.value = item.title;
     form.description.value = item.description;
     form.privateDetails.value = item.private_details ?? '';
+    form.locationDetails.value = item.location_details ?? '';
   }
+  updateCustomLocationField();
 }
 
 // Checks the form in the browser first (the server checks again).
@@ -64,6 +75,7 @@ export function clientErrors(form) {
   if (form.title.value.trim().length < 3) errors.push('Title must be at least 3 characters.');
   if (!form.categoryId.value) errors.push('Choose a category.');
   if (!form.locationId.value) errors.push('Choose the location where it was found.');
+  if (form.locationDetails.required && !form.locationDetails.value.trim()) errors.push('Enter the specific location where it was found.');
   if (!form.dateFound.value) errors.push('Enter the date found.');
   else if (form.dateFound.value > today()) errors.push('Date found cannot be in the future.');
   if (form.description.value.trim().length < 10) errors.push('Description must be at least 10 characters.');

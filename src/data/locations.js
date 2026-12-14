@@ -1,3 +1,5 @@
+export const OTHER_LOCATION = 'Other / not listed';
+
 export const LOCATIONS = [
   'Grand Legacy Building',
   'Student Center',
@@ -12,5 +14,6 @@ export const LOCATIONS = [
   'Hallway',
   'Library',
   'Coop Canteen',
-  'Comfort Room'
+  'Comfort Room',
+  OTHER_LOCATION
 ];
