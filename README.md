@@ -131,7 +131,7 @@ All endpoints return JSON. Errors always look like `{ "error": "message" }` (plu
 | GET | `/api/items` | List/search items. Query: `q`, `category`, `location`, `status`, `from`, `to`, `page`, `limit` | none | `200 { "items": [...], "page": 1, "total": 20, "pages": 2 }` | Logged in (students/faculty see only claimable items) |
 | GET | `/api/items/mine` | Items I reported | none | `200 { "items": [...] }` | Logged in |
 | GET | `/api/items/:id` | Item details and category questions; staff also get private answers, notes, claims, activity | none | `200 { "item": {...}, "questions": [...], "can_claim": true }` | Logged in |
-| POST | `/api/items` | Report/log a found item (multipart; optional `photo`) | `title, description, categoryId, locationId, dateFound, privateDetails` | `201 { "item": {...} }` | Logged in |
+| POST | `/api/items` | Report/log a found item (multipart; optional `photo`) | `title, description, categoryId, locationId, dateFound, privateDetails`; `locationDetails` is required when `locationId` is Other / not listed | `201 { "item": {...} }` | Logged in |
 | PUT | `/api/items/:id` | Edit an item | same as POST | `200 { "item": {...} }` | Staff |
 | PATCH | `/api/items/:id/status` | Change status by hand (receive, donate, dispose) | `{ "status": "in_custody" }` | `200 { "item": {...} }` | Staff |
 | DELETE | `/api/items/:id` | Delete item and its claims | none | `204` | Staff |
@@ -200,14 +200,14 @@ Tables (see `src/db/schema.js`):
 users (id, name, email UNIQUE, password_hash, role, id_number, created_at)
 categories (id, name, questions JSON)              1 ── * items
 locations (id, name, building)                     1 ── * items
-items (id, title, description, category_id, location_id, date_found, photo_url,
+items (id, title, description, category_id, location_id, location_details, date_found, photo_url,
        private_details, private_answers JSON, status, reported_by → users, released_at, created_at, updated_at)
 claims (id, item_id → items, claimant_id → users, answers JSON, lost_details, match_score,
         status, claim_code UNIQUE, decided_by → users, decided_at, decision_notes, created_at, updated_at)
 item_activity (id, item_id → items, actor_id → users, action, details, created_at)
 ```
 
-Categories include `Other / not listed` for items that do not fit an existing category. Item statuses: `reported → in_custody → claim_pending → awaiting_pickup → released`, plus `donated` and `disposed`. Claim statuses: `pending → approved → completed`, or `rejected` / `withdrawn`.
+Categories include `Other / not listed` for items that do not fit an existing category. Locations also include `Other / not listed`; its typed-in detail is saved only on that item and is not automatically added to the shared choices. Item statuses: `reported → in_custody → claim_pending → awaiting_pickup → released`, plus `donated` and `disposed`. Claim statuses: `pending → approved → completed`, or `rejected` / `withdrawn`.
 
 Seed command: `npm run seed` (the server also seeds automatically when the database is empty). All names and emails are made up; every password is stored as a bcrypt hash.
 

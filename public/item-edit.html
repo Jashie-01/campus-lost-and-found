@@ -24,6 +24,11 @@
       <label class="field">Category<select class="input" name="categoryId" required></select></label>
       <label class="field">Where was it found?<select class="input" name="locationId" required></select></label>
     </div>
+    <div id="custom-location-field" class="field" hidden>
+      <label for="location-details">Specify the location</label>
+      <input class="input" id="location-details" name="locationDetails" maxlength="160" placeholder="e.g. behind the gym near the east gate">
+      <span class="text-xs font-normal text-muted">Enter the building, room, or nearby area.</span>
+    </div>
     <label class="field">Date found<input class="input" type="date" name="dateFound" required></label>
     <label class="field">Public description<textarea class="input" name="description" required minlength="10" maxlength="1000" placeholder="General look only, e.g. gray backpack left beside the court"></textarea>
       <span class="text-xs font-normal text-muted">Everyone can see this. Leave out names, numbers and unique marks.</span></label>

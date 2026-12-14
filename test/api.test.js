@@ -3,7 +3,7 @@ import { describe, test, before, after, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { initDb, closeDb, query, queryOne } from '../src/db/index.js';
 import { ensureCategoryOptions, ensureLocationOptions, seedDatabase, SAMPLE_PASSWORD } from '../src/db/seed.js';
-import { LOCATIONS } from '../src/data/locations.js';
+import { LOCATIONS, OTHER_LOCATION } from '../src/data/locations.js';
 import { createApp } from '../src/app.js';
 
 let server;
@@ -100,7 +100,10 @@ describe('auth', () => {
     assert.equal((await call('PATCH', '/api/auth/password', { body: {} })).status, 401);
   });
   test('profile page is served by the static app', async () => {
-    const res = await fetch(`${base}/profile`);
+    const redirect = await fetch(`${base}/profile`, { redirect: 'manual' });
+    assert.equal(redirect.status, 302);
+    assert.equal(redirect.headers.get('location'), '/login?next=%2Fprofile');
+    const res = await fetch(`${base}/profile`, { headers: { Cookie: `lf_token=${tokens.student}` } });
     assert.equal(res.status, 200);
     assert.match(await res.text(), /\/js\/profile\.js/);
   });
@@ -122,6 +125,25 @@ describe('auth', () => {
   test('protected routes need a login (401)', async () => {
     assert.equal((await call('GET', '/api/items')).status, 401);
   });
+  test('protected pages redirect before serving HTML and preserve the return URL', async () => {
+    const unauthenticated = await fetch(`${base}/staff-claims?tab=approved`, { redirect: 'manual' });
+    assert.equal(unauthenticated.status, 302);
+    assert.equal(unauthenticated.headers.get('location'), '/login?next=%2Fstaff-claims%3Ftab%3Dapproved');
+
+    const wrongRole = await fetch(`${base}/staff-claims`, {
+      headers: { Cookie: `lf_token=${tokens.student}` },
+      redirect: 'manual'
+    });
+    assert.equal(wrongRole.status, 302);
+    assert.equal(wrongRole.headers.get('location'), '/');
+
+    const staff = await fetch(`${base}/staff-claims`, {
+      headers: { Cookie: `lf_token=${tokens.staff}` },
+      redirect: 'manual'
+    });
+    assert.equal(staff.status, 200);
+    assert.match(await staff.text(), /Claims/);
+  });
 });
 
 describe('locations', () => {
@@ -131,6 +153,7 @@ describe('locations', () => {
     const res = await call('GET', '/api/locations', { token: tokens.staff });
     assert.equal(res.status, 200);
     assert.deepEqual(res.body.locations.map(({ name }) => name).sort(), [...LOCATIONS].sort());
+    assert.equal(res.body.locations.at(-1).name, OTHER_LOCATION);
     assert.ok(await queryOne('SELECT id FROM locations WHERE name = $1', ['Legacy Gym']));
   });
 });
@@ -141,6 +164,7 @@ describe('categories', () => {
     assert.equal(res.status, 200);
     const other = res.body.categories.find((category) => category.name === 'Other / not listed');
     assert.equal(other.questions.length, 3);
+    assert.equal(res.body.categories.at(-1).name, 'Other / not listed');
 
     await query('DELETE FROM categories WHERE name = $1', ['Other / not listed']);
     await ensureCategoryOptions();
@@ -185,6 +209,46 @@ describe('items', () => {
     const staffView = await call('GET', `/api/items/${created.body.item.id}`, { token: tokens.staff });
     assert.deepEqual(staffView.body.item.private_answers, category.questions.map((question, index) => ({ question, answer: answers[index] })));
     assert.equal(staffView.body.item.private_details, 'Extra clue for staff');
+  });
+  test('custom location is required, searchable, editable, and not added as a shared choice', async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const locations = (await call('GET', '/api/locations', { token: tokens.staff })).body.locations;
+    const other = locations.find(({ name }) => name === OTHER_LOCATION);
+    const standard = locations.find(({ name }) => name !== OTHER_LOCATION);
+    const category = (await call('GET', '/api/categories', { token: tokens.staff })).body.categories[0];
+    const item = {
+      title: 'Custom location test item',
+      description: 'Item reported from an unlisted campus location',
+      categoryId: category.id,
+      locationId: other.id,
+      dateFound: today
+    };
+
+    const missingDetails = await call('POST', '/api/items', { token: tokens.staff, body: item });
+    assert.equal(missingDetails.status, 400);
+    assert.match(missingDetails.body.error, /specific location/);
+
+    const created = await call('POST', '/api/items', {
+      token: tokens.staff,
+      body: { ...item, locationDetails: 'Campus clinic, second floor' }
+    });
+    assert.equal(created.status, 201);
+    const id = created.body.item.id;
+    assert.equal(created.body.item.location_details, 'Campus clinic, second floor');
+    assert.equal(created.body.item.location, `${OTHER_LOCATION}: Campus clinic, second floor`);
+
+    const search = await call('GET', '/api/items?q=campus%20clinic', { token: tokens.staff });
+    assert.ok(search.body.items.some(({ id: foundId }) => foundId === id));
+
+    const edited = await call('PUT', `/api/items/${id}`, {
+      token: tokens.staff,
+      body: { ...item, locationId: standard.id }
+    });
+    assert.equal(edited.status, 200);
+    assert.equal(edited.body.item.location, standard.name);
+    assert.equal(edited.body.item.location_details, null);
+    assert.ok((await call('GET', '/api/locations', { token: tokens.staff })).body.locations.every(({ name }) => !name.includes('Campus clinic')));
+    assert.equal((await call('DELETE', `/api/items/${id}`, { token: tokens.staff })).status, 204);
   });
   test('a student report appears in Found Items but cannot be claimed until received', async () => {
     const today = new Date().toISOString().slice(0, 10);
