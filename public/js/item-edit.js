@@ -1,4 +1,4 @@
-import { api, requireUser, param, showMessage } from './common.js';
+import { api, requireUser, param, showMessage, completePageLoading } from './common.js';
 import { setupItemForm, submitItemForm } from './itemForm.js';
 
 const form = document.getElementById('item-form');
@@ -18,3 +18,5 @@ form.addEventListener('submit', async (e) => {
   const result = await submitItemForm(form, { method: 'PUT', url: `/api/items/${encodeURIComponent(id)}` });
   if (result) location.href = `/item?id=${result.item.id}`;
 });
+
+completePageLoading();

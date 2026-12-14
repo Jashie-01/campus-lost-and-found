@@ -1,4 +1,4 @@
-import { api, requireUser, escapeHtml, formatDate, badge, CLAIM_STATUS, ITEM_STATUS, showMessage, confirmDialog } from './common.js';
+import { api, requireUser, escapeHtml, formatDate, badge, CLAIM_STATUS, ITEM_STATUS, showMessage, confirmDialog, completePageLoading } from './common.js';
 
 await requireUser(['student', 'faculty']);
 const claimsEl = document.getElementById('claims');
@@ -61,4 +61,5 @@ claimsEl.addEventListener('click', async (e) => {
   }
 });
 
-load();
+await load();
+completePageLoading();

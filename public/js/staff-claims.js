@@ -1,4 +1,4 @@
-import { api, requireUser, escapeHtml, formatDate, badge, CLAIM_STATUS, showMessage } from './common.js';
+import { api, requireUser, escapeHtml, formatDate, badge, CLAIM_STATUS, showMessage, completePageLoading } from './common.js';
 
 await requireUser(['staff']);
 const list = document.getElementById('list');
@@ -69,5 +69,8 @@ releaseForm.addEventListener('submit', async (e) => {
   }
 });
 
-loadSummary().catch((err) => showMessage(message, err.message));
-loadClaims();
+await Promise.all([
+  loadSummary().catch((err) => showMessage(message, err.message)),
+  loadClaims()
+]);
+completePageLoading();

@@ -1,4 +1,4 @@
-import { api, requireUser, escapeHtml, formatDate, badge, ITEM_STATUS, showMessage } from './common.js';
+import { api, requireUser, escapeHtml, formatDate, badge, ITEM_STATUS, showMessage, completePageLoading } from './common.js';
 
 await requireUser(['staff']);
 const message = document.getElementById('message');
@@ -23,3 +23,4 @@ try {
 } catch (err) {
   showMessage(message, err.message);
 }
+completePageLoading();
