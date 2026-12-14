@@ -17,8 +17,7 @@
     <a class="link text-sm" id="back-link" href="/staff-items">Back</a>
     <h1 class="text-3xl font-bold mt-2">Edit item</h1>
   </div>
-  <form id="item-form" class="card p-6 flex flex-col gap-4" novalidate>
-    <div id="message" hidden></div>
+  <form id="item-form" class="card p-6 flex flex-col gap-4">
     <label class="field">What is the item?<input class="input" name="title" required minlength="3" maxlength="100" placeholder="e.g. Gray backpack"></label>
     <div class="grid gap-4 sm:grid-cols-2">
       <label class="field">Category<select class="input" name="categoryId" required></select></label>
@@ -42,6 +41,7 @@
       <span class="text-xs font-normal text-muted">Only security staff see this.</span></label>
     <label class="field">Photo <span class="font-normal text-muted">(optional, JPG/PNG/WEBP up to 3 MB)</span><input class="input py-2" type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
     <button class="btn-primary self-start" type="submit">Save changes</button>
+    <div id="message" hidden></div>
   </form>
 </div>
 </main>

@@ -3,6 +3,8 @@ import { describe, test, mock, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { getQrPng, clearQrCache } from '../src/services/qr.js';
 import { sendEmail } from '../src/services/email.js';
+import { buildClaimApprovedEmail } from '../src/services/events.js';
+import { config } from '../src/config.js';
 
 const pngResponse = () => new Response(new Uint8Array([137, 80, 78, 71]), { status: 200, headers: { 'Content-Type': 'image/png' } });
 
@@ -63,6 +65,46 @@ describe('sendEmail (Brevo)', () => {
       htmlContent: '<div style="font-family:Arial,sans-serif;white-space:pre-wrap">Body &lt;script&gt;&amp;</div>',
       textContent: text
     });
+  });
+
+  test('sends provided HTML content with the plain-text alternative', async () => {
+    process.env.BREVO_API_KEY = 'test-key';
+    process.env.EMAIL_FROM = 'verified@example.com';
+    const fetchMock = mock.method(globalThis, 'fetch', async () => Response.json({ messageId: 'email_2' }, { status: 201 }));
+    await sendEmail({ to: 'a@example.com', subject: 'Hi', text: 'Plain link: https://example.com', html: '<a href="https://example.com">Open</a>' });
+    const [, options] = fetchMock.mock.calls[0].arguments;
+    const body = JSON.parse(options.body);
+    assert.equal(body.htmlContent, '<a href="https://example.com">Open</a>');
+    assert.equal(body.textContent, 'Plain link: https://example.com');
+  });
+
+  test('approval email includes a safe My Activities CTA and plain-text link', () => {
+    const message = buildClaimApprovedEmail({
+      claimant: { name: '<Ian>', email: 'ian@example.com' },
+      item: { title: '<Wallet>' },
+      claim: { claim_code: 'LF-1A2B3C4D' }
+    }, 'https://campus.example/');
+    assert.match(message.html, /href="https:\/\/campus\.example\/my-claims"/);
+    assert.match(message.html, />Open My Activities<\/a>/);
+    assert.match(message.html, /&lt;Ian&gt;/);
+    assert.match(message.html, /&lt;Wallet&gt;/);
+    assert.match(message.text, /LF-1A2B3C4D/);
+    assert.match(message.text, /https:\/\/campus\.example\/my-claims/);
+  });
+
+  test('uses the public Render URL when APP_URL is unset', () => {
+    const previousAppUrl = process.env.APP_URL;
+    const previousRenderUrl = process.env.RENDER_EXTERNAL_URL;
+    delete process.env.APP_URL;
+    process.env.RENDER_EXTERNAL_URL = 'https://campus.example';
+    try {
+      assert.equal(config.appUrl, 'https://campus.example');
+    } finally {
+      if (previousAppUrl === undefined) delete process.env.APP_URL;
+      else process.env.APP_URL = previousAppUrl;
+      if (previousRenderUrl === undefined) delete process.env.RENDER_EXTERNAL_URL;
+      else process.env.RENDER_EXTERNAL_URL = previousRenderUrl;
+    }
   });
 
   test('requires a sender when a Brevo key is configured', async () => {

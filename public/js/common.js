@@ -143,10 +143,11 @@ export const hide = (el) => el && (el.hidden = true);
 const NAV = {
   student: [['/', 'Found items'], ['/report', 'Report found item'], ['/my-claims', 'My Activities'], ['/profile', 'Profile']],
   faculty: [['/', 'Found items'], ['/report', 'Report found item'], ['/my-claims', 'My Activities'], ['/profile', 'Profile']],
-  staff: [['/staff-claims', 'Claims'], ['/staff-items', 'Items'], ['/aging', 'Aging report'], ['/report', 'Log item'], ['/', 'Public view'], ['/profile', 'Profile']]
+  staff: [['/', 'Public view'], ['/staff-claims', 'Claims'], ['/staff-items', 'Items'], ['/aging', 'Aging report'], ['/report', 'Log item'], ['/profile', 'Profile']]
 };
 const ROLE_LABEL = { student: 'Student', faculty: 'Faculty', staff: 'Security staff' };
 const HEADER_USER_CACHE = 'campus-lost-and-found.header-user';
+const STAFF_WORKSPACE_PATHS = new Set(['/staff-claims', '/staff-items', '/aging', '/report', '/item', '/item-edit', '/claim-review', '/profile']);
 
 export function cacheHeaderUser(user) {
   sessionStorage.setItem(HEADER_USER_CACHE, JSON.stringify({ name: user.name, role: user.role }));
@@ -173,6 +174,7 @@ function renderHeader(user) {
   const header = document.getElementById('site-header');
   if (!header) return;
   const here = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
+  document.body.classList.toggle('staff-theme', user.role === 'staff' && STAFF_WORKSPACE_PATHS.has(here));
   const links = (NAV[user.role] || [])
     .map(([href, label]) => {
       const active = href === here;

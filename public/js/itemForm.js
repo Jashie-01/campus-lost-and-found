@@ -70,27 +70,24 @@ export async function setupItemForm(form, item = null) {
 }
 
 // Checks the form in the browser first (the server checks again).
-export function clientErrors(form) {
-  const errors = [];
-  if (form.title.value.trim().length < 3) errors.push('Title must be at least 3 characters.');
-  if (!form.categoryId.value) errors.push('Choose a category.');
-  if (!form.locationId.value) errors.push('Choose the location where it was found.');
-  if (form.locationDetails.required && !form.locationDetails.value.trim()) errors.push('Enter the specific location where it was found.');
-  if (!form.dateFound.value) errors.push('Enter the date found.');
-  else if (form.dateFound.value > today()) errors.push('Date found cannot be in the future.');
-  if (form.description.value.trim().length < 10) errors.push('Description must be at least 10 characters.');
+export function reportItemFormValidity(form) {
+  const validations = [
+    [form.title, form.title.value.trim().length < 3, 'Enter an item name with at least 3 characters.'],
+    [form.categoryId, !form.categoryId.value, 'Choose a category.'],
+    [form.locationId, !form.locationId.value, 'Choose the location where it was found.'],
+    [form.locationDetails, form.locationDetails.required && !form.locationDetails.value.trim(), 'Enter the specific location where it was found.'],
+    [form.dateFound, form.dateFound.value > today(), 'Date found cannot be in the future.'],
+    [form.description, form.description.value.trim().length < 10, 'Description must be at least 10 characters.']
+  ];
   const file = form.photo.files[0];
-  if (file && file.size > 3 * 1024 * 1024) errors.push('Photo must be 3 MB or smaller.');
-  return errors;
+  validations.push([form.photo, file && file.size > 3 * 1024 * 1024, 'Photo must be 3 MB or smaller.']);
+  validations.forEach(([field, invalid, message]) => field.setCustomValidity(invalid ? message : ''));
+  return form.reportValidity();
 }
 
 export async function submitItemForm(form, { method, url }) {
   const message = form.querySelector('#message');
-  const errors = clientErrors(form);
-  if (errors.length) {
-    showMessage(message, errors.join(' '));
-    return null;
-  }
+  if (!reportItemFormValidity(form)) return null;
   const button = form.querySelector('button[type=submit]');
   const label = button.textContent;
   button.disabled = true;
