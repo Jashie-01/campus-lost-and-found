@@ -327,7 +327,7 @@ The comparison page is implemented at [`public/compare.html`](public/compare.htm
 - Desktop and phone screenshots are not present under `public/images/compare/`.
 - No separate AI-slop test run has been recorded.
 
-| Area | AI slop | Engineered |
+| User need | Current implementation | Why it matters |
 |---|---|---|
 | Code structure | Not available | Express routes, controllers, models, services, middleware, and data modules |
 | Readability | Not available | Named helpers such as `scoreClaim()`, `canTransition()`, and `agingBucket()` |

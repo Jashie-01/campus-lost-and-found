@@ -25,10 +25,17 @@ Notable changes to this project are recorded here.
 - Moved the staff Public view navigation link before Claims.
 - Added an HTML claim-approval email with an “Open My Activities” CTA and plain-text link fallback; uses Render’s public URL when `APP_URL` is unset.
 - Kept Manage and Edit actions on one row in the staff Items table.
-- Restyled the shared Log out button with a `#E4B900` border and text.
 - Styled the item page’s “Back to found items” link as a text-width button with a `#245B8F` border and text.
 - Styled the claim review’s “Back to claims” link as a compact button with a `#245B8F` border.
 - Restored the default categories on startup when a database already has users but is missing category rows.
 
 ### Fixed
 - Fixed the staff Log item page initialization so Category and Where was it found? options load.
+
+### UI updates (chronological)
+1. Restyled the shared Log out button as a compact yellow primary action with navy text.
+2. Redesigned the login page as a responsive, PSU-branded split screen and added Student, Faculty, and Staff sample-account quick-fill buttons.
+3. Rebuilt the System Architecture page with system layers, claim lifecycle flows, deployment details, planned work, and a dark/light theme toggle.
+4. Redesigned registration to match the login experience while preserving its fields and validation, with responsive role and ID choices.
+5. Rebuilt the comparison page around verified item-search, claim-review, and pickup workflows, using archived product screenshots instead of unsupported prototype claims.
+6. Added an archived-before/current-after login comparison and an explanation of the visible design changes; documented that the original prototype was not preserved.
