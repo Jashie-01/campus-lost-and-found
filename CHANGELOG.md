@@ -18,7 +18,7 @@ Notable changes to this project are recorded here.
 - Switched transactional claim email delivery from Resend to Brevo.
 
 ### Changed
-- Renamed the student/faculty “My claims” page to “My Activities.”
+- Renamed the student/faculty page title and navigation label from “My claims” to “My Activities.”
 - Enabled browser-native validation prompts for required fields on report, edit, login, and registration forms; moved report/edit submission feedback beside the submit button.
 - Changed staff workspace pages to a white, yellow, and near-black palette following a 60:30:10 balance, with a bright-yellow header, black logo, filled black Log out button with white text, and copyright-only footer; user-facing pages retain the blue theme and full footer.
 - Changed student and faculty Log out buttons to a filled yellow style with black text.
