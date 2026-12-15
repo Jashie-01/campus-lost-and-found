@@ -81,7 +81,7 @@ function staffPanel(data) {
     </section>
     <section class="card p-5 flex flex-col gap-3">
       <h2 class="text-lg font-semibold">Actions</h2>
-      <div class="flex flex-wrap gap-2">${statusButtons}<a class="btn-outline" href="/item-edit?id=${item.id}">Edit item</a><button class="btn-danger-filled" id="delete-btn">Delete</button></div>
+      <div class="flex flex-wrap gap-2">${statusButtons}<div class="flex gap-2"><a class="btn-outline" href="/item-edit?id=${item.id}">Edit item</a><button class="btn-danger-filled" id="delete-btn">Delete</button></div></div>
     </section>
     <section class="card p-5"><h2 class="text-lg font-semibold mb-2">Claims</h2><ul>${claimRows}</ul></section>
     <section class="card p-5"><h2 class="text-lg font-semibold mb-2">Activity</h2><ul class="flex flex-col gap-1.5">${log}</ul></section>
