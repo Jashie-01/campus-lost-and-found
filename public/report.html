@@ -9,7 +9,17 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
 <link rel="stylesheet" href="/css/app.css">
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col page-loading" data-loading-layout="form" aria-busy="true">
+<div id="page-loader" role="status" aria-live="polite">
+  <span class="sr-only">Loading page…</span>
+  <div class="skeleton-page" aria-hidden="true">
+    <div class="skeleton-header"><span class="skeleton-block skeleton-logo"></span><span class="skeleton-block skeleton-user"></span></div>
+    <div class="skeleton-nav"><span class="skeleton-block"></span><span class="skeleton-block"></span><span class="skeleton-block"></span><span class="skeleton-block"></span></div>
+    <main class="skeleton-main"><div class="skeleton-heading"><span class="skeleton-block skeleton-heading-title"></span></div>
+      <div class="skeleton-form"><span class="skeleton-block skeleton-label"></span><span class="skeleton-block skeleton-input"></span><span class="skeleton-block skeleton-label"></span><span class="skeleton-block skeleton-input"></span><span class="skeleton-block skeleton-label"></span><span class="skeleton-block skeleton-input"></span></div>
+    </main>
+  </div>
+</div>
 <header id="site-header" class="bg-brand-900 min-h-14"></header>
 <main class="mx-auto w-full max-w-6xl px-5 py-8 flex-1">
 <div class="mx-auto max-w-2xl flex flex-col gap-6">
@@ -17,8 +27,7 @@
     <h1 class="text-3xl font-bold mb-1.5" id="heading">Report a found item</h1>
     <p class="text-sm text-muted" id="intro" hidden></p>
   </div>
-  <form id="item-form" class="card p-6 flex flex-col gap-4" novalidate>
-    <div id="message" hidden></div>
+  <form id="item-form" class="card p-6 flex flex-col gap-4">
     <label class="field">What is the item?<input class="input" name="title" required minlength="3" maxlength="100" placeholder="e.g. Gray backpack"></label>
     <div class="grid gap-4 sm:grid-cols-2">
       <label class="field">Category<select class="input" name="categoryId" required></select></label>
@@ -42,6 +51,7 @@
       <span class="text-xs font-normal text-muted">Only security staff see this.</span></label>
     <label class="field">Photo <span class="font-normal text-muted">(optional, JPG/PNG/WEBP up to 3 MB)</span><input class="input py-2" type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
     <button class="btn-primary self-start" type="submit">Submit report</button>
+    <div id="message" hidden></div>
   </form>
 </div>
 </main>

@@ -23,7 +23,7 @@ export const config = {
     return env('SQLITE_FILE', path.join(ROOT_DIR, 'data', 'lostfound.db'));
   },
   get appUrl() {
-    return env('APP_URL', `http://localhost:${this.port}`);
+    return env('APP_URL', env('RENDER_EXTERNAL_URL', `http://localhost:${this.port}`));
   },
   get cloudinary() {
     return { cloudName: env('CLOUDINARY_CLOUD_NAME'), apiKey: env('CLOUDINARY_API_KEY'), apiSecret: env('CLOUDINARY_API_SECRET') };

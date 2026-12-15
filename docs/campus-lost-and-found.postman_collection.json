@@ -1,0 +1,993 @@
+{
+  "info": {
+    "name": "Campus Lost-and-Found API",
+    "description": "Manual API checks for the Campus Lost-and-Found Tracker. Set baseUrl to the deployed service or http://localhost:3000. Start with Public lookups, then log in. The seeded demo accounts use Password123. Requests that create or change records are intentionally manual; use only demo data.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "44b9b6da-9c86-4492-920b-9f0dc41b2d82",
+    "version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    }
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://campus-lost-and-found-vyy6.onrender.com",
+      "type": "string"
+    },
+    {
+      "key": "studentEmail",
+      "value": "student@example.com",
+      "type": "string"
+    },
+    {
+      "key": "facultyEmail",
+      "value": "faculty@example.com",
+      "type": "string"
+    },
+    {
+      "key": "staffEmail",
+      "value": "staff@example.com",
+      "type": "string"
+    },
+    {
+      "key": "samplePassword",
+      "value": "Password123",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "categoryId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "locationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "privateAnswers",
+      "value": "[]",
+      "type": "string"
+    },
+    {
+      "key": "claimAnswers",
+      "value": "[]",
+      "type": "string"
+    },
+    {
+      "key": "privateDetails",
+      "value": "Postman test item with a unique identifying detail.",
+      "type": "string"
+    },
+    {
+      "key": "dateFound",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "testItemTitle",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "itemId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "claimId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "claimCode",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Public lookups",
+      "item": [
+        {
+          "name": "System status",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/status"
+            },
+            "description": "Public health and configured integration status."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status reports the API as healthy', function () {",
+                  "  pm.expect(pm.response.json().status).to.eql('ok');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "id": "5c184ad8-2bd1-4318-aa7e-97d85479e9d4",
+          "response": []
+        },
+        {
+          "name": "List categories (sets category and answer variables)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/categories"
+            },
+            "description": "Run before Create item. Stores the Electronics category ID and matching private/claim answers."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Categories are returned and test variables are prepared', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.categories).to.be.an('array').that.is.not.empty;",
+                  "  const category = body.categories.find((entry) => entry.name === 'Electronics') || body.categories[0];",
+                  "  pm.expect(category.id).to.exist;",
+                  "  pm.collectionVariables.set('categoryId', String(category.id));",
+                  "  const answers = category.questions.map((_, index) => `Postman test detail ${index + 1}`);",
+                  "  pm.collectionVariables.set('privateAnswers', JSON.stringify(answers));",
+                  "  pm.collectionVariables.set('claimAnswers', JSON.stringify(answers));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "id": "5c970dca-1e6d-4b9c-aefa-f23551403737",
+          "response": []
+        },
+        {
+          "name": "List locations (sets location variable)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/locations"
+            },
+            "description": "Run before Create item. Selects the first configured campus location."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Locations are returned and a location ID is saved', function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.locations).to.be.an('array').that.is.not.empty;",
+                  "  pm.collectionVariables.set('locationId', String(body.locations[0].id));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "id": "786ff16e-e104-4ca2-a24c-58205b6744a6",
+          "response": []
+        },
+        {
+          "name": "List item statuses",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/statuses"
+            }
+          },
+          "id": "24e1644e-76ab-4772-a139-29a9b4c10250",
+          "response": []
+        }
+      ],
+      "id": "e162463a-3407-4504-adb6-cf0ad41e677b"
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register a new student demo account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Demo {{$timestamp}}\",\n  \"email\": \"postman.{{$guid}}@example.com\",\n  \"password\": \"{{samplePassword}}\",\n  \"role\": \"student\",\n  \"idNumber\": \"PM-{{$timestamp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register"
+            },
+            "description": "Creates a persistent account. Use only if you intend to add a test user to the selected database."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Registration returns a user and token', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.user).to.be.an('object');",
+                  "  pm.expect(body.token).to.be.a('string').and.not.empty;",
+                  "  pm.collectionVariables.set('token', body.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "id": "c5145391-373e-4ff7-a799-0c1e626d59d0",
+          "response": []
+        },
+        {
+          "name": "Log in as student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"{{samplePassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Student login returns a bearer token', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.user.role).to.eql('student');",
+                  "  pm.expect(body.token).to.be.a('string').and.not.empty;",
+                  "  pm.collectionVariables.set('token', body.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "id": "afab104b-117f-4cfd-94cd-85c2c9640f57",
+          "response": []
+        },
+        {
+          "name": "Log in as staff",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{staffEmail}}\",\n  \"password\": \"{{samplePassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Staff login returns a bearer token', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.user.role).to.eql('staff');",
+                  "  pm.expect(body.token).to.be.a('string').and.not.empty;",
+                  "  pm.collectionVariables.set('token', body.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "id": "37455d4b-9369-4e0c-9dcf-b7ab6da4afed",
+          "response": []
+        },
+        {
+          "name": "Current session",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "id": "835ea7cb-5ca0-440e-a110-1bdceb1a3890",
+          "response": []
+        },
+        {
+          "name": "Log out",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout"
+            },
+            "description": "Clears the authentication cookie and collection bearer token."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Logout clears the saved token', function () {",
+                  "  pm.response.to.have.status(204);",
+                  "  pm.collectionVariables.set('token', '');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "id": "0cd79e7f-5287-401c-8c36-fc4e9398568f",
+          "response": []
+        }
+      ],
+      "id": "14d93fc2-8b78-44b9-821f-985473e8b56e"
+    },
+    {
+      "name": "Items",
+      "item": [
+        {
+          "name": "Search items",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/items?page=1&limit=5"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "id": "e2883fa6-9d56-4c66-9c2b-17fa63ca057d",
+          "response": []
+        },
+        {
+          "name": "List items I reported",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/items/mine"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "id": "8e1beeab-2a14-4a04-871a-ef85a7b987f3",
+          "response": []
+        },
+        {
+          "name": "Create test item (staff)",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "{{testItemTitle}}",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Postman API collection test item for the campus lost and found workflow.",
+                  "type": "text"
+                },
+                {
+                  "key": "categoryId",
+                  "value": "{{categoryId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "locationId",
+                  "value": "{{locationId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "dateFound",
+                  "value": "{{dateFound}}",
+                  "type": "text"
+                },
+                {
+                  "key": "privateDetails",
+                  "value": "{{privateDetails}}",
+                  "type": "text"
+                },
+                {
+                  "key": "privateAnswers",
+                  "value": "{{privateAnswers}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/items"
+            },
+            "description": "Run Public lookups first and log in as staff. Creates an item in custody and saves itemId for later requests.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const now = new Date();",
+                  "pm.collectionVariables.set('dateFound', now.toISOString().slice(0, 10));",
+                  "pm.collectionVariables.set('testItemTitle', `Postman test item ${now.getTime()}`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Created item ID is saved', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.item.id).to.exist;",
+                  "  pm.collectionVariables.set('itemId', String(body.item.id));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "id": "0e30fb23-48a1-4c52-abbe-cec9c2b65411",
+          "response": []
+        },
+        {
+          "name": "Get item details",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{itemId}}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "id": "63f50a59-d4ce-4cbf-8dbe-c91e5778ad8e",
+          "response": []
+        },
+        {
+          "name": "Edit test item (staff)",
+          "request": {
+            "method": "PUT",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "{{testItemTitle}} - edited",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Updated by the Postman API collection for testing.",
+                  "type": "text"
+                },
+                {
+                  "key": "categoryId",
+                  "value": "{{categoryId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "locationId",
+                  "value": "{{locationId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "dateFound",
+                  "value": "{{dateFound}}",
+                  "type": "text"
+                },
+                {
+                  "key": "privateDetails",
+                  "value": "{{privateDetails}}",
+                  "type": "text"
+                },
+                {
+                  "key": "privateAnswers",
+                  "value": "{{privateAnswers}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{itemId}}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "id": "bbf5af25-08e4-43ab-a37a-ba4908c35c9e",
+          "response": []
+        },
+        {
+          "name": "Set test item status to donated (staff)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"donated\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{itemId}}/status"
+            },
+            "description": "Optional standalone check. Only works while the test item is in custody; do not run before the claim workflow.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "id": "e7ba4dd5-9ddd-4318-aa08-b714a336ee39",
+          "response": []
+        },
+        {
+          "name": "Delete test item (staff)",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{itemId}}"
+            },
+            "description": "Destructive: deletes the item and related claims. Only use the test item created by this collection.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "id": "5a3f891e-5f52-4de3-ac1b-9c57d2e72b4c",
+          "response": []
+        }
+      ],
+      "id": "def8048a-113d-4ae1-902a-43981558a865"
+    },
+    {
+      "name": "Claims",
+      "item": [
+        {
+          "name": "Submit claim as student or faculty",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"answers\": {{claimAnswers}},\n  \"lostDetails\": \"Postman API test claim\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/items/{{itemId}}/claims"
+            },
+            "description": "Requires a claimable test item and a student/faculty login. Run List categories first to prepare matching answers.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Created claim ID is saved', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.claim.id).to.exist;",
+                  "  pm.collectionVariables.set('claimId', String(body.claim.id));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "id": "892a6e6a-2b25-4c64-8d69-4ea45ee88e76",
+          "response": []
+        },
+        {
+          "name": "List claims",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/claims"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "id": "e1ca04e8-49db-4143-a3cc-4605d6372210",
+          "response": []
+        },
+        {
+          "name": "Get claim details",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/claims/{{claimId}}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "id": "42a789fe-ab7c-4198-972b-b8bc52b61319",
+          "response": []
+        },
+        {
+          "name": "Approve claim as staff",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"approve\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/claims/{{claimId}}/decision"
+            },
+            "description": "Requires a pending claim and a staff login. Saves the generated claimCode for the release request.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Approved claim code is saved', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.claim.status).to.eql('approved');",
+                  "  pm.expect(body.claim.claim_code).to.be.a('string').and.not.empty;",
+                  "  pm.collectionVariables.set('claimCode', body.claim.claim_code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "id": "d9eec298-81bd-41a8-87a3-68408702850d",
+          "response": []
+        },
+        {
+          "name": "Get claim QR image",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/claims/{{claimId}}/qr"
+            },
+            "description": "Requires an approved claim and either the claimant or a staff login.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('QR endpoint returns a PNG image', function () {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.include('image/png');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "id": "92df2d81-a1b2-4c96-8c04-2cf8bf5b7f65",
+          "response": []
+        },
+        {
+          "name": "Release item by claim code (staff)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"claimCode\": \"{{claimCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/claims/release"
+            },
+            "description": "Requires the staff login and an approved claim. Completes the claim and releases the item.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "id": "26f2252c-fdd4-47f1-90a6-02e4579f8e9d",
+          "response": []
+        },
+        {
+          "name": "Withdraw pending claim",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/claims/{{claimId}}"
+            },
+            "description": "Optional alternate workflow. Requires the claimant's login and a pending claim; do not run after approval.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "id": "dcc9bb20-47c0-4a81-aa0c-635e273c2071",
+          "response": []
+        }
+      ],
+      "id": "59f3ec03-8f21-49ed-8196-f7b35839878c"
+    },
+    {
+      "name": "Staff reports",
+      "item": [
+        {
+          "name": "Aging report (JSON)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/aging"
+            },
+            "description": "Requires a staff login.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "id": "a188ea60-6f58-4845-94e9-e09042e49cfc",
+          "response": []
+        },
+        {
+          "name": "Aging report (CSV)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/aging?format=csv"
+            },
+            "description": "Requires a staff login; response is a CSV download.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Aging export is CSV', function () {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.include('text/csv');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "id": "7bb6015f-f258-4f07-b912-a95abe5644b6",
+          "response": []
+        },
+        {
+          "name": "Summary report",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/summary"
+            },
+            "description": "Requires a staff login.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "id": "9f1515d3-23f9-4cfc-9379-c6d15c59472d",
+          "response": []
+        }
+      ],
+      "id": "562ad515-f751-40d1-a6f0-fef662f66bf8"
+    }
+  ]
+}

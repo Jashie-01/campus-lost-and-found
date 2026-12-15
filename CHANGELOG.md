@@ -19,6 +19,15 @@ Notable changes to this project are recorded here.
 
 ### Changed
 - Renamed the student/faculty “My claims” page to “My Activities.”
+- Enabled browser-native validation prompts for required fields on report, edit, login, and registration forms; moved report/edit submission feedback beside the submit button.
+- Changed staff workspace pages to a white, yellow, and near-black palette following a 60:30:10 balance, with a bright-yellow header, black logo, filled black Log out button with white text, and copyright-only footer; user-facing pages retain the blue theme and full footer.
+- Changed student and faculty Log out buttons to a filled yellow style with black text.
+- Moved the staff Public view navigation link before Claims.
+- Applied the staff yellow theme to Public view for staff accounts; students and faculty keep the blue theme.
+- Added page-specific skeleton loading to authenticated app pages until authentication and initial page setup/data loading are ready.
+- Improved phone layouts by making the authenticated navigation an explicit collapsible flex menu and letting user headers and claim cards shrink on narrow screens.
+- Moved the mobile navigation toggle beside Log out, removed its border, and improved icon contrast for both themes.
+- Added an HTML claim-approval email with an “Open My Activities” CTA and plain-text link fallback; uses Render’s public URL when `APP_URL` is unset.
 - Kept Manage and Edit actions on one row in the staff Items table.
 - Styled the item page’s “Back to found items” link as a text-width button with a `#245B8F` border and text.
 - Styled the claim review’s “Back to claims” link as a compact button with a `#245B8F` border.

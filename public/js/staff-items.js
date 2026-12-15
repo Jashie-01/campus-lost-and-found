@@ -1,4 +1,4 @@
-import { api, requireUser, escapeHtml, formatDate, badge, ITEM_STATUS, showMessage, hide } from './common.js';
+import { api, requireUser, escapeHtml, formatDate, badge, ITEM_STATUS, showMessage, hide, completePageLoading } from './common.js';
 
 await requireUser(['staff']);
 const form = document.getElementById('filters');
@@ -7,11 +7,16 @@ const pager = document.getElementById('pager');
 const message = document.getElementById('message');
 let page = 1;
 
-const { statuses } = await api('/api/statuses');
-form.status.innerHTML = '<option value="">All status</option>' + statuses.map((s) => {
-  const label = s.value === 'in_custody' ? ITEM_STATUS.in_custody[0] : s.label;
-  return `<option value="${s.value}">${escapeHtml(label)}</option>`;
-}).join('');
+let statusesError;
+try {
+  const { statuses } = await api('/api/statuses');
+  form.status.innerHTML = '<option value="">All status</option>' + statuses.map((s) => {
+    const label = s.value === 'in_custody' ? ITEM_STATUS.in_custody[0] : s.label;
+    return `<option value="${s.value}">${escapeHtml(label)}</option>`;
+  }).join('');
+} catch (err) {
+  statusesError = err;
+}
 
 async function load() {
   hide(message);
@@ -51,4 +56,6 @@ pager.addEventListener('click', (e) => {
     load();
   }
 });
-load();
+await load();
+if (statusesError) showMessage(message, statusesError.message);
+completePageLoading();
