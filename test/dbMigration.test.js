@@ -14,7 +14,14 @@ describe('database migrations', () => {
     let legacyDb;
     try {
       legacyDb = new DatabaseSync(file);
-      legacyDb.exec(schemaFor('sqlite').replace('  private_answers TEXT,\n', '').replace('  location_details TEXT,\n', ''));
+      legacyDb.exec(
+        schemaFor('sqlite')
+          .replace('  private_answers TEXT,\n', '')
+          .replace('  location_details TEXT,\n', '')
+          .replace('  sim_touch_profile TEXT,\n', '')
+          .replace('  sim_scan_requested_at TEXT,\n', '')
+          .replace('  sim_scan_at TEXT,\n', '')
+      );
       legacyDb.exec(`
         INSERT INTO categories (name, questions) VALUES ('Bags', '[]');
         INSERT INTO locations (name, building) VALUES ('Library', 'Main');
@@ -32,6 +39,12 @@ describe('database migrations', () => {
       const columns = await query('PRAGMA table_info(items)');
       assert.ok(columns.some((column) => column.name === 'private_answers'));
       assert.ok(columns.some((column) => column.name === 'location_details'));
+      assert.ok(columns.some((column) => column.name === 'sim_touch_profile'));
+      const claimColumns = await query('PRAGMA table_info(claims)');
+      assert.ok(claimColumns.some((column) => column.name === 'sim_scan_requested_at'));
+      assert.ok(claimColumns.some((column) => column.name === 'sim_scan_at'));
+      const resultsTable = await queryOne("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'forensic_results'");
+      assert.equal(resultsTable.name, 'forensic_results');
       const item = await queryOne('SELECT title, private_details, private_answers, location_details FROM items WHERE title = $1', ['Old backpack']);
       assert.equal(item.private_details, 'Legacy private clue');
       assert.equal(item.private_answers, null);

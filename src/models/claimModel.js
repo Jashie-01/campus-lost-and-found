@@ -3,7 +3,7 @@ import { nowIso } from '../utils/dates.js';
 
 const SELECT_CLAIM = `
   SELECT cl.id, cl.item_id, cl.claimant_id, cl.answers, cl.lost_details, cl.match_score, cl.status,
-         cl.claim_code, cl.decided_by, cl.decided_at, cl.decision_notes, cl.created_at, cl.updated_at,
+         cl.claim_code, cl.sim_scan_requested_at, cl.sim_scan_at, cl.decided_by, cl.decided_at, cl.decision_notes, cl.created_at, cl.updated_at,
          i.title AS item_title, i.status AS item_status, i.photo_url AS item_photo_url,
          u.name AS claimant_name, u.email AS claimant_email, u.role AS claimant_role, u.id_number AS claimant_id_number,
          d.name AS decided_by_name
@@ -77,4 +77,28 @@ export const rejectOtherPending = (itemId, exceptId, decidedBy) =>
 export async function countClaimsByStatus() {
   const rows = await query('SELECT status, CAST(COUNT(*) AS INTEGER) AS total FROM claims GROUP BY status');
   return Object.fromEntries(rows.map((r) => [r.status, Number(r.total)]));
+}
+
+export const requestSimulatedScans = (itemId, claimIds) => {
+  const placeholders = claimIds.map((_, index) => `$${index + 3}`).join(', ');
+  const now = nowIso();
+  return query(
+    `UPDATE claims
+     SET sim_scan_requested_at = CASE WHEN id IN (${placeholders}) THEN $1 ELSE NULL END,
+         sim_scan_at = CASE WHEN id IN (${placeholders}) THEN sim_scan_at ELSE NULL END,
+         updated_at = $1
+     WHERE item_id = $2 AND status = 'pending'`,
+    [now, itemId, ...claimIds]
+  );
+};
+
+export async function recordSimulatedScan(claimId) {
+  const now = nowIso();
+  const row = await queryOne(
+    `UPDATE claims SET sim_scan_at = COALESCE(sim_scan_at, $1), updated_at = $1
+     WHERE id = $2 AND status = 'pending' AND sim_scan_requested_at IS NOT NULL
+     RETURNING sim_scan_at`,
+    [now, claimId]
+  );
+  return row?.sim_scan_at ?? null;
 }

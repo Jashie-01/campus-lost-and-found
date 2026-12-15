@@ -1,5 +1,5 @@
 // Table definitions. Written once; the id column type differs between SQLite and PostgreSQL.
-export const TABLES_IN_DROP_ORDER = ['item_activity', 'claims', 'items', 'locations', 'categories', 'users'];
+export const TABLES_IN_DROP_ORDER = ['forensic_results', 'item_activity', 'claims', 'items', 'locations', 'categories', 'users'];
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS items (
   photo_url TEXT,
   private_details TEXT,
   private_answers TEXT,
+  sim_touch_profile TEXT,
   status TEXT NOT NULL,
   reported_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
   released_at TEXT,
@@ -47,6 +48,8 @@ CREATE TABLE IF NOT EXISTS claims (
   match_score INTEGER NOT NULL,
   status TEXT NOT NULL,
   claim_code TEXT UNIQUE,
+  sim_scan_requested_at TEXT,
+  sim_scan_at TEXT,
   decided_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
   decided_at TEXT,
   decision_notes TEXT,
@@ -59,6 +62,14 @@ CREATE TABLE IF NOT EXISTS item_activity (
   actor_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
   action TEXT NOT NULL,
   details TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS forensic_results (
+  id {{ID}},
+  item_id INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+  performed_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  claim_ids TEXT NOT NULL,
+  summary TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_items_status ON items(status);

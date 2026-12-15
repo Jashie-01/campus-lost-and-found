@@ -49,6 +49,7 @@ function render({ claim, item, match }) {
         ${claim.lost_details ? `<div><p class="text-sm font-semibold">Where and when they lost it</p><p>${escapeHtml(claim.lost_details)}</p></div>` : ''}
       </section>
     </div>
+    <section id="simulated-forensics" class="card p-5 flex flex-col gap-4 border-[#c9bdf2] bg-[#faf8ff]" hidden></section>
     <section class="card p-5 flex flex-col gap-4">
       <div class="flex flex-col gap-2">
         <p class="text-sm font-semibold">Match score (advisory): ${match.score}%, ${match.label}</p>
@@ -93,9 +94,108 @@ function render({ claim, item, match }) {
   });
 }
 
+const SIMULATION_VERDICT = {
+  illustrative_match: (name) => `In this preset scenario, the generated feature pattern is most consistent with ${name}. This synthetic result does not establish ownership.`,
+  inconclusive: () => 'The generated patterns do not separate the tied claims. Continue with in-person checks such as ID, proof of purchase, or owner photos.',
+  insufficient: () => 'There are too few usable generated features for a comparison. Continue with in-person verification.'
+};
+
+function renderSimulatedForensics(data, claim) {
+  const section = document.getElementById('simulated-forensics');
+  if (!section || claim.status !== 'pending' || !data.tie.tied) return;
+
+  const tiedClaims = data.claims.filter((entry) => entry.in_tie);
+  const rows = (data.latest?.ranking ?? [])
+    .map((entry) => `<li class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-white p-3"><span>${escapeHtml(entry.claimant_name)}</span><strong>${entry.matched_marks} of ${entry.usable_marks} generated features</strong></li>`)
+    .join('');
+  const leader = data.latest?.ranking.find((entry) => entry.claim_id === data.latest.leader_claim_id);
+  const allRequested = tiedClaims.every((entry) => entry.requested);
+  const acknowledgedCount = tiedClaims.filter((entry) => entry.scanned).length;
+  const sampleProgress = `${acknowledgedCount} of ${tiedClaims.length} acknowledged`;
+
+  section.hidden = false;
+  section.innerHTML = `
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wide text-muted">Secondary ownership review</p>
+        <h2 class="text-xl font-semibold">Fingerprint comparison workflow</h2>
+      </div>
+      <span class="chip bg-[#ede9fe] text-[#5b21b6]">SIMULATED DEMO</span>
+    </div>
+    <p class="text-sm">The top ${tiedClaims.length} pending claims share an answer score of ${data.tie.score}%. Review the claimant steps and generated report below.</p>
+    <ol class="grid gap-3 sm:grid-cols-3" aria-label="Comparison workflow">
+      <li class="rounded-lg border border-line bg-white p-3">
+        <p class="text-xs font-semibold uppercase tracking-wide text-muted">Step 1</p>
+        <p class="mt-1 font-medium">Reference samples</p>
+        <p class="text-sm text-muted">${sampleProgress}</p>
+      </li>
+      <li class="rounded-lg border border-line bg-white p-3">
+        <p class="text-xs font-semibold uppercase tracking-wide text-muted">Step 2</p>
+        <p class="mt-1 font-medium">Item impression</p>
+        <p class="text-sm text-muted">${data.simulation_available ? 'Preset synthetic evidence ready' : 'No demo evidence configured'}</p>
+      </li>
+      <li class="rounded-lg border border-line bg-white p-3">
+        <p class="text-xs font-semibold uppercase tracking-wide text-muted">Step 3</p>
+        <p class="mt-1 font-medium">Comparison report</p>
+        <p class="text-sm text-muted">${data.latest ? `Generated ${formatDate(data.latest.created_at)}` : 'Not generated'}</p>
+      </li>
+    </ol>
+    <p class="text-sm text-muted">This review is illustrative only: the app generates synthetic data and does not collect fingerprints or establish ownership.</p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Claimant</th><th>Answer score</th><th>Reference sample status</th></tr></thead>
+        <tbody>${tiedClaims.map((entry) => `<tr><td>${escapeHtml(entry.claimant_name)}</td><td>${entry.match_score}%</td><td>${entry.scanned ? 'Acknowledged' : entry.requested ? 'Awaiting acknowledgement' : 'Not requested'}</td></tr>`).join('')}</tbody>
+      </table>
+    </div>
+    ${
+      !data.simulation_available
+        ? '<p class="text-sm text-muted">This item has no preset demo scenario. Continue with the normal in-person verification process.</p>'
+        : !allRequested
+          ? `<button class="btn-primary self-start" type="button" id="request-simulated-check">Request claimant samples</button>`
+          : data.can_run
+            ? `<button class="btn-primary self-start" type="button" id="run-simulated-check">${data.latest ? 'Generate updated report' : 'Generate comparison report'}</button>`
+            : '<p class="text-sm text-muted">The request is active. Waiting for all tied claimants to complete the sample step in My Activities.</p>'
+    }
+    ${
+      data.latest
+        ? `<div class="flex flex-col gap-2 border-t border-line pt-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-lg font-semibold">Comparison report</h3>
+              <span class="chip bg-[#ede9fe] text-[#5b21b6]">SIMULATED</span>
+            </div>
+            <p class="text-sm text-muted">${data.latest.total_marks} synthetic impressions generated · ${data.latest.unusable_marks} unusable · ${data.latest.eliminated_marks} excluded · ${data.latest.usable_marks} usable.</p>
+            <ul class="flex flex-col gap-2 text-sm">${rows}</ul>
+            <p class="rounded-lg border border-line bg-white p-3 text-sm"><strong>Illustrative finding.</strong> ${SIMULATION_VERDICT[data.latest.verdict](leader?.claimant_name || 'no claimant')}</p>
+          </div>`
+        : ''
+    }
+    <p class="text-xs text-muted">Demo notice: claimant steps and item impressions are generated from preset data. No real fingerprints are collected, compared, or stored. Staff make the claim decision.</p>`;
+
+  document.getElementById('request-simulated-check')?.addEventListener('click', () =>
+    act(`/api/items/${claim.item_id}/forensics/request`, 'Sample requests sent. Claimants will see them in My Activities.')
+  );
+  document.getElementById('run-simulated-check')?.addEventListener('click', () =>
+    act(`/api/items/${claim.item_id}/forensics/lift`, 'Comparison report generated. Review the illustrative finding.')
+  );
+}
+
+async function act(url, success) {
+  try {
+    await api(url, { method: 'POST' });
+    showMessage(message, success, 'success');
+    await load();
+  } catch (err) {
+    showMessage(message, err.message);
+  }
+}
+
 async function load() {
   try {
-    render(await api(`/api/claims/${encodeURIComponent(id)}`));
+    const data = await api(`/api/claims/${encodeURIComponent(id)}`);
+    render(data);
+    if (data.claim.status === 'pending') {
+      renderSimulatedForensics(await api(`/api/items/${data.item.id}/forensics`), data.claim);
+    }
   } catch (err) {
     content.innerHTML = '';
     showMessage(message, err.message);

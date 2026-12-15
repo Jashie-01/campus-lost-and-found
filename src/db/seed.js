@@ -12,6 +12,13 @@ import { daysAgoIso, isoDateOnly } from '../utils/dates.js';
 import { LOCATIONS } from '../data/locations.js';
 
 export const SAMPLE_PASSWORD = 'Password123';
+const DEMO_TIE_ITEM = {
+  title: 'Blue tumbler tie-break demo',
+  category: 'Bottles and Tumblers',
+  description: 'A blue tumbler reported for the simulated tie-break demonstration.',
+  privateDetails: 'Blue tumbler, small white star sticker, and a dent near the bottom.',
+  ownerAnswers: ['Blue, no brand', 'Small white star sticker and a dent near the bottom', 'About 30 oz']
+};
 
 const CATEGORIES = [
   ['Electronics', ['What brand and model is it?', 'Describe any case, stickers, scratches or marks.', 'What is on the lock screen, or what is special about it?']],
@@ -65,6 +72,8 @@ function buildUsers(role, count, offset) {
   return Array.from({ length: count }, (_, i) => {
     const first = FIRST[(i + offset) % FIRST.length];
     const last = LAST[(i * 3 + offset) % LAST.length];
+    if (role === 'student' && i === 1) return { name: 'Allen Reyes', email: 'allen@example.com', role, idNumber: `${prefix}${String(1000 + i + offset)}` };
+    if (role === 'student' && i === 2) return { name: 'Mark Villanueva', email: 'mark@example.com', role, idNumber: `${prefix}${String(1000 + i + offset)}` };
     const email = i === 0 ? `${role}@example.com` : `${first}.${last}.${role}${i}`.toLowerCase().replace(/\s+/g, '') + '@example.com';
     return { name: `${first} ${last}`, email, role, idNumber: `${prefix}${String(1000 + i + offset)}` };
   });
@@ -162,6 +171,40 @@ export async function seedDatabase() {
       await activity(itemId, staffId, 'status_changed', 'in_custody -> donated', created(5));
     }
   }
+
+  const demoQuestions = CATEGORIES.find(([name]) => name === DEMO_TIE_ITEM.category)[1];
+  const demoAnswers = demoQuestions.map((question, index) => ({ question, answer: DEMO_TIE_ITEM.ownerAnswers[index] }));
+  const demoFoundAt = created(2);
+  const finderId = ids.student[6];
+  const allenId = ids.student[1];
+  const markId = ids.student[2];
+  const demoItemId = await insert(
+    `INSERT INTO items (title, description, category_id, location_id, date_found, private_details, private_answers, sim_touch_profile, status, reported_by, created_at, updated_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'claim_pending', $9, $10, $10)`,
+    [
+      DEMO_TIE_ITEM.title,
+      DEMO_TIE_ITEM.description,
+      categoryIds[DEMO_TIE_ITEM.category],
+      locationIds[0],
+      isoDateOnly(demoFoundAt),
+      DEMO_TIE_ITEM.privateDetails,
+      JSON.stringify(demoAnswers),
+      JSON.stringify([
+        { type: 'claimant', claimantId: allenId, weight: 70 },
+        { type: 'claimant', claimantId: markId, weight: 5 },
+        { type: 'finder', weight: 10 },
+        { type: 'staff', weight: 5 },
+        { type: 'unknown', weight: 10 }
+      ]),
+      finderId,
+      demoFoundAt
+    ]
+  );
+  counts.items += 1;
+  await activity(demoItemId, finderId, 'received', 'Seeded simulated tie-break demo item', demoFoundAt);
+  await addClaim(demoItemId, allenId, demoAnswers, demoAnswers, DEMO_TIE_ITEM.privateDetails, 'pending', ids.staff[0], demoFoundAt);
+  await addClaim(demoItemId, markId, demoAnswers, demoAnswers, DEMO_TIE_ITEM.privateDetails, 'pending', ids.staff[0], demoFoundAt);
+
   return { users: people.length, categories: CATEGORIES.length, locations: LOCATIONS.length, ...counts };
 }
 

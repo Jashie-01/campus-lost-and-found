@@ -66,18 +66,20 @@ export async function initDb(options = {}) {
     ? await createSqliteDriver(options.file || config.sqliteFile)
     : await createPgDriver(config.databaseUrl);
   await driver.exec(schemaFor(driver.dialect));
-  if (driver.dialect === 'sqlite') {
-    let columns = await driver.query('PRAGMA table_info(items)');
-    if (!columns.some((column) => column.name === 'private_answers')) {
-      await driver.exec('ALTER TABLE items ADD COLUMN private_answers TEXT');
+  const newColumns = [
+    ['items', 'private_answers', 'TEXT'],
+    ['items', 'location_details', 'TEXT'],
+    ['items', 'sim_touch_profile', 'TEXT'],
+    ['claims', 'sim_scan_requested_at', 'TEXT'],
+    ['claims', 'sim_scan_at', 'TEXT']
+  ];
+  for (const [table, column, type] of newColumns) {
+    if (driver.dialect === 'sqlite') {
+      const columns = await driver.query(`PRAGMA table_info(${table})`);
+      if (!columns.some((entry) => entry.name === column)) await driver.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+    } else {
+      await driver.exec(`ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS ${column} ${type}`);
     }
-    columns = await driver.query('PRAGMA table_info(items)');
-    if (!columns.some((column) => column.name === 'location_details')) {
-      await driver.exec('ALTER TABLE items ADD COLUMN location_details TEXT');
-    }
-  } else {
-    await driver.exec('ALTER TABLE items ADD COLUMN IF NOT EXISTS private_answers TEXT');
-    await driver.exec('ALTER TABLE items ADD COLUMN IF NOT EXISTS location_details TEXT');
   }
   return driver;
 }

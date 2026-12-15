@@ -5,6 +5,7 @@ Notable changes to this project are recorded here.
 ## [Unreleased]
 
 ### Added
+- Added a deterministic simulated comparison for exact top-score ties, including the seeded Allen vs Mark tumbler scenario, staff review controls, and claimant acknowledgements without collecting biometric data.
 - Added category-specific private verification answers to item reports and staff item edits, matching claimant prompts, and an “Other / not listed” category.
 - Added per-question reporter/claimant comparison in staff review with a backward-compatible private-details fallback for existing items.
 - Added an “Other / not listed” location with required per-item details, searchable display, and no automatic additions to the shared location choices.

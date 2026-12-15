@@ -51,6 +51,7 @@ Lost items are often reported through informal social-media posts. Public descri
 | Staff item management and status actions | ![Staff items](docs/screenshots/staff-items.png) |
 | Unclaimed-item aging report with CSV export | ![Aging report](docs/screenshots/aging-report.png) |
 | Login and account access | ![Login](docs/screenshots/login.png) |
+| Staff review can run a clearly labeled simulated comparison when pending claims tie for the top answer score | Seeded Mark vs Allen tumbler scenario |
 
 The images shown here were captured from the engineered blue/yellow interface. The old green-theme captures are not embedded.
 
@@ -63,6 +64,7 @@ Additional enforced behavior includes:
 - Claimants cannot view the staff-only match score.
 - Passwords are bcrypt hashes and authentication uses signed JWTs stored in an HTTP-only cookie.
 - Private item answers are hidden from students and faculty.
+- The seeded demo includes an exact-score tie and a synthetic comparison; staff still make the claim decision.
 
 ## 4. Tech stack
 
@@ -164,10 +166,14 @@ The API returns JSON unless it is an image or CSV download. The standard error s
 | POST | `/api/items/:id/claims` | Submit a claim | `answers`, `lostDetails` | `201 claim` | Student, faculty |
 | GET | `/api/claims` | List the current user's claims or all claims for staff | Optional `status` | `200 claims` | Logged in |
 | GET | `/api/claims/:id` | Claim detail; staff receive private verification data | None | `200 claim`, `item`, `match` | Claim owner or staff |
+| POST | `/api/claims/:id/simulated-scan` | Acknowledge the claimant's synthetic demo scan after staff request | `{ "acknowledged": true }` | `201 scanned`, `409` if not requested | Claim owner |
 | PATCH | `/api/claims/:id/decision` | Approve or reject a claim | `decision`, optional `notes` | `200 claim` | Staff |
 | POST | `/api/claims/release` | Complete release with a claim code | `claimCode` | `200 claim` | Staff |
 | GET | `/api/claims/:id/qr` | Return a claim-code QR image | None | `200 image/png` | Claim owner or staff |
 | DELETE | `/api/claims/:id` | Withdraw a pending claim | None | `204` | Claim owner |
+| GET | `/api/items/:id/forensics` | Tie status, scan acknowledgements, and latest synthetic result | None | `200 overview` | Staff |
+| POST | `/api/items/:id/forensics/request` | Request acknowledgements from exact top-score tied claimants | None | `200 claim_ids`; `409` when there is no tie or demo fixture | Staff |
+| POST | `/api/items/:id/forensics/lift` | Run the deterministic synthetic comparison | None | `201 result`; `409` if the tie or acknowledgements are incomplete | Staff |
 | GET | `/api/reports/aging` | Aging report or CSV | Optional `format=csv` | `200 report` or CSV | Staff |
 | GET | `/api/reports/summary` | Item, claim, and user counts | None | `200 summary` | Staff |
 | GET | `/api/categories` | Categories and ownership questions | None | `200 categories` | Public |
@@ -327,12 +333,16 @@ items
 
 claims
   id, item_id, claimant_id, answers, lost_details, match_score,
-  status, claim_code, decided_by, decided_at, decision_notes,
+  status, claim_code, sim_scan_requested_at, sim_scan_at,
+  decided_by, decided_at, decision_notes,
   created_at, updated_at
-
+forensic_results
+  id, item_id, performed_by, claim_ids, summary, created_at
 item_activity
   id, item_id, actor_id, action, details, created_at
 ```
+
+`items` also has `sim_touch_profile`, used only by the seeded demo item. It is not returned by item APIs.
 
 Run `npm run seed` to reset and seed the database. The server also runs `seedIfEmpty()` at startup.
 
@@ -343,8 +353,8 @@ Every sample password is `Password123` and is stored as a bcrypt hash.
 | Students | 20 |
 | Faculty | 20 |
 | Staff | 20 |
-| Items | 36 |
-| Claims | At least 24 generated through the sample workflow |
+| Items | 37, including the simulated tie-break demo item |
+| Claims | At least 26 generated through the sample workflow |
 | Item activity | At least 90 generated through the sample workflow |
 | Categories | 11 |
 | Locations | 15 |
@@ -363,9 +373,9 @@ Run:
 npm test
 ```
 
-The suite contains **92 tests across 27 suites**. The latest local run passed all 92 tests with no failures or cancellations. Full terminal output is saved in [`docs/test-results.txt`](docs/test-results.txt).
+The suite contains **98 tests across 30 suites**. The latest local run passed all 98 tests with no failures or cancellations. Full terminal output is saved in [`docs/test-results.txt`](docs/test-results.txt).
 
-![Passing npm test output showing 92 tests passed, zero failures, and zero cancellations](docs/screenshots/test-results.png)
+![Earlier test run showing 92 tests passed before the simulated tie-break tests were added](docs/screenshots/test-results.png)
 
 The `ai-slop` branch's existing suite also passed **70 tests across 22 suites**, with zero failures or cancellations. This is branch test evidence, not a test of a separately saved raw AI-generated implementation.
 
@@ -385,9 +395,24 @@ npm test
 | [`test/claimMatching.test.js`](test/claimMatching.test.js) | Match-score calculation and labels |
 | [`test/dbMigration.test.js`](test/dbMigration.test.js) | SQLite schema migration behavior |
 | [`test/externalApis.test.js`](test/externalApis.test.js) | goQR and Brevo request and error handling |
+| [`test/forensics.test.js`](test/forensics.test.js) | Exact tie detection and deterministic synthetic comparison |
+| [`test/forensicsApi.test.js`](test/forensicsApi.test.js) | Staff/claimant access, acknowledgements, demo result, and unchanged claim status |
 | [`test/itemStatus.test.js`](test/itemStatus.test.js) | Item status transitions |
 | [`test/text.test.js`](test/text.test.js) | Text, CSV, and date helpers |
 | [`test/validation.test.js`](test/validation.test.js) | Registration, profile, item, claim, decision, and claim-code validation |
+
+### Simulated tie-break demonstration
+
+The seeded **Blue tumbler tie-break demo** has two pending claims with identical 100% answer scores: Allen Reyes and Mark Villanueva. Their answers cannot distinguish them, so staff can request a simulated comparison.
+
+1. Staff open either tied claim and request claimant samples from the **Fingerprint comparison workflow**.
+2. Allen and Mark complete the sample step from **My Activities**. The app records only an acknowledgement timestamp; it does not capture or save a fingerprint or template.
+3. Staff generate the comparison report. The server deterministically creates synthetic minutiae-like patterns and item impressions from a preset demo profile and shows feature counts.
+4. Staff make the normal approve/reject decision. The result does not change claim status or select an owner automatically.
+
+**Important limitation:** this is a seeded software demonstration, not fingerprint analysis. The preset profile makes the output repeatable; the generated result is not real evidence, proof of ownership, or a probability. Actual fingerprint capture and forensic validation are not implemented. Items without a seeded demo profile must use the normal in-person verification process. No third-party fingerprint API is used.
+
+To try it locally, use a disposable SQLite database with `DATABASE_URL` unset before running `npm run seed`—that command drops and recreates the configured database. Then sign in as staff, open the pending **Blue tumbler tie-break demo** claim, request the comparison, and sign in as `allen@example.com` and `mark@example.com` (password `Password123`) to acknowledge it from **My Activities**. Return to staff review and run the comparison.
 
 ## 13. Deployment
 
@@ -419,7 +444,7 @@ The comparison page is implemented at [`public/compare.html`](public/compare.htm
 | Security | Do not assume the earlier branch has the same protections | bcrypt passwords, JWT cookies, role checks, private answers, and environment-only secrets |
 | Accessibility and responsiveness | Compare matching desktop and phone tasks | Form labels, keyboard focus, readable status text, touch targets, responsive layouts, and contained tables |
 | Performance | No comparable measurements recorded | Paged item lists, QR caching, and background notification handling |
-| Tests | `ai-slop` branch: 70 passed, 0 failed across 22 suites; not a separate raw AI output test | Current implementation: 92 passed, 0 failed across 27 suites |
+| Tests | `ai-slop` branch: 70 passed, 0 failed across 22 suites; not a separate raw AI output test | Current implementation: 98 passed, 0 failed across 30 suites |
 | Documentation | AI-slop folder has instructions, not a saved generated implementation | README, API examples, test evidence, and architecture page |
 
 For a fair comparison, first confirm that the `ai-slop` branch is the raw, unedited AI output. If it is, capture the same states from that branch and `main` at **1280 × 800 desktop** and **390 × 844 phone** sizes. If not, save the actual unedited AI output first:
