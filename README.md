@@ -44,16 +44,16 @@ Lost items are often reported through informal social-media posts. Public descri
 | Feature | Screenshot |
 |---|---|
 | Found-items search and filters for category, location, date range, and status | ![Found items](docs/screenshots/found-items.png) |
-| Category-specific claim form | ![Claim form](docs/screenshots/claim-form.png) |
+| Report form with category-specific private verification questions | ![Report found item form](docs/screenshots/report-form.png) |
+| Claimant's category-specific claim form | ![Category-specific claim form](docs/screenshots/claim-form.png) |
 | Student and faculty “My Activities” view for claims and reported items | ![My Activities](docs/screenshots/my-claims.png) |
 | Staff claim queue and release-by-code interface | ![Staff claims](docs/screenshots/staff-claims.png) |
 | Side-by-side claim-review comparison | ![Claim review](docs/screenshots/claim-review.png) |
 | Staff item management and status actions | ![Staff items](docs/screenshots/staff-items.png) |
 | Unclaimed-item aging report with CSV export | ![Aging report](docs/screenshots/aging-report.png) |
-| Responsive phone layout | ![Phone found items](docs/screenshots/phone-found-items.png) |
 | Login and account access | ![Login](docs/screenshots/login.png) |
 
-The feature screenshots under [`docs/screenshots/`](docs/screenshots/) are also present on the `ai-slop` branch and show its earlier green UI. Their presence on that branch does not, by itself, prove they were captured from unedited AI-generated output; confirm that provenance with the team before labeling them as AI-slop evidence.
+The images shown here were captured from the engineered blue/yellow interface. The old green-theme captures are not embedded.
 
 Additional enforced behavior includes:
 
@@ -408,7 +408,7 @@ Render's free service can sleep after inactivity. PostgreSQL is required for dur
 The comparison page is implemented at [`public/compare.html`](public/compare.html), but the repository's comparison evidence is incomplete:
 
 - The `ai-slop` branch is an earlier ancestor of `main`, not a separate unreviewed AI output. Its [`ai-slop/README.md`](ai-slop/README.md) contains instructions to save that output, but the folder has no generated implementation.
-- The feature screenshots under [`docs/screenshots/`](docs/screenshots/) are present on the `ai-slop` branch. Confirm whether they depict the raw AI-generated version before using them as that evidence; the app's comparison page also says the original prototype was not included.
+- Older green-theme feature captures are omitted from the feature list until they can be replaced with screenshots from the engineered blue/yellow UI. Their provenance as raw AI-generated output remains unconfirmed.
 - A test run on the `ai-slop` branch passed **70 tests across 22 suites** with zero failures or cancellations; see [`docs/screenshots/ai-slop-test-results.png`](docs/screenshots/ai-slop-test-results.png). This records the branch's existing test suite, not a separately saved raw AI-generated implementation.
 - No confirmed paired AI-slop/engineered desktop and phone screenshots have been recorded.
 
