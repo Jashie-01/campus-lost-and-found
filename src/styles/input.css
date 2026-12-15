@@ -162,6 +162,8 @@
   .arch-node-dot[data-status="simulated"] { --arch-dot: #79c7ef; }
   .arch-status[data-status="planned"],
   .arch-node-dot[data-status="planned"] { --arch-dot: #e989ac; }
+  .arch-status[data-status="unverified"],
+  .arch-node-dot[data-status="unverified"] { --arch-dot: #f0a35e; }
   .arch-diagram {
     overflow: hidden;
     border: 1px solid var(--arch-border);
@@ -349,6 +351,8 @@ body.staff-theme .btn-primary { color: #fff; }
 body.staff-theme #site-header { background-color: #fecd06; color: #171717; }
 body.staff-theme #site-header img { filter: brightness(0); }
 body.staff-theme #site-header > div:last-child { background-color: #fff6cf; }
+body.staff-theme #nav-toggle { color: #171717; }
+body.staff-theme #nav-toggle:hover { background-color: rgb(23 23 23 / 8%); }
 body.staff-theme #logout-btn {
   border-color: #171717;
   background-color: #171717;

@@ -239,34 +239,39 @@ function renderHeader(user) {
     .join('');
   header.className = 'bg-brand-900 text-white';
   header.innerHTML = `
-    <div class="mx-auto max-w-6xl px-5 py-3 flex items-center gap-4">
+    <div class="mx-auto max-w-6xl px-5 py-3 flex items-center gap-2 sm:gap-4">
       <a href="${user.role === 'staff' ? '/staff-claims' : '/'}" class="inline-flex items-center" aria-label="PSU Lost and Found home">
-        <img src="/images/psu-lost-and-found-logo.png" alt="PSU Lost and Found" class="h-10 w-auto max-w-[190px] object-contain">
+        <img src="/images/psu-lost-and-found-logo.png" alt="PSU Lost and Found" class="h-10 w-auto max-w-[140px] object-contain sm:max-w-[190px]">
       </a>
-      <div class="ml-auto flex items-center gap-3 text-sm">
-        <span data-user-summary>${escapeHtml(user.name)} · ${ROLE_LABEL[user.role]}</span>
+      <div class="ml-auto flex items-center gap-2 text-xs sm:gap-3 sm:text-sm">
+        <span class="sr-only sm:not-sr-only" data-user-summary>${escapeHtml(user.name)} · ${ROLE_LABEL[user.role]}</span>
+        <button id="nav-toggle" type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-md text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:hidden" aria-expanded="false" aria-controls="primary-navigation">
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <span class="sr-only">Toggle navigation</span>
+        </button>
         <button id="logout-btn" class="btn-primary min-h-9 px-3 py-1 text-sm">Log out</button>
       </div>
     </div>
-    <div class="bg-ground text-ink">
+    <div id="primary-navigation-shell" class="hidden bg-ground text-ink md:block">
       <div class="mx-auto max-w-6xl px-5 py-2 flex flex-wrap items-center justify-center gap-2">
-        <button id="nav-toggle" type="button" class="inline-flex min-h-10 items-center justify-center rounded-md border border-brand-700 px-3 text-sm font-medium text-brand-900 hover:bg-brand-100 focus-visible:outline-offset-2 md:hidden" aria-expanded="false" aria-controls="primary-navigation">
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-          <span class="sr-only">Toggle navigation</span>
-        </button>
         <nav id="primary-navigation" aria-label="Main" class="hidden w-full flex-col items-center gap-1 text-[15px] md:flex md:w-auto md:flex-row md:gap-2">${links}</nav>
       </div>
     </div>`;
   const nav = document.getElementById('primary-navigation');
+  const navShell = document.getElementById('primary-navigation-shell');
   const navToggle = document.getElementById('nav-toggle');
   navToggle.addEventListener('click', () => {
     const expanded = navToggle.getAttribute('aria-expanded') === 'true';
     navToggle.setAttribute('aria-expanded', String(!expanded));
     nav.classList.toggle('hidden', expanded);
+    nav.classList.toggle('flex', !expanded);
+    navShell.classList.toggle('hidden', expanded);
   });
   nav.addEventListener('click', (event) => {
     if (event.target.closest('a')) {
       nav.classList.add('hidden');
+      nav.classList.remove('flex');
+      navShell.classList.add('hidden');
       navToggle.setAttribute('aria-expanded', 'false');
     }
   });
