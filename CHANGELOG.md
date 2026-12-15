@@ -25,6 +25,8 @@ Notable changes to this project are recorded here.
 - Moved the staff Public view navigation link before Claims.
 - Applied the staff yellow theme to Public view for staff accounts; students and faculty keep the blue theme.
 - Added page-specific skeleton loading to authenticated app pages until authentication and initial page setup/data loading are ready.
+- Improved phone layouts by making the authenticated navigation an explicit collapsible flex menu and letting user headers and claim cards shrink on narrow screens.
+- Moved the mobile navigation toggle beside Log out, removed its border, and improved icon contrast for both themes.
 - Added an HTML claim-approval email with an “Open My Activities” CTA and plain-text link fallback; uses Render’s public URL when `APP_URL` is unset.
 - Kept Manage and Edit actions on one row in the staff Items table.
 - Styled the item page’s “Back to found items” link as a text-width button with a `#245B8F` border and text.

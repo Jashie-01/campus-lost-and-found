@@ -2,8 +2,8 @@
 
 Pangasinan State University lost-and-found management for reporting, finding, verifying, and releasing campus items.
 
-**Repository:** https://github.com/Jashie-01/campus-lost-and-found  
-**Live URL:** Not yet published in the repository. Deploy with the Render steps below, then add the public URL here.  
+**Repository:** https://github.com/Jashie-01/campus-lost-and-found<br>
+**Live URL:** https://campus-lost-and-found-vyy6.onrender.com<br>
 **Architecture:** [`/architecture`](https://github.com/Jashie-01/campus-lost-and-found/blob/main/docs/architecture.html) · **AI comparison:** [`/compare`](public/compare.html)
 
 ELEC3 Node.js Case Study (CS-02) · Pangasinan State University · BSIT · SY 2026-2027
@@ -52,6 +52,8 @@ Lost items are often reported through informal social-media posts. Public descri
 | Unclaimed-item aging report with CSV export | ![Aging report](docs/screenshots/aging-report.png) |
 | Responsive phone layout | ![Phone found items](docs/screenshots/phone-found-items.png) |
 | Login and account access | ![Login](docs/screenshots/login.png) |
+
+The feature screenshots under [`docs/screenshots/`](docs/screenshots/) are also present on the `ai-slop` branch and show its earlier green UI. Their presence on that branch does not, by itself, prove they were captured from unedited AI-generated output; confirm that provenance with the team before labeling them as AI-slop evidence.
 
 Additional enforced behavior includes:
 
@@ -126,20 +128,20 @@ ai-slop/                AI comparison area
 
 | Syllabus topic | Where it is used |
 |---|---|
-| Variables, constants, types, operators, conditions, loops, arrays, objects | [`src/db/seed.js`](src/db/seed.js), [`src/services/aging.js`](src/services/aging.js), [`src/services/validation.js`](src/services/validation.js) |
-| Functions and parameters | [`src/utils/text.js`](src/utils/text.js), [`src/controllers/helpers.js`](src/controllers/helpers.js) |
-| Array methods | [`src/services/claimMatching.js`](src/services/claimMatching.js), [`src/services/aging.js`](src/services/aging.js), [`src/services/itemStatus.js`](src/services/itemStatus.js) |
-| String methods | [`src/utils/text.js`](src/utils/text.js), [`src/services/claimCode.js`](src/services/claimCode.js), [`public/js/claim-review.js`](public/js/claim-review.js) |
-| Callbacks | [`src/middleware/upload.js`](src/middleware/upload.js), [`src/middleware/logger.js`](src/middleware/logger.js), array callbacks throughout the project |
-| Sync and async JavaScript | Database calls use `async/await`; `agingBucket()` is synchronous; startup directories use `mkdirSync()`; logger writes asynchronously |
-| Promises and async/await | [`src/services/events.js`](src/services/events.js), [`src/services/qr.js`](src/services/qr.js), and the controllers |
-| Error handling | [`src/utils/httpError.js`](src/utils/httpError.js), [`src/middleware/errorHandler.js`](src/middleware/errorHandler.js), and integration `try/catch` blocks |
-| ES Modules | `"type": "module"` in [`package.json`](package.json); source files use `import` and `export` |
-| npm | [`package.json`](package.json) defines dependencies and start, development, test, seed, and CSS scripts |
-| Built-in modules | `node:sqlite`, `node:fs`, `node:path`, `node:crypto`, `node:events`, `node:url` |
-| Web server and REST | [`src/app.js`](src/app.js) and files in [`src/routes/`](src/routes/) |
-| Middleware | Third-party, built-in, authentication, upload, logging, and error middleware in [`src/app.js`](src/app.js) |
-| Git and GitHub | Repository branches, merges, and GitHub pull requests |
+| Variables, constants, types, operators, conditions, and loops | `seedDatabase()` and `buildUsers()` in [`src/db/seed.js`](src/db/seed.js); `validateItemInput()` in [`src/services/validation.js`](src/services/validation.js) |
+| Functions and parameters | `normalize()` and `keywords()` in [`src/utils/text.js`](src/utils/text.js); `parseId()` and `withoutKeys()` in [`src/controllers/helpers.js`](src/controllers/helpers.js) |
+| Arrays, objects, and array methods | `scoreClaim()` in [`src/services/claimMatching.js`](src/services/claimMatching.js); `buildAgingReport()` and `agingBucket()` in [`src/services/aging.js`](src/services/aging.js); `manualNextStatuses()` in [`src/services/itemStatus.js`](src/services/itemStatus.js) |
+| String methods | `normalize()` and `keywords()` in [`src/utils/text.js`](src/utils/text.js); `generateClaimCode()` in [`src/services/claimCode.js`](src/services/claimCode.js); [`public/js/claim-review.js`](public/js/claim-review.js) uses string formatting in the browser |
+| Callbacks | `requestLogger()` passes a callback to `fs.appendFile()` in [`src/middleware/logger.js`](src/middleware/logger.js); upload callbacks are in [`src/middleware/upload.js`](src/middleware/upload.js); `map()`, `filter()`, and event listeners appear throughout the project |
+| Synchronous and asynchronous JavaScript | `agingBucket()` is synchronous and pure in [`src/services/aging.js`](src/services/aging.js); database controllers use `async`/`await`; `requestLogger()` writes asynchronously; startup directory setup uses `mkdirSync()` in [`src/server.js`](src/server.js) |
+| Promises and async/await | `getQrPng()` in [`src/services/qr.js`](src/services/qr.js); `notify()` uses `.then()`, `.catch()`, and `.finally()` in [`src/services/events.js`](src/services/events.js); controllers use `async`/`await` |
+| Error handling | `HttpError`, `badRequest()`, and related helpers in [`src/utils/httpError.js`](src/utils/httpError.js); `errorHandler()` in [`src/middleware/errorHandler.js`](src/middleware/errorHandler.js) |
+| ES Modules and CommonJS awareness | The project uses ES Modules: `"type": "module"` in [`package.json`](package.json), with `import`/`export` in source. It does not use CommonJS `require()` or `module.exports`; these are the alternative Node.js module syntax taught in the course. |
+| npm | [`package.json`](package.json) defines dependencies and the `start`, `dev`, `test`, `seed`, and CSS scripts |
+| Built-in modules | `node:sqlite`, `node:fs`, `node:path`, `node:crypto`, `node:events`, and `node:url` |
+| Web server and REST | [`src/app.js`](src/app.js) mounts the routers; endpoint handlers are registered in [`src/routes/`](src/routes/) |
+| Middleware | `requestLogger()` in [`src/middleware/logger.js`](src/middleware/logger.js), authentication in [`src/middleware/auth.js`](src/middleware/auth.js), photo upload in [`src/middleware/upload.js`](src/middleware/upload.js), and `errorHandler()` in [`src/middleware/errorHandler.js`](src/middleware/errorHandler.js) |
+| Git and GitHub | Repository branches, merges, and pull requests in the GitHub project |
 
 ## 7. RESTful API
 
@@ -175,6 +177,77 @@ The API returns JSON unless it is an image or CSV download. The standard error s
 | GET | `/api/status` | Health and database status | None | `200 status` | Public |
 
 Status codes include `200`, `201`, `204`, `400`, `401`, `403`, `404`, `409`, `500`, and `502`. Validation and duplicate/limit errors use `409` or `400` as appropriate.
+
+### Example JSON responses
+
+Successful login:
+
+```json
+{
+  "user": {
+    "id": 21,
+    "name": "Juan Dela Cruz",
+    "email": "student@example.com",
+    "role": "student",
+    "id_number": "21-UR-1000"
+  },
+  "token": "<signed JWT>"
+}
+```
+
+Found-item search:
+
+```json
+{
+  "items": [
+    {
+      "id": 14,
+      "title": "Blue tumbler",
+      "category": "Bottles and Tumblers",
+      "status": "in_custody"
+    }
+  ],
+  "page": 1,
+  "limit": 12,
+  "total": 1,
+  "pages": 1
+}
+```
+
+Submitted claim:
+
+```json
+{
+  "claim": {
+    "id": 32,
+    "item_id": 14,
+    "status": "pending",
+    "answers": [
+      { "question": "What brand and color is it?", "answer": "Aquaflask, blue" },
+      { "question": "Describe any stickers, dents or engravings.", "answer": "A dent near the bottom and a mountain sticker" },
+      { "question": "What size is it?", "answer": "32 oz" }
+    ]
+  }
+}
+```
+
+Validation error:
+
+```json
+{
+  "error": "Title must be 3 to 100 characters.",
+  "details": [
+    "Title must be 3 to 100 characters.",
+    "Description must be 10 to 1000 characters."
+  ]
+}
+```
+
+### Importable Postman collection
+
+Import [`docs/campus-lost-and-found.postman_collection.json`](docs/campus-lost-and-found.postman_collection.json) into Postman. Its `baseUrl` collection variable is set to the live URL above; change it to `http://localhost:3000` for local testing. The collection includes public lookup requests, authentication, item and claim workflows, and staff reports. The sample login variables use the seeded demo accounts and `Password123`.
+
+To try the full claim flow, run **List categories** and **List locations**, log in as staff, create a test item, log in as student, submit a claim, then log in as staff again to approve it, view its QR, and release it by claim code. Requests that create, update, approve, release, or delete records are manual—run them only when you intend to change the selected database. Do not run **Set test item status to donated** before the claim workflow.
 
 ## 8. External APIs
 
@@ -291,7 +364,20 @@ Run:
 npm test
 ```
 
-The suite currently contains **89 passing tests across 27 suites**. Terminal evidence is saved in [`docs/test-results.txt`](docs/test-results.txt).
+The suite contains **92 tests across 27 suites**. The latest local run passed all 92 tests with no failures or cancellations. Full terminal output is saved in [`docs/test-results.txt`](docs/test-results.txt).
+
+![Passing npm test output showing 92 tests passed, zero failures, and zero cancellations](docs/screenshots/test-results.png)
+
+The `ai-slop` branch's existing suite also passed **70 tests across 22 suites**, with zero failures or cancellations. This is branch test evidence, not a test of a separately saved raw AI-generated implementation.
+
+![AI-slop branch npm test output showing 70 tests passed, zero failures, and zero cancellations](docs/screenshots/ai-slop-test-results.png)
+
+If a configured proxy intercepts requests to the local test server, exclude loopback before running tests in PowerShell:
+
+```powershell
+$env:NO_PROXY = 'localhost,127.0.0.1'
+npm test
+```
 
 | Test file | Coverage |
 |---|---|
@@ -304,15 +390,13 @@ The suite currently contains **89 passing tests across 27 suites**. Terminal evi
 | [`test/text.test.js`](test/text.test.js) | Text, CSV, and date helpers |
 | [`test/validation.test.js`](test/validation.test.js) | Registration, profile, item, claim, decision, and claim-code validation |
 
-The test suite result screenshot is not included in [`docs/screenshots/`](docs/screenshots/) yet. Use the terminal output or [`docs/test-results.txt`](docs/test-results.txt) until `test-results.png` is added.
-
 ## 13. Deployment
 
 ### Render with Neon or another PostgreSQL provider
 
 1. Create a PostgreSQL database and copy its connection string.
 2. Push the repository to GitHub.
-3. In Render, select **New > Blueprint** and use [`render.yaml`](render.yaml), or create a Web Service manually.
+3. In Render, select **New > Blueprint** and use [`render.yaml`](render.yaml), or create a Web Service manually. The project URL supplied by the team is https://campus-lost-and-found-vyy6.onrender.com.
 4. Set `NODE_ENV=production`, `APP_URL`, `JWT_SECRET`, `DATABASE_URL`, and optional Cloudinary/Brevo variables.
 5. Use `npm install` as the build command and `npm start` as the start command.
 6. Open the Render URL and test login, reporting, claiming, claim approval, QR generation, and release.
@@ -323,30 +407,39 @@ Render's free service can sleep after inactivity. PostgreSQL is required for dur
 
 The comparison page is implemented at [`public/compare.html`](public/compare.html), but the repository's comparison evidence is incomplete:
 
-- [`ai-slop/`](ai-slop/) contains only instructions and no saved AI-generated implementation.
-- Desktop and phone screenshots are not present under `public/images/compare/`.
-- No separate AI-slop test run has been recorded.
+- The `ai-slop` branch is an earlier ancestor of `main`, not a separate unreviewed AI output. Its [`ai-slop/README.md`](ai-slop/README.md) contains instructions to save that output, but the folder has no generated implementation.
+- The feature screenshots under [`docs/screenshots/`](docs/screenshots/) are present on the `ai-slop` branch. Confirm whether they depict the raw AI-generated version before using them as that evidence; the app's comparison page also says the original prototype was not included.
+- A test run on the `ai-slop` branch passed **70 tests across 22 suites** with zero failures or cancellations; see [`docs/screenshots/ai-slop-test-results.png`](docs/screenshots/ai-slop-test-results.png). This records the branch's existing test suite, not a separately saved raw AI-generated implementation.
+- No confirmed paired AI-slop/engineered desktop and phone screenshots have been recorded.
 
-| User need | Current implementation | Why it matters |
+| Area | AI-slop / earlier branch | Engineered implementation |
 |---|---|---|
-| Code structure | Not available | Express routes, controllers, models, services, middleware, and data modules |
-| Readability | Not available | Named helpers such as `scoreClaim()`, `canTransition()`, and `agingBucket()` |
-| Validation | Not available | Shared server validation plus browser checks |
-| Error handling | Not available | Central error middleware and consistent JSON errors |
-| Security | Not available | bcrypt passwords, JWT cookies, role checks, private answers, and environment-only secrets |
-| Accessibility | Not available | Form labels, keyboard focus styles, visible status text, and 44 px touch targets |
-| Responsiveness | Not available | Responsive Tailwind layouts and horizontally contained tables |
-| Performance | Not available | Paged item lists, QR caching, and background notification handling |
-| Tests | Not run for an AI-slop implementation | 89 passing tests |
-| Documentation | AI-slop README instructions only | README, API table, test evidence, and architecture page |
+| Code structure | Earlier branch exists; raw AI provenance is unconfirmed | Express routes, controllers, models, services, middleware, and data modules |
+| Readability | Compare only after preserving the unedited generated output | Named helpers such as `scoreClaim()`, `canTransition()`, and `agingBucket()` |
+| Validation and error handling | Capture the same invalid-input cases for comparison | Shared server validation, browser checks, and central JSON error handling |
+| Security | Do not assume the earlier branch has the same protections | bcrypt passwords, JWT cookies, role checks, private answers, and environment-only secrets |
+| Accessibility and responsiveness | Compare matching desktop and phone tasks | Form labels, keyboard focus, readable status text, touch targets, responsive layouts, and contained tables |
+| Performance | No comparable measurements recorded | Paged item lists, QR caching, and background notification handling |
+| Tests | `ai-slop` branch: 70 passed, 0 failed across 22 suites; not a separate raw AI output test | Current implementation: 92 passed, 0 failed across 27 suites |
+| Documentation | AI-slop folder has instructions, not a saved generated implementation | README, API examples, test evidence, and architecture page |
+
+For a fair comparison, first confirm that the `ai-slop` branch is the raw, unedited AI output. If it is, capture the same states from that branch and `main` at **1280 × 800 desktop** and **390 × 844 phone** sizes. If not, save the actual unedited AI output first:
+
+1. Login page, including its initial loading/validation state.
+2. Found-items page with search/filter controls and visible item cards.
+3. Report-item form with required fields left blank and the resulting validation feedback.
+4. Claim form and its required-field feedback.
+5. Staff claim review, showing the same claim details and decision controls.
+
+Use the same sample data and task in each version. Save clearly labeled pairs such as `ai-slop-login-desktop.png` and `engineered-login-desktop.png` under `public/images/compare/`. Do not describe the current green screenshots as AI-slop evidence.
 
 ## 15. AI usage disclosure
 
 | Tool | Disclosure |
 |---|---|
-| GitHub Copilot | Used to inspect the repository and update this README, including replacing placeholder deployment and contributor information where no source evidence was available |
+| GitHub Copilot | Used as a development assistant for code and UI iterations, debugging, and documentation. Team members are responsible for reviewing, testing, and accepting any suggestions used in the project. |
 
-Any implementation-time use of AI tools should be recorded by the project team in this table. No additional AI-generated implementation was found in the repository when this documentation was updated.
+Record any other AI tools and implementation-time uses here as well, based on the project team's actual work.
 
 ## 16. Contributors
 

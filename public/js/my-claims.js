@@ -8,7 +8,7 @@ const message = document.getElementById('message');
 function claimCard(c) {
   const approved = c.status === 'approved' && c.claim_code;
   return `<article class="card p-5 flex flex-wrap gap-5 justify-between">
-    <div class="flex flex-col gap-2 min-w-[240px] flex-1">
+    <div class="flex min-w-0 flex-1 flex-col gap-2">
       <div class="flex flex-wrap gap-2 items-center">${badge(CLAIM_STATUS, c.status)}<span class="text-sm text-muted">Claim #${c.id} · submitted ${formatDate(c.created_at)}</span></div>
       <h3 class="text-lg font-semibold"><a class="link text-ink" href="/item?id=${c.item_id}">${escapeHtml(c.item_title)}</a></h3>
       ${c.decision_notes && c.status === 'rejected' ? `<p class="text-sm">Reason: ${escapeHtml(c.decision_notes)}</p>` : ''}

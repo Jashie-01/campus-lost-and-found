@@ -21,9 +21,10 @@
     <p class="max-w-3xl text-base leading-relaxed arch-muted">A map of how campus users report found items, verify ownership, and collect approved claims. Each block below corresponds to real pages, services, tables, or integrations in this repository.</p>
     <ul class="flex flex-wrap gap-2 text-sm" aria-label="Status legend">
       <li class="arch-status" data-status="live">Live · implemented in the app</li>
-      <li class="arch-status" data-status="inactive">Optional · enabled when configured</li>
+      <li class="arch-status" data-status="inactive">Inactive · enabled when configured</li>
       <li class="arch-status" data-status="simulated">Simulated · local fallback</li>
       <li class="arch-status" data-status="planned">Planned · not built yet</li>
+      <li class="arch-status" data-status="unverified">Unverified · not confirmed in deployment</li>
     </ul>
   </header>
 
@@ -177,21 +178,25 @@
       <article class="arch-pipeline-card">
         <h3>Local development</h3>
         <p><code>npm run dev</code> · <code>npm test</code> · SQLite by default</p>
+        <span class="arch-status" data-status="live">Verified · 92 tests pass</span>
       </article>
       <div class="arch-pipeline-arrow" aria-hidden="true">&rarr;</div>
       <article class="arch-pipeline-card">
         <h3>GitHub repository</h3>
-        <p>Source, tests and compiled public assets</p>
+        <p>Source, tests and compiled public assets; peer-review evidence is outstanding</p>
+        <span class="arch-status" data-status="unverified">Review evidence needed</span>
       </article>
       <div class="arch-pipeline-arrow" aria-hidden="true">&rarr;</div>
       <article class="arch-pipeline-card">
         <h3>Render blueprint</h3>
-        <p><code>npm install</code> → <code>npm start</code> · Node.js 22</p>
+        <p>Configured: <code>npm install</code> → <code>npm start</code> · Node.js 22</p>
+        <span class="arch-status" data-status="unverified">Deployment not verified</span>
       </article>
       <div class="arch-pipeline-arrow" aria-hidden="true">&rarr;</div>
       <article class="arch-pipeline-card">
         <h3>Web application</h3>
         <p>Express serves the UI and API; <code>DATABASE_URL</code> selects PostgreSQL</p>
+        <span class="arch-status" data-status="unverified">Provided URL needs a health check</span>
       </article>
     </div>
     <p class="arch-note mt-4">To regenerate styles locally, run <code>npm run build:css</code>. Render's configured build command installs dependencies; it does not run the Tailwind build.</p>

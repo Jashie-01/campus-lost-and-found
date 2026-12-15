@@ -17,10 +17,11 @@
   <h1 class="text-4xl font-bold">Campus Lost-and-Found Tracker: System Architecture</h1>
   <p class="max-w-3xl text-muted dark:text-[#b8c2bd]">A Node.js and Express web system that replaces scattered Facebook posts with one place for found items. Finders and staff log items with public descriptions and private answers to category-specific ownership questions. Students and faculty answer the same questions when claiming; security staff compare both sets of answers, approve or reject, and release the item against a one-time claim code and QR code. An aging report shows which items have gone unclaimed the longest.</p>
   <ul class="flex flex-wrap gap-2 text-sm" aria-label="Status legend">
-    <li class="chip bg-brand-50 text-brand-900">Live: built and running</li>
-    <li class="chip bg-[#fdf0e1] text-[#9a4a06]">Inactive: set up, switched on by adding keys</li>
+    <li class="chip bg-brand-50 text-brand-900">Live: implemented in the app</li>
+    <li class="chip bg-[#fdf0e1] text-[#9a4a06]">Inactive: enabled when configured</li>
     <li class="chip bg-[#ede9fe] text-[#5b21b6]">Simulated: stands in for a real service</li>
     <li class="chip bg-[#f1f1ee] text-[#44474c]">Planned: not built yet</li>
+    <li class="chip bg-[#fdf0e1] text-[#9a4a06]">Unverified: deployment state not confirmed</li>
   </ul>
 </header>
 
@@ -31,7 +32,7 @@
       <p class="text-sm">Students and faculty (browse, report, claim) · Security and office staff (custody, claim review, release, reports). <span class="chip bg-brand-50 text-brand-900">Live</span></p></li>
     <li class="text-center text-sm text-muted dark:text-[#b8c2bd]">HTTPS · browser</li>
     <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><h3 class="font-semibold mb-1">2. Hosting and delivery</h3>
-      <p class="text-sm">Render free web service runs <code>npm start</code>; GitHub repository; Neon free PostgreSQL. <span class="chip bg-brand-50 text-brand-900">Live</span></p></li>
+      <p class="text-sm">Render blueprint and PostgreSQL support are configured. The team supplied <code>https://campus-lost-and-found-vyy6.onrender.com</code>; deployment health has not been confirmed. <span class="chip bg-[#fdf0e1] text-[#9a4a06]">Unverified</span></p></li>
     <li class="text-center text-sm text-muted dark:text-[#b8c2bd]">HTML · CSS · JS files</li>
     <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><h3 class="font-semibold mb-1">3. Frontend</h3>
       <p class="text-sm">Static pages in <code>public/</code>: Found items, Item and claim form, Report found item, My Activities (claims, claim code + QR, and reported items), Staff claims, Claim review, Items, Edit item, Aging report, Architecture, Compare. Tailwind CSS (built to <code>public/css/app.css</code>), vanilla ES modules calling the API with <code>fetch</code>. <span class="chip bg-brand-50 text-brand-900">Live</span></p></li>
@@ -51,9 +52,9 @@
   <h2 id="pipeline" class="text-2xl font-semibold">Build and deployment pipeline</h2>
   <ol class="grid gap-2 sm:grid-cols-4 text-sm">
     <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><strong>1. Local</strong><br><code>npm run dev</code>, <code>npm test</code>, SQLite file <span class="chip bg-brand-50 text-brand-900">Live</span></li>
-    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><strong>2. GitHub</strong><br>Feature branches, pull requests, review <span class="chip bg-brand-50 text-brand-900">Live</span></li>
-    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><strong>3. Render</strong><br>Auto-deploy on push to main, start command <code>npm start</code> <span class="chip bg-brand-50 text-brand-900">Live</span></li>
-    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><strong>4. Live URL</strong><br>Seeds sample data if the database is empty <span class="chip bg-brand-50 text-brand-900">Live</span></li>
+    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><strong>2. GitHub</strong><br>Merged feature PRs exist; peer-review evidence is outstanding <span class="chip bg-[#fdf0e1] text-[#9a4a06]">Unverified</span></li>
+    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><strong>3. Render</strong><br>Blueprint config and start command <code>npm start</code> are present; deployment is not confirmed <span class="chip bg-[#fdf0e1] text-[#9a4a06]">Unverified</span></li>
+    <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><strong>4. Live URL</strong><br>Team-provided URL; check service availability and sample data <span class="chip bg-[#fdf0e1] text-[#9a4a06]">Unverified</span></li>
   </ol>
 </section>
 
