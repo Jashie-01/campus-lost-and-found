@@ -44,7 +44,6 @@ Lost items are often reported through informal social-media posts. Public descri
 | Feature | Screenshot |
 |---|---|
 | Found-items search and filters for category, location, date range, and status | ![Found items](docs/screenshots/found-items.png) |
-| Report form with category-specific private verification questions | ![Report found item form](docs/screenshots/report-form.png) |
 | Claimant's category-specific claim form | ![Category-specific claim form](docs/screenshots/claim-form.png) |
 | Student and faculty “My Activities” view for claims and reported items | ![My Activities](docs/screenshots/my-claims.png) |
 | Staff claim queue and release-by-code interface | ![Staff claims](docs/screenshots/staff-claims.png) |
@@ -297,7 +296,7 @@ Copy `.env.example` to `.env` and do not commit `.env`.
 |---|---|---:|---|
 | `PORT` | No | `3000` | Local server port |
 | `NODE_ENV` | Production | `production` | Enables production cookie behavior |
-| `APP_URL` | Production | `https://your-service.onrender.com` | CORS origin and email links |
+| `APP_URL` | Production | `https://campus-lost-and-found-vyy6.onrender.com` | CORS origin and email links |
 | `JWT_SECRET` | Yes | Long random secret | Signs authentication JWTs |
 | `DATABASE_URL` | Production | `postgresql://user:password@host/database?sslmode=require` | Uses PostgreSQL instead of SQLite |
 | `SQLITE_FILE` | No | `data/lostfound.db` | Custom local SQLite path |
@@ -305,7 +304,7 @@ Copy `.env.example` to `.env` and do not commit `.env`.
 | `CLOUDINARY_API_KEY` | No | Cloudinary API key | Cloud photo storage |
 | `CLOUDINARY_API_SECRET` | No | Cloudinary API secret | Cloud photo storage |
 | `BREVO_API_KEY` | No | Brevo API key | Real transactional email |
-| `EMAIL_FROM` | When Brevo is enabled | `Lost and Found <sender@example.com>` | Verified Brevo sender |
+| `EMAIL_FROM` | When Brevo is enabled | `Lost and Found <campuslostnfound10@gmail.com>` | Verified Brevo sender |
 
 ## 11. Database setup and sample data
 

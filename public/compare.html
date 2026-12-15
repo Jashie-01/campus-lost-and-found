@@ -5,128 +5,89 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Before and After Review · PSU Lost &amp; Found</title>
 <link rel="icon" type="image/png" href="/images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
 <link rel="stylesheet" href="/css/app.css">
 </head>
-<body class="min-h-screen flex flex-col">
-<main class="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:py-10">
-  <header class="mb-9">
-    <a class="inline-flex rounded bg-brand-400 px-3 py-1 text-sm font-bold text-brand-950" href="/">PSU LOST &amp; FOUND</a>
-    <p class="mt-5 text-sm font-semibold uppercase tracking-wide text-brand-700">Product review</p>
-    <h1 class="mt-1 text-4xl font-bold sm:text-5xl">Before and after review</h1>
-    <h2 class="mt-3 text-xl font-semibold sm:text-2xl">A campus lost &amp; found designed around real workflows</h2>
-    <p class="mt-3 max-w-3xl leading-relaxed text-muted">Explore the current experience from finding an item to verifying a claim and returning it to its owner. The screens and design decisions below reflect features in the application today.</p>
-    <p class="mt-4 max-w-3xl rounded-lg border border-brand-100 bg-brand-50 px-4 py-3 text-sm text-brand-900" role="note"><strong>About the evidence:</strong> The original prototype is not included. The login comparison pairs an archived earlier screen with a capture of the current login page. Other workflow images are archived product screens, not prototype comparisons.</p>
+<body class="min-h-screen bg-ground text-ink">
+<main class="mx-auto w-full max-w-6xl px-5 py-7 sm:py-9">
+  <header class="mb-8">
+    <a class="inline-flex rounded bg-brand-400 px-3 py-1.5 font-display text-sm font-bold text-brand-950" href="/">PSU Lost &amp; Found</a>
+    <h1 class="mt-5 text-4xl font-bold sm:text-5xl">Before and after review</h1>
+    <h2 class="mt-2 text-xl font-semibold sm:text-2xl">The campus lost &amp; found system</h2>
+    <p class="mt-3 max-w-4xl leading-relaxed text-muted">The left screen is our older green PSU Lost &amp; Found interface. The right screen is the current PSU Lost &amp; Found system, with real item search and campus branding.</p>
   </header>
 
-  <section class="mb-10 flex flex-col gap-4" aria-labelledby="found-items-title">
-    <div>
-      <h2 id="found-items-title" class="text-2xl font-bold">Found items on desktop and phone</h2>
-      <p class="mt-1 text-muted">The same searchable inventory adapts to a smaller screen.</p>
-    </div>
-    <div class="grid gap-5 md:grid-cols-2">
-      <figure class="card flex flex-col gap-3 p-3">
-        <img src="/images/compare/found-items-desktop.png" alt="Found items page with filters and item cards on desktop" class="w-full rounded-lg border border-line bg-ground">
-        <figcaption><strong>Desktop</strong><span class="block text-sm text-muted">Search by item, category, location, and date.</span></figcaption>
+  <section class="mb-10" aria-labelledby="overview-title">
+    <h2 id="overview-title" class="sr-only">Old and current PSU Lost and Found interfaces</h2>
+    <div class="grid items-end gap-5 md:grid-cols-2">
+      <figure class="card overflow-hidden p-2">
+        <img src="/images/compare/found-items-desktop.png" alt="Earlier green PSU Lost and Found Found Items page with filters and item cards" class="h-[330px] w-full rounded-lg border border-line object-cover object-top">
+        <figcaption class="mt-3 px-1"><strong>Before: old green Found Items page</strong></figcaption>
       </figure>
-      <figure class="card flex flex-col gap-3 p-3">
-        <div class="flex justify-center rounded-lg bg-ground p-2">
-          <img src="/images/compare/found-items-phone.png" alt="Found items search form arranged vertically on a phone" class="w-full max-w-64 rounded-lg border border-line bg-white">
+      <figure class="card overflow-hidden p-2">
+        <img src="/images/compare/found-items-current.png" alt="Current PSU Lost and Found screen with campus navigation, search filters, and found-item cards" class="h-[330px] w-full rounded-lg border border-line object-cover object-top">
+        <figcaption class="mt-3 px-1"><strong>After: current PSU Lost &amp; Found</strong></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="mb-10" aria-labelledby="changes-title">
+    <div class="card p-5 sm:p-6">
+      <h2 id="changes-title" class="text-3xl font-bold">What changed and why</h2>
+      <div class="table-wrap mt-5">
+        <table class="data-table min-w-[900px]">
+          <thead><tr><th>Draft</th><th>Shipped</th><th>Why it matters</th></tr></thead>
+          <tbody>
+            <tr><td>Earlier green visual theme</td><td>Current PSU navy-and-gold branding</td><td>A consistent campus identity carries through the interface.</td></tr>
+            <tr><td>Plain text product name in the header</td><td>PSU Lost &amp; Found logo and clearer account navigation</td><td>Brand and signed-in account context are easier to recognize.</td></tr>
+            <tr><td>Found Items page with search filters</td><td>Found Items page keeps search, category, location, and date filters</td><td>The familiar way to find an item remains available.</td></tr>
+            <tr><td>Item cards show category, status, location, and date</td><td>Cards retain item details and make claim actions prominent</td><td>Users can scan key details and continue to the next step.</td></tr>
+            <tr><td>Green buttons and status styling</td><td>Gold actions with distinct status badges</td><td>Primary actions stand out while item status remains readable.</td></tr>
+            <tr><td>Earlier card and filter spacing</td><td>Updated spacing and responsive card layout</td><td>Results remain readable across screen sizes.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="mb-10" aria-labelledby="login-title">
+    <h2 id="login-title" class="text-3xl font-bold">The login screen, before and after</h2>
+    <p class="mt-2 max-w-4xl leading-relaxed text-muted">The older green screen placed a simple header above a centered sign-in form. The current sign-in page explains the campus service and keeps account access focused.</p>
+    <div class="mt-5 grid gap-5 md:grid-cols-2">
+      <figure class="card p-3">
+        <div class="flex h-[330px] items-center justify-center rounded-lg border border-line bg-ground">
+          <img src="/images/compare/login-before.png" alt="Earlier login screen with a centered form and green header" class="max-h-[307px] max-w-full object-contain">
         </div>
-        <figcaption><strong>Phone</strong><span class="block text-sm text-muted">Filters stack into a touch-friendly layout.</span></figcaption>
+        <figcaption class="mt-3"><strong>Before: old green login screen</strong></figcaption>
+      </figure>
+      <figure class="card p-3">
+        <img src="/images/compare/login-current.png" alt="Current login screen with campus information and sign-in form" class="h-[330px] w-full rounded-lg border border-line bg-ground object-contain object-center">
+        <figcaption class="mt-3"><strong>Current sign-in: brand, purpose, then detail</strong></figcaption>
       </figure>
     </div>
   </section>
 
-  <section class="mb-10 flex flex-col gap-4" aria-labelledby="design-decisions-title">
-    <div>
-      <h2 id="design-decisions-title" class="text-2xl font-bold">What changed and why</h2>
-      <p class="mt-1 text-muted">How the current product supports the full item recovery process.</p>
-    </div>
-    <div class="card table-wrap">
-      <table class="data-table min-w-[760px]">
-        <thead><tr><th>Area</th><th>Shipped experience</th><th>Why it matters</th></tr></thead>
-        <tbody>
-          <tr><td>Finding items</td><td>Search and filter found items by category, location, and date.</td><td>People can narrow a growing inventory instead of scanning every item.</td></tr>
-          <tr><td>Ownership checks</td><td>Reporters add private details; claimants answer matching category questions without seeing those details.</td><td>Claimants need to demonstrate ownership without being shown the answers.</td></tr>
-          <tr><td>Staff review</td><td>Staff compare reporter and claimant answers. The match score is advisory; staff make the decision.</td><td>Automated matching supports, but does not replace, a human review.</td></tr>
-          <tr><td>Pickup</td><td>Approval issues a one-time claim code; the owner can view its QR, and staff release the item against the code.</td><td>A clear handoff reduces the chance of releasing property to the wrong person.</td></tr>
-          <tr><td>Access control</td><td>Server-side authentication and role checks protect staff-only actions and private item details.</td><td>Hiding a control in the interface is not a substitute for protecting the API.</td></tr>
-          <tr><td>Responsive use</td><td>Layouts adapt for phones, and wide data tables scroll within their own container.</td><td>Students and staff can use the system while moving around campus.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="mb-10 flex flex-col gap-4" aria-labelledby="login-review-title">
-    <div>
-      <h2 id="login-review-title" class="text-2xl font-bold">Login screen: before and after</h2>
-      <p class="mt-1 text-muted">A real archived login capture alongside the current sign-in experience.</p>
-    </div>
-    <div class="grid gap-5 md:grid-cols-2">
-      <figure class="card flex flex-col gap-3 p-3">
-        <img src="/images/compare/login-before.png" alt="Earlier PSU Lost and Found login screen with a green header, centered form, and collapsed sample-account section" class="w-full rounded-lg border border-line bg-ground">
-        <figcaption><strong>Earlier login</strong><span class="block text-sm text-muted">Archived screen from the previous interface.</span></figcaption>
-      </figure>
-      <figure class="card flex flex-col gap-3 p-3">
-        <img src="/images/compare/login-current.png" alt="Current PSU Lost and Found split-screen login with campus recovery information, sign-in form, and Student, Faculty, and Staff sample-account buttons" class="w-full rounded-lg border border-line bg-ground">
-        <figcaption><strong>Current login</strong><span class="block text-sm text-muted">Captured from the current interface.</span></figcaption>
-      </figure>
+  <section class="mb-10" aria-labelledby="login-changes-title">
+    <div class="card p-5 sm:p-6">
+      <h2 id="login-changes-title" class="text-3xl font-bold">What changed on the login screen</h2>
+      <div class="table-wrap mt-5">
+        <table class="data-table min-w-[900px]">
+          <thead><tr><th>Draft</th><th>Shipped</th><th>Why it matters</th></tr></thead>
+          <tbody>
+            <tr><td>Header and form occupy separate blocks</td><td>Logo, headline, description, and recovery steps sit together</td><td>Things that belong together stay together.</td></tr>
+            <tr><td>Purpose is hidden inside a sentence</td><td>“Stall rent, billed and received” is replaced with campus recovery copy</td><td>Visitors learn what the app is for in one glance.</td></tr>
+            <tr><td>Generic branding</td><td>PSU branding and navy-and-gold styling</td><td>Decoration becomes recognizable campus information.</td></tr>
+            <tr><td>Form is pushed to the center</td><td>A compact card sits beside the campus purpose</td><td>Collectors and vendors know where to enter their account details.</td></tr>
+            <tr><td>Password entry has no reveal control</td><td>Password visibility can be toggled</td><td>People can check input and avoid avoidable login mistakes.</td></tr>
+            <tr><td>Sample accounts are hidden</td><td>Student, Faculty, and Staff buttons fill matching demo credentials</td><td>Test access is visible and faster to use.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
-  <section class="mb-10 flex flex-col gap-4" aria-labelledby="login-decisions-title">
-    <div>
-      <h2 id="login-decisions-title" class="text-2xl font-bold">What changed on the login screen</h2>
-      <p class="mt-1 text-muted">Specific differences visible in the archived and current screens.</p>
-    </div>
-    <div class="card table-wrap">
-      <table class="data-table min-w-[900px]">
-        <thead><tr><th>Area</th><th>Earlier screen</th><th>Current screen</th><th>Why it matters</th></tr></thead>
-        <tbody>
-          <tr><td>Layout</td><td>A compact login form centered below a green header.</td><td>Campus purpose and recovery steps sit beside the sign-in card.</td><td>Explains the service while keeping the main task easy to find.</td></tr>
-          <tr><td>Branding</td><td>Product name in a simple header.</td><td>PSU logo, navy-and-gold styling, and a clear recovery message.</td><td>Strengthens campus identity and sets context before sign-in.</td></tr>
-          <tr><td>Password entry</td><td>Password field without a visible reveal control.</td><td>Password visibility can be toggled.</td><td>Helps people check their input and avoid typing mistakes.</td></tr>
-          <tr><td>Sample accounts</td><td>Sample test accounts are inside a collapsed disclosure.</td><td>Student, Faculty, and Staff buttons are visible and fill the matching demo credentials.</td><td>Makes test access easier to discover and quicker to use.</td></tr>
-          <tr><td>Small screens</td><td>No archived mobile screenshot is available for comparison.</td><td>The split layout stacks into a single-column flow at smaller widths.</td><td>Keeps the form and campus information readable on phones.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="mb-10 flex flex-col gap-4" aria-labelledby="claim-flow-title">
-    <div>
-      <h2 id="claim-flow-title" class="text-2xl font-bold">One claim, two perspectives</h2>
-      <p class="mt-1 text-muted">The claimant supplies proof; staff review it against details only the reporter knows.</p>
-    </div>
-    <div class="grid gap-5 md:grid-cols-2">
-      <figure class="card flex flex-col gap-3 p-3">
-        <img src="/images/compare/claim-form.png" alt="Claim form asking the owner to answer category-specific questions" class="w-full rounded-lg border border-line bg-ground">
-        <figcaption><strong>Student or faculty view</strong><span class="block text-sm text-muted">Answer ownership questions without seeing private item details.</span></figcaption>
-      </figure>
-      <figure class="card flex flex-col gap-3 p-3">
-        <img src="/images/compare/claim-review.png" alt="Staff claim review comparing private item details with claimant answers" class="w-full rounded-lg border border-line bg-ground">
-        <figcaption><strong>Staff review</strong><span class="block text-sm text-muted">Compare both sets of answers and make the final decision.</span></figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="mb-10 flex flex-col gap-4" aria-labelledby="pickup-flow-title">
-    <div>
-      <h2 id="pickup-flow-title" class="text-2xl font-bold">From approval to pickup</h2>
-      <p class="mt-1 text-muted">Owners can follow the claim while staff manage the final handoff.</p>
-    </div>
-    <div class="grid gap-5 md:grid-cols-2">
-      <figure class="card flex flex-col gap-3 p-3">
-        <img src="/images/compare/my-claims.png" alt="My claims page showing claim status and reported items" class="w-full rounded-lg border border-line bg-ground">
-        <figcaption><strong>My claims</strong><span class="block text-sm text-muted">See progress and retrieve the code or QR after approval.</span></figcaption>
-      </figure>
-      <figure class="card flex flex-col gap-3 p-3">
-        <img src="/images/compare/staff-claims.png" alt="Staff claims dashboard with claim statuses and release-by-code form" class="w-full rounded-lg border border-line bg-ground">
-        <figcaption><strong>Staff claims dashboard</strong><span class="block text-sm text-muted">Review claim status and release an item using its code.</span></figcaption>
-      </figure>
-    </div>
-  </section>
+  <p class="mb-8 text-sm leading-relaxed text-muted">The code side of the comparison is documented in <a class="link" href="/architecture">the system architecture</a>. Security-sensitive issues such as SQL injection, plain-text passwords, and missing authentication are not acceptable in the shipped system.</p>
 
   <footer class="flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-5 text-sm">
     <a class="link" href="/">Back to found items</a>
