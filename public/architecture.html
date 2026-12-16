@@ -116,7 +116,7 @@
           </div>
           <div class="arch-node" data-layer="backend">
             <h4><span class="arch-node-dot" data-status="live" aria-hidden="true"></span>Domain services</h4>
-            <p>Validation · claim scoring · status rules · aging · claim codes · photos · email · events</p>
+            <p>Validation · claim scoring · external referral tracking · status rules · aging · claim codes · photos · email · events</p>
           </div>
         </div>
       </article>
@@ -133,7 +133,7 @@
           </div>
           <div class="arch-node" data-layer="data">
             <h4><span class="arch-node-dot" data-status="live" aria-hidden="true"></span>Core tables</h4>
-            <p><code>users</code> · <code>items</code> · <code>claims</code> · <code>item_activity</code> · categories · locations</p>
+            <p><code>users</code> · <code>items</code> · <code>claims</code> · <code>forensic_referrals</code> · <code>item_activity</code> · categories · locations</p>
           </div>
           <div class="arch-node" data-layer="data">
             <h4><span class="arch-node-dot" data-status="live" aria-hidden="true"></span>Files</h4>
@@ -158,7 +158,7 @@
           </div>
           <div class="arch-node" data-layer="external">
             <h4><span class="arch-node-dot" data-status="simulated" aria-hidden="true"></span>Brevo</h4>
-            <p>Claim notifications use the email log until service credentials are configured</p>
+            <p>Claim and referral notifications use the email log until service credentials are configured</p>
           </div>
         </div>
       </article>
@@ -174,7 +174,7 @@
       <article class="arch-pipeline-card">
         <h3>Local development</h3>
         <p><code>npm run dev</code> · <code>npm test</code> · SQLite by default</p>
-        <span class="arch-status" data-status="live">Verified · 92 tests pass</span>
+        <span class="arch-status" data-status="live">Test suite available</span>
       </article>
       <div class="arch-pipeline-arrow" aria-hidden="true">&rarr;</div>
       <article class="arch-pipeline-card">
@@ -224,6 +224,19 @@
           <li><span class="arch-step-number">5</span><span>Item activity preserves the actions taken during the process.</span></li>
         </ol>
       </article>
+      <article class="arch-flow-card lg:col-span-2">
+        <h3>Track an external forensic examination referral</h3>
+        <ol class="arch-step-list">
+          <li><span class="arch-step-number">1</span><span>Staff review an exact top-score tie or may request an outside examination when other evidence leaves uncertainty. Requests are available with at least two pending claims and include all pending claimants.</span></li>
+          <li><span class="arch-step-number">2</span><span>The app creates an internal case ID and notifies claimants; staff contact the examiner outside the app.</span></li>
+          <li><span class="arch-step-number">3</span><span>The staff-only Referral Cases page lists active and previous cases. Staff manage the appointment, external case reference, handoff, and finding from claim review.</span></li>
+          <li><span class="arch-step-number">4</span><span>Appointment emails show the date and time in Philippine Time, the campus office location and contact, and a link to My Activities.</span></li>
+          <li><span class="arch-step-number">5</span><span>The staff-only Appointments page embeds the configured private Google Calendar and provides a sync-status table. Staff need Google Calendar access; integration supports one-hour referral events and bulk sync.</span></li>
+          <li><span class="arch-step-number">6</span><span>A qualified examiner works outside the app; staff record the authorized finding and their decision rationale.</span></li>
+          <li><span class="arch-step-number">7</span><span>Staff make the ownership decision. The app does not collect fingerprints, store biometric data or analyze evidence.</span></li>
+        </ol>
+        <p class="arch-note mt-3">There is no examiner account or lab integration. The seeded tied-claim example is sample data, not a real case or examination report.</p>
+      </article>
     </div>
   </section>
 
@@ -233,6 +246,8 @@
     <ul class="arch-planned-list mt-4">
       <li>Owner-submitted lost-item reports and automatic lost/found matching</li>
       <li>Camera-based QR scanning at the office (staff currently enter the claim code)</li>
+      <li>Real fingerprint collection or analysis, examiner login, and lab integration</li>
+      <li>Signed chain-of-custody records or electronic examiner report transfer</li>
       <li>Self-service staff account creation and management</li>
     </ul>
   </section>

@@ -106,6 +106,13 @@ describe('auth', () => {
     const res = await fetch(`${base}/profile`, { headers: { Cookie: `lf_token=${tokens.student}` } });
     assert.equal(res.status, 200);
     assert.match(await res.text(), /\/js\/profile\.js/);
+
+    const appointments = await fetch(`${base}/appointments`, {
+      headers: { Cookie: `lf_token=${tokens.staff}` }
+    });
+    assert.equal(appointments.status, 200);
+    assert.match(await appointments.text(), /id="google-calendar-frame"/);
+    assert.match(appointments.headers.get('content-security-policy'), /frame-src 'self' https:\/\/calendar\.google\.com/);
   });
   test('password change verifies the current password and enforces the new one', async () => {
     const wrongCurrent = await call('PATCH', '/api/auth/password', {
@@ -137,12 +144,40 @@ describe('auth', () => {
     assert.equal(wrongRole.status, 302);
     assert.equal(wrongRole.headers.get('location'), '/');
 
+    const referralWrongRole = await fetch(`${base}/referral-cases`, {
+      headers: { Cookie: `lf_token=${tokens.student}` },
+      redirect: 'manual'
+    });
+    assert.equal(referralWrongRole.status, 302);
+    assert.equal(referralWrongRole.headers.get('location'), '/');
+
+    const appointmentWrongRole = await fetch(`${base}/appointments`, {
+      headers: { Cookie: `lf_token=${tokens.student}` },
+      redirect: 'manual'
+    });
+    assert.equal(appointmentWrongRole.status, 302);
+    assert.equal(appointmentWrongRole.headers.get('location'), '/');
+
     const staff = await fetch(`${base}/staff-claims`, {
       headers: { Cookie: `lf_token=${tokens.staff}` },
       redirect: 'manual'
     });
     assert.equal(staff.status, 200);
     assert.match(await staff.text(), /Claims/);
+
+    const referrals = await fetch(`${base}/referral-cases`, {
+      headers: { Cookie: `lf_token=${tokens.staff}` },
+      redirect: 'manual'
+    });
+    assert.equal(referrals.status, 200);
+    assert.match(await referrals.text(), /External referral cases/);
+
+    const appointments = await fetch(`${base}/appointments`, {
+      headers: { Cookie: `lf_token=${tokens.staff}` },
+      redirect: 'manual'
+    });
+    assert.equal(appointments.status, 200);
+    assert.match(await appointments.text(), /Scheduled appointments/);
   });
 });
 

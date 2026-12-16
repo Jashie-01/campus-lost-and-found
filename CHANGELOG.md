@@ -5,6 +5,9 @@ Notable changes to this project are recorded here.
 ## [Unreleased]
 
 ### Added
+- Added a staff-only Appointments page and optional Google Calendar service-account sync for referral appointments, including reschedule updates, cancellation cleanup, and retryable sync errors.
+- Added office directions, contact details, a readable Philippine-time appointment, and a My Activities button to referral appointment emails.
+- Added staff-managed external examination referrals when at least two claims are pending, regardless of score tie, including all pending claimants, case IDs, notices, appointment and item-handoff tracking, examiner findings, and staff-controlled claim decisions.
 - Added category-specific private verification answers to item reports and staff item edits, matching claimant prompts, and an “Other / not listed” category.
 - Added per-question reporter/claimant comparison in staff review with a backward-compatible private-details fallback for existing items.
 - Added an “Other / not listed” location with required per-item details, searchable display, and no automatic additions to the shared location choices.
@@ -18,6 +21,7 @@ Notable changes to this project are recorded here.
 - Switched transactional claim email delivery from Resend to Brevo.
 
 ### Changed
+- Replaced the synthetic fingerprint demonstration with external referral tracking. The app no longer generates comparison results or asks claimants to complete simulated scans.
 - Renamed the student/faculty page title and navigation label from “My claims” to “My Activities.”
 - Enabled browser-native validation prompts for required fields on report, edit, login, and registration forms; moved report/edit submission feedback beside the submit button.
 - Changed staff workspace pages to a white, yellow, and near-black palette following a 60:30:10 balance, with a bright-yellow header, black logo, filled black Log out button with white text, and copyright-only footer; user-facing pages retain the blue theme and full footer.

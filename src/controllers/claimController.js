@@ -11,6 +11,8 @@ import { claimEvents } from '../services/events.js';
 import { getQrPng } from '../services/qr.js';
 import { isStaff } from '../middleware/auth.js';
 import { config } from '../config.js';
+import { closeResolvedReferrals } from '../services/forensicReferral.js';
+import { findActiveReferral } from '../models/forensicReferralModel.js';
 import { badRequest, conflict, forbidden, notFound } from '../utils/httpError.js';
 import { parseId, withoutKeys } from './helpers.js';
 
@@ -79,6 +81,13 @@ export async function decideClaim(req, res) {
   const claim = await Claims.findClaimById(id);
   if (!claim) throw notFound('Claim not found.');
   if (claim.status !== 'pending') throw conflict(`This claim is already ${claim.status}.`);
+  const referral = await findActiveReferral(claim.item_id);
+  if (referral?.claim_ids.includes(claim.id) && !referral.finding) {
+    throw conflict('Record the examiner finding or cancel the external referral before deciding this claim.');
+  }
+  if (referral?.finding && referral.claim_ids.includes(claim.id) && (!notes || notes.length < 5)) {
+    throw badRequest('Add a short reason explaining how the examiner finding and other evidence informed this decision.');
+  }
 
   const item = await findItemById(claim.item_id);
   const claimant = await findUserById(claim.claimant_id);
@@ -89,11 +98,13 @@ export async function decideClaim(req, res) {
     await Claims.rejectOtherPending(claim.item_id, id, req.user.id);
     await setItemStatus(claim.item_id, 'awaiting_pickup');
     await logActivity(claim.item_id, req.user.id, 'claim_approved', `Claim #${id} approved`);
+    await closeResolvedReferrals(claim.item_id, req.user.id);
     claimEvents.emit('claim:approved', { claim: updated, item, claimant });
   } else {
     updated = await Claims.updateClaimStatus(id, { status: 'rejected', decidedBy: req.user.id, notes });
     await releasePendingHold(claim.item_id);
     await logActivity(claim.item_id, req.user.id, 'claim_rejected', `Claim #${id}: ${notes}`);
+    await closeResolvedReferrals(claim.item_id, req.user.id);
     claimEvents.emit('claim:rejected', { claim: updated, item, claimant, notes });
   }
   res.json({ claim: updated });
@@ -122,6 +133,7 @@ export async function withdrawClaim(req, res) {
   await Claims.updateClaimStatus(id, { status: 'withdrawn' });
   await releasePendingHold(claim.item_id);
   await logActivity(claim.item_id, req.user.id, 'claim_withdrawn', `Claim #${id}`);
+  await closeResolvedReferrals(claim.item_id, req.user.id);
   res.status(204).end();
 }
 

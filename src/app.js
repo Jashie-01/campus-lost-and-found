@@ -12,6 +12,7 @@ import itemRoutes from './routes/itemRoutes.js';
 import claimRoutes from './routes/claimRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
 import lookupRoutes from './routes/lookupRoutes.js';
+import forensicReferralRoutes from './routes/forensicReferralRoutes.js';
 
 export function createApp() {
   const app = express();
@@ -23,7 +24,8 @@ export function createApp() {
       contentSecurityPolicy: {
         directives: {
           // helmet's defaults plus Cloudinary for item photos
-          'img-src': ["'self'", 'data:', 'https://res.cloudinary.com']
+          'img-src': ["'self'", 'data:', 'https://res.cloudinary.com'],
+          'frame-src': ["'self'", 'https://calendar.google.com']
         }
       }
     })
@@ -43,6 +45,7 @@ export function createApp() {
   app.use('/api/items', itemRoutes);
   app.use('/api/claims', claimRoutes);
   app.use('/api/reports', reportRoutes);
+  app.use('/api/forensics', forensicReferralRoutes);
   app.use('/api', lookupRoutes);
   app.use('/api', notFoundApi);
 
@@ -53,6 +56,8 @@ export function createApp() {
     ['/my-claims', ['student', 'faculty']],
     ['/profile', []],
     ['/staff-claims', ['staff']],
+    ['/referral-cases', ['staff']],
+    ['/appointments', ['staff']],
     ['/staff-items', ['staff']],
     ['/aging', ['staff']],
     ['/claim-review', ['staff']],

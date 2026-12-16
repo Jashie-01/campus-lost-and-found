@@ -1,10 +1,8 @@
-// Email notices through Brevo. Without a key, emails are written to logs/emails.log (simulated).
-import fs from 'node:fs/promises';
-import path from 'node:path';
+// Email notices through Brevo.
 import { config } from '../config.js';
 
 export function emailIntegrationStatus() {
-  if (!config.brevo.apiKey) return 'simulated (written to logs/emails.log)';
+  if (!config.brevo.apiKey) return 'misconfigured (set BREVO_API_KEY)';
   if (!config.brevo.from) return 'misconfigured (set EMAIL_FROM to a verified Brevo sender)';
   try {
     parseSender(config.brevo.from);
@@ -36,14 +34,7 @@ export function escapeHtml(value) {
 
 export async function sendEmail({ to, subject, text, html }) {
   if (!to || !subject) throw new Error('Email needs a recipient and a subject');
-
-  if (!config.brevo.apiKey) {
-    await fs.mkdir(config.logDir, { recursive: true });
-    const entry = `[${new Date().toISOString()}] TO: ${to}\nSUBJECT: ${subject}\n${text}\n---\n`;
-    await fs.appendFile(path.join(config.logDir, 'emails.log'), entry);
-    return { simulated: true };
-  }
-
+  if (!config.brevo.apiKey) throw new Error('BREVO_API_KEY must be configured to send email.');
   if (!config.brevo.from) throw new Error('EMAIL_FROM must be a valid, verified Brevo sender address.');
   const sender = parseSender(config.brevo.from);
   const response = await fetch('https://api.brevo.com/v3/smtp/email', {

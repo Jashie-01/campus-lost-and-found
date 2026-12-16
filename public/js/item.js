@@ -52,11 +52,13 @@ function claimPanel(data) {
   </section>`;
 }
 
-function staffPanel(data) {
+function staffPanel(data, forensics) {
   const { item, claims, activity, next_statuses: next } = data;
   const statusButtons = next.length
     ? next.map((s) => `<button class="btn-outline" data-status="${s.value}">Mark as ${escapeHtml(s.label.toLowerCase())}</button>`).join('')
-    : '<p class="text-sm text-muted">Status changes for this item happen through its claims.</p>';
+    : '';
+  const pendingClaims = claims.filter((claim) => claim.status === 'pending');
+  const activeReferral = forensics.referrals.some((referral) => !['closed', 'cancelled'].includes(referral.status));
   const privateAnswers = item.private_answers ?? [];
   const privateAnswersMarkup = privateAnswers.length
     ? `<div class="flex flex-col gap-2">${privateAnswers.map(({ question, answer }) => `
@@ -81,7 +83,8 @@ function staffPanel(data) {
     </section>
     <section class="card p-5 flex flex-col gap-3">
       <h2 class="text-lg font-semibold">Actions</h2>
-      <div class="flex flex-wrap gap-2">${statusButtons}<a class="btn-outline" href="/item-edit?id=${item.id}">Edit item</a><button class="btn-danger-filled" id="delete-btn">Delete</button></div>
+      ${next.length ? '' : '<p class="text-sm text-muted">Status changes for this item happen through its claims.</p>'}
+      <div class="flex flex-nowrap items-center gap-2 overflow-x-auto pb-1">${statusButtons}<a class="btn-outline whitespace-nowrap" href="/item-edit?id=${item.id}">Edit item</a>${pendingClaims.length >= 2 && !activeReferral ? `<a class="btn-outline whitespace-nowrap" href="/claim-review?id=${pendingClaims[0].id}&amp;requestReview=1">Request second review</a>` : ''}<button class="btn-danger-filled whitespace-nowrap" id="delete-btn">Delete</button></div>
     </section>
     <section class="card p-5"><h2 class="text-lg font-semibold mb-2">Claims</h2><ul>${claimRows}</ul></section>
     <section class="card p-5"><h2 class="text-lg font-semibold mb-2">Activity</h2><ul class="flex flex-col gap-1.5">${log}</ul></section>
@@ -90,8 +93,11 @@ function staffPanel(data) {
 
 async function load() {
   try {
-    const data = await api(`/api/items/${encodeURIComponent(id)}`);
-    content.innerHTML = details(data.item) + (user.role === 'staff' ? staffPanel(data) : claimPanel(data));
+    const [data, forensics] = await Promise.all([
+      api(`/api/items/${encodeURIComponent(id)}`),
+      user.role === 'staff' ? api(`/api/items/${encodeURIComponent(id)}/forensics`) : Promise.resolve(null)
+    ]);
+    content.innerHTML = details(data.item) + (user.role === 'staff' ? staffPanel(data, forensics) : claimPanel(data));
     content.removeAttribute('aria-busy');
     document.title = `${data.item.title} · PSU Lost & Found`;
     wire(data);
