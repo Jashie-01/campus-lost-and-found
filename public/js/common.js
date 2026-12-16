@@ -107,6 +107,32 @@ export function formatDate(value) {
   return date.toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
+export function appointmentWallTime(value) {
+  const match = typeof value === 'string' && value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
+  if (!match) return null;
+  const [, year, month, day, hour, minute] = match.map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day, hour, minute));
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day ||
+    hour > 23 ||
+    minute > 59
+  ) return null;
+  return date;
+}
+
+export function formatAppointmentDateTime(value) {
+  const date = appointmentWallTime(value);
+  if (!date) return null;
+  const formatted = new Intl.DateTimeFormat('en-PH', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'UTC'
+  }).format(date);
+  return `${formatted} Philippine Time`;
+}
+
 export const ITEM_STATUS = {
   reported: ['Reported', 'bg-[#f1f1ee] text-[#44474c]'],
   in_custody: ['Held by staff', 'bg-[#e6f0ff] text-[#1d4ed8]'],
@@ -199,11 +225,11 @@ export function completePageLoading() {
 const NAV = {
   student: [['/', 'Found items'], ['/report', 'Report found item'], ['/my-claims', 'My Activities'], ['/profile', 'Profile']],
   faculty: [['/', 'Found items'], ['/report', 'Report found item'], ['/my-claims', 'My Activities'], ['/profile', 'Profile']],
-  staff: [['/', 'Public view'], ['/staff-claims', 'Claims'], ['/staff-items', 'Items'], ['/aging', 'Aging report'], ['/report', 'Log item'], ['/profile', 'Profile']]
+  staff: [['/', 'Public view'], ['/staff-claims', 'Claims'], ['/referral-cases', 'Referral cases'], ['/appointments', 'Appointments'], ['/staff-items', 'Items'], ['/aging', 'Aging report'], ['/report', 'Log item'], ['/profile', 'Profile']]
 };
 const ROLE_LABEL = { student: 'Student', faculty: 'Faculty', staff: 'Security staff' };
 const HEADER_USER_CACHE = 'campus-lost-and-found.header-user';
-const STAFF_WORKSPACE_PATHS = new Set(['/', '/staff-claims', '/staff-items', '/aging', '/report', '/item', '/item-edit', '/claim-review', '/profile']);
+const STAFF_WORKSPACE_PATHS = new Set(['/', '/staff-claims', '/referral-cases', '/appointments', '/staff-items', '/aging', '/report', '/item', '/item-edit', '/claim-review', '/profile']);
 
 export function cacheHeaderUser(user) {
   sessionStorage.setItem(HEADER_USER_CACHE, JSON.stringify({ name: user.name, role: user.role }));

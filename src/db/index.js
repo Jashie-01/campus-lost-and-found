@@ -69,9 +69,12 @@ export async function initDb(options = {}) {
   const newColumns = [
     ['items', 'private_answers', 'TEXT'],
     ['items', 'location_details', 'TEXT'],
-    ['items', 'sim_touch_profile', 'TEXT'],
-    ['claims', 'sim_scan_requested_at', 'TEXT'],
-    ['claims', 'sim_scan_at', 'TEXT']
+    ['forensic_referrals', 'handoff_recipient', 'TEXT'],
+    ['forensic_referrals', 'item_handoff_by', 'INTEGER REFERENCES users(id) ON DELETE SET NULL'],
+    ['forensic_referrals', 'google_calendar_event_id', 'TEXT'],
+    ['forensic_referrals', 'calendar_sync_status', "TEXT NOT NULL DEFAULT 'not_configured'"],
+    ['forensic_referrals', 'calendar_sync_error', 'TEXT'],
+    ['forensic_referrals', 'calendar_synced_at', 'TEXT']
   ];
   for (const [table, column, type] of newColumns) {
     if (driver.dialect === 'sqlite') {
@@ -79,6 +82,19 @@ export async function initDb(options = {}) {
       if (!columns.some((entry) => entry.name === column)) await driver.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
     } else {
       await driver.exec(`ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS ${column} ${type}`);
+    }
+  }
+  await driver.exec('DROP TABLE IF EXISTS forensic_results');
+  for (const [table, column] of [
+    ['items', 'sim_touch_profile'],
+    ['claims', 'sim_scan_requested_at'],
+    ['claims', 'sim_scan_at']
+  ]) {
+    if (driver.dialect === 'sqlite') {
+      const columns = await driver.query(`PRAGMA table_info(${table})`);
+      if (columns.some((entry) => entry.name === column)) await driver.exec(`ALTER TABLE ${table} DROP COLUMN ${column}`);
+    } else {
+      await driver.exec(`ALTER TABLE ${table} DROP COLUMN IF EXISTS ${column}`);
     }
   }
   return driver;

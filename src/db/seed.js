@@ -12,10 +12,10 @@ import { daysAgoIso, isoDateOnly } from '../utils/dates.js';
 import { LOCATIONS } from '../data/locations.js';
 
 export const SAMPLE_PASSWORD = 'Password123';
-const DEMO_TIE_ITEM = {
-  title: 'Blue tumbler tie-break demo',
+const TIED_CLAIM_ITEM = {
+  title: 'Blue tumbler - ownership review case',
   category: 'Bottles and Tumblers',
-  description: 'A blue tumbler reported for the simulated tie-break demonstration.',
+  description: 'A blue tumbler reported to the Security Office with two pending claims.',
   privateDetails: 'Blue tumbler, small white star sticker, and a dent near the bottom.',
   ownerAnswers: ['Blue, no brand', 'Small white star sticker and a dent near the bottom', 'About 30 oz']
 };
@@ -172,38 +172,31 @@ export async function seedDatabase() {
     }
   }
 
-  const demoQuestions = CATEGORIES.find(([name]) => name === DEMO_TIE_ITEM.category)[1];
-  const demoAnswers = demoQuestions.map((question, index) => ({ question, answer: DEMO_TIE_ITEM.ownerAnswers[index] }));
-  const demoFoundAt = created(2);
+  const tieQuestions = CATEGORIES.find(([name]) => name === TIED_CLAIM_ITEM.category)[1];
+  const tieAnswers = tieQuestions.map((question, index) => ({ question, answer: TIED_CLAIM_ITEM.ownerAnswers[index] }));
+  const tieFoundAt = created(2);
   const finderId = ids.student[6];
   const allenId = ids.student[1];
   const markId = ids.student[2];
-  const demoItemId = await insert(
-    `INSERT INTO items (title, description, category_id, location_id, date_found, private_details, private_answers, sim_touch_profile, status, reported_by, created_at, updated_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'claim_pending', $9, $10, $10)`,
+  const tieCaseItemId = await insert(
+    `INSERT INTO items (title, description, category_id, location_id, date_found, private_details, private_answers, status, reported_by, created_at, updated_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, 'claim_pending', $8, $9, $9)`,
     [
-      DEMO_TIE_ITEM.title,
-      DEMO_TIE_ITEM.description,
-      categoryIds[DEMO_TIE_ITEM.category],
+      TIED_CLAIM_ITEM.title,
+      TIED_CLAIM_ITEM.description,
+      categoryIds[TIED_CLAIM_ITEM.category],
       locationIds[0],
-      isoDateOnly(demoFoundAt),
-      DEMO_TIE_ITEM.privateDetails,
-      JSON.stringify(demoAnswers),
-      JSON.stringify([
-        { type: 'claimant', claimantId: allenId, weight: 70 },
-        { type: 'claimant', claimantId: markId, weight: 5 },
-        { type: 'finder', weight: 10 },
-        { type: 'staff', weight: 5 },
-        { type: 'unknown', weight: 10 }
-      ]),
+      isoDateOnly(tieFoundAt),
+      TIED_CLAIM_ITEM.privateDetails,
+      JSON.stringify(tieAnswers),
       finderId,
-      demoFoundAt
+      tieFoundAt
     ]
   );
   counts.items += 1;
-  await activity(demoItemId, finderId, 'received', 'Seeded simulated tie-break demo item', demoFoundAt);
-  await addClaim(demoItemId, allenId, demoAnswers, demoAnswers, DEMO_TIE_ITEM.privateDetails, 'pending', ids.staff[0], demoFoundAt);
-  await addClaim(demoItemId, markId, demoAnswers, demoAnswers, DEMO_TIE_ITEM.privateDetails, 'pending', ids.staff[0], demoFoundAt);
+  await activity(tieCaseItemId, finderId, 'received', 'Found item received by the Security Office', tieFoundAt);
+  await addClaim(tieCaseItemId, allenId, tieAnswers, tieAnswers, TIED_CLAIM_ITEM.privateDetails, 'pending', ids.staff[0], tieFoundAt);
+  await addClaim(tieCaseItemId, markId, tieAnswers, tieAnswers, TIED_CLAIM_ITEM.privateDetails, 'pending', ids.staff[0], tieFoundAt);
 
   return { users: people.length, categories: CATEGORIES.length, locations: LOCATIONS.length, ...counts };
 }

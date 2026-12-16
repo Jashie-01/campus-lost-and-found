@@ -51,7 +51,7 @@ Lost items are often reported through informal social-media posts. Public descri
 | Staff item management and status actions | ![Staff items](docs/screenshots/staff-items.png) |
 | Unclaimed-item aging report with CSV export | ![Aging report](docs/screenshots/aging-report.png) |
 | Login and account access | ![Login](docs/screenshots/login.png) |
-| Staff review can run a clearly labeled simulated comparison when pending claims tie for the top answer score | Seeded Mark vs Allen tumbler scenario |
+| Staff can track an external forensic examination referral for an exact top-score tie | Seeded Allen and Mark tumbler case |
 
 The images shown here were captured from the engineered blue/yellow interface. The old green-theme captures are not embedded.
 
@@ -64,7 +64,15 @@ Additional enforced behavior includes:
 - Claimants cannot view the staff-only match score.
 - Passwords are bcrypt hashes and authentication uses signed JWTs stored in an HTTP-only cookie.
 - Private item answers are hidden from students and faculty.
-- The seeded demo includes an exact-score tie and a synthetic comparison; staff still make the claim decision.
+- An exact top-score tie or unresolved concerns in other evidence can prompt staff to create an external examination referral. When at least two claims are pending, staff can request a review regardless of score differences; all pending claimants are included and staff document the reason.
+- Staff track the appointment, item handoff, report reference, and examiner finding; ownership decisions remain with staff.
+- The app does not collect fingerprints, store biometric data, or perform forensic analysis. External examiners work outside the app; there is no examiner account role.
+
+### External forensic referral workflow
+
+When two or more pending claims tie for the highest answer score, staff review the claim details and other available evidence. Staff may also request an external examination when they remain uncertain for other reasons, even when there is no score tie. A second-review request is available whenever at least two claims are pending, regardless of score differences, and includes all pending claimants; staff document the reason. The staff-only **Referral Cases** page provides a list of active and previous cases and links back to claim review to manage each referral. The **Appointments** page embeds the configured Google Calendar and provides a table with appointment and sync status. The embedded calendar is restricted by Google Calendar sharing permissions; staff must sign in to a Google account that has access. When configured, appointment changes sync automatically; staff can also use **Sync calendar** to update all app-managed referral events and remove events for closed or cancelled cases, or open the configured Google Calendar directly. This does not change unrelated events in that calendar. Claimant emails remain separate. Appointment emails show a readable Philippine-time date, direct claimants to the PSU Lost and Found Office at Pangasinan State University - Lingayen Campus, provide staff contact details, and link to My Activities. Calendar events contain only the referral case ID and general review details; claimants are not added as Calendar attendees. Staff must contact the examiner and arrange the examination outside the app; neither the website nor Calendar integration books a lab appointment. A qualified examiner performs any actual examination outside the app. Staff record the examiner's authorized finding and make the final ownership decision; a finding is not automatic proof of ownership.
+
+The seeded **Blue tumbler - ownership review case** provides two fictional claimants with matching 100% answer scores so the referral workflow can be tried locally. It contains no simulated fingerprints or fabricated examiner report. The app stores no fingerprint images, templates, or biometric identifiers.
 
 ## 4. Tech stack
 
@@ -166,14 +174,17 @@ The API returns JSON unless it is an image or CSV download. The standard error s
 | POST | `/api/items/:id/claims` | Submit a claim | `answers`, `lostDetails` | `201 claim` | Student, faculty |
 | GET | `/api/claims` | List the current user's claims or all claims for staff | Optional `status` | `200 claims` | Logged in |
 | GET | `/api/claims/:id` | Claim detail; staff receive private verification data | None | `200 claim`, `item`, `match` | Claim owner or staff |
-| POST | `/api/claims/:id/simulated-scan` | Acknowledge the claimant's synthetic demo scan after staff request | `{ "acknowledged": true }` | `201 scanned`, `409` if not requested | Claim owner |
-| PATCH | `/api/claims/:id/decision` | Approve or reject a claim | `decision`, optional `notes` | `200 claim` | Staff |
+| PATCH | `/api/claims/:id/decision` | Approve or reject a claim | `decision`, `notes` required after an examiner finding or when rejecting | `200 claim` | Staff |
 | POST | `/api/claims/release` | Complete release with a claim code | `claimCode` | `200 claim` | Staff |
 | GET | `/api/claims/:id/qr` | Return a claim-code QR image | None | `200 image/png` | Claim owner or staff |
 | DELETE | `/api/claims/:id` | Withdraw a pending claim | None | `204` | Claim owner |
-| GET | `/api/items/:id/forensics` | Tie status, scan acknowledgements, and latest synthetic result | None | `200 overview` | Staff |
-| POST | `/api/items/:id/forensics/request` | Request acknowledgements from exact top-score tied claimants | None | `200 claim_ids`; `409` when there is no tie or demo fixture | Staff |
-| POST | `/api/items/:id/forensics/lift` | Run the deterministic synthetic comparison | None | `201 result`; `409` if the tie or acknowledgements are incomplete | Staff |
+| GET | `/api/items/:id/forensics` | Exact top-score tie and external referral history | None | `200 overview` | Staff |
+| POST | `/api/items/:id/forensics/referrals` | Create a referral for an exact tie or staff-discretionary review | `reason`, optional `externalCaseId`; includes all pending claims | `201 referral`; `409` if fewer than two claims are pending or an active referral exists | Staff |
+| PATCH | `/api/items/:id/forensics/referrals/:referralId` | Track appointment, item handoff recipient, examiner finding, report reference, or cancellation | `appointmentAt`, `itemHandoff` + `handoffRecipient`, `finding`, `findingClaimId`, `reportReference`, `examinerNotes`, or `cancel` fields | `200 referral`; `400` invalid input; `409` invalid workflow step | Staff |
+| GET | `/api/forensics/calendar-status` | Calendar configuration and direct Google Calendar link | None | `200 calendar` | Staff |
+| GET | `/api/forensics/referrals` | List referral appointments and sync status | None | `200 referrals` | Staff |
+| POST | `/api/forensics/calendar-sync` | Sync all app-managed referral appointments and clean up closed/cancelled events | None | `200 calendarSync` summary | Staff |
+| POST | `/api/forensics/referrals/:referralId/calendar-sync` | Sync one referral event | None | `200 calendarSync` | Staff |
 | GET | `/api/reports/aging` | Aging report or CSV | Optional `format=csv` | `200 report` or CSV | Staff |
 | GET | `/api/reports/summary` | Item, claim, and user counts | None | `200 summary` | Staff |
 | GET | `/api/categories` | Categories and ownership questions | None | `200 categories` | Public |
@@ -260,7 +271,10 @@ To try the full claim flow, run **List categories** and **List locations**, log 
 |---|---|---|---|---|
 | goQR | https://goqr.me/api/ | Generate claim-code PNG QR codes | No | Live call, with in-memory cache |
 | Cloudinary | https://cloudinary.com/documentation/image_upload_api_reference | Store uploaded item photos | Yes | Configured in code; falls back to `public/uploads` without keys |
-| Brevo | https://developers.brevo.com/reference/send-transac-email | Send claim approval and rejection email | Yes | Simulated to `logs/emails.log` when not configured |
+| Brevo | https://developers.brevo.com/reference/send-transac-email | Send claim and external-review notifications | Yes | Real sending requires `BREVO_API_KEY` and a verified `EMAIL_FROM`; otherwise email is reported as misconfigured |
+| Google Calendar | https://developers.google.com/calendar/api/guides/overview | Sync referral appointments to a staff calendar | Service-account credentials | Optional; appointment list works without credentials, sync is enabled when configured |
+
+Google Calendar needs a service account, not a public API key. Enable the Calendar API in Google Cloud, create a service-account key, and share the target staff calendar with the service-account email with **Make changes to events** permission. Set the service account email, private key, and calendar ID below in local `.env` or your hosting provider's environment settings. Do not commit the private key. The app uses the Asia/Manila time zone, creates one-hour events, and does not add claimants as attendees. If Google sync fails, the appointment remains saved in the app; staff can review errors in Appointments and use the bulk sync action to retry app-managed events.
 
 Server API calls use a five-second timeout for general HTTP calls and fifteen seconds for photos. Integration failures return friendly errors and do not stop the rest of the application.
 
@@ -309,8 +323,11 @@ Copy `.env.example` to `.env` and do not commit `.env`.
 | `CLOUDINARY_CLOUD_NAME` | No | Cloudinary cloud name | Cloud photo storage |
 | `CLOUDINARY_API_KEY` | No | Cloudinary API key | Cloud photo storage |
 | `CLOUDINARY_API_SECRET` | No | Cloudinary API secret | Cloud photo storage |
-| `BREVO_API_KEY` | No | Brevo API key | Real transactional email |
+| `BREVO_API_KEY` | When email is enabled | Brevo API key | Real transactional email |
 | `EMAIL_FROM` | When Brevo is enabled | `Lost and Found <campuslostnfound10@gmail.com>` | Verified Brevo sender |
+| `GOOGLE_SERVICE_ACCOUNT_EMAIL` | When Calendar sync is enabled | Service account `client_email` | Identifies the Google service account |
+| `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` | When Calendar sync is enabled | Service account `private_key` | Signs server-side Calendar API requests; preserve PEM newlines or use `\n` |
+| `GOOGLE_CALENDAR_ID` | When Calendar sync is enabled | Target calendar ID | Calendar shared with the service account |
 
 ## 11. Database setup and sample data
 
@@ -333,16 +350,21 @@ items
 
 claims
   id, item_id, claimant_id, answers, lost_details, match_score,
-  status, claim_code, sim_scan_requested_at, sim_scan_at,
+  status, claim_code,
   decided_by, decided_at, decision_notes,
   created_at, updated_at
-forensic_results
-  id, item_id, performed_by, claim_ids, summary, created_at
+forensic_referrals
+  id, item_id, claim_ids, reason, external_case_id, appointment_at,
+  item_handoff_at, handoff_recipient, item_handoff_by, finding,
+  finding_claim_id, report_reference,
+  examiner_notes, google_calendar_event_id, calendar_sync_status,
+  calendar_sync_error, calendar_synced_at, status, cancel_reason, requested_by, updated_by,
+  created_at, updated_at
 item_activity
   id, item_id, actor_id, action, details, created_at
 ```
 
-`items` also has `sim_touch_profile`, used only by the seeded demo item. It is not returned by item APIs.
+Referral records contain workflow metadata and a staff-entered finding only; do not enter biometric data or upload examination evidence.
 
 Run `npm run seed` to reset and seed the database. The server also runs `seedIfEmpty()` at startup.
 
@@ -353,7 +375,7 @@ Every sample password is `Password123` and is stored as a bcrypt hash.
 | Students | 20 |
 | Faculty | 20 |
 | Staff | 20 |
-| Items | 37, including the simulated tie-break demo item |
+| Items | 37, including the seeded tied-claim case |
 | Claims | At least 26 generated through the sample workflow |
 | Item activity | At least 90 generated through the sample workflow |
 | Categories | 11 |
@@ -373,9 +395,9 @@ Run:
 npm test
 ```
 
-The suite contains **98 tests across 30 suites**. The latest local run passed all 98 tests with no failures or cancellations. Full terminal output is saved in [`docs/test-results.txt`](docs/test-results.txt).
+The latest local test count and result are recorded in [`docs/test-results.txt`](docs/test-results.txt).
 
-![Earlier test run showing 92 tests passed before the simulated tie-break tests were added](docs/screenshots/test-results.png)
+![Earlier historical test run showing 92 tests passed](docs/screenshots/test-results.png)
 
 The `ai-slop` branch's existing suite also passed **70 tests across 22 suites**, with zero failures or cancellations. This is branch test evidence, not a test of a separately saved raw AI-generated implementation.
 
@@ -395,24 +417,15 @@ npm test
 | [`test/claimMatching.test.js`](test/claimMatching.test.js) | Match-score calculation and labels |
 | [`test/dbMigration.test.js`](test/dbMigration.test.js) | SQLite schema migration behavior |
 | [`test/externalApis.test.js`](test/externalApis.test.js) | goQR and Brevo request and error handling |
-| [`test/forensics.test.js`](test/forensics.test.js) | Exact tie detection and deterministic synthetic comparison |
-| [`test/forensicsApi.test.js`](test/forensicsApi.test.js) | Staff/claimant access, acknowledgements, demo result, and unchanged claim status |
+| [`test/forensics.test.js`](test/forensics.test.js) | Exact top-score tie detection |
+| [`test/forensicsApi.test.js`](test/forensicsApi.test.js) | Staff-only referral creation, workflow stages, findings, and claim decisions |
 | [`test/itemStatus.test.js`](test/itemStatus.test.js) | Item status transitions |
 | [`test/text.test.js`](test/text.test.js) | Text, CSV, and date helpers |
 | [`test/validation.test.js`](test/validation.test.js) | Registration, profile, item, claim, decision, and claim-code validation |
 
-### Simulated tie-break demonstration
+### Trying the external referral workflow
 
-The seeded **Blue tumbler tie-break demo** has two pending claims with identical 100% answer scores: Allen Reyes and Mark Villanueva. Their answers cannot distinguish them, so staff can request a simulated comparison.
-
-1. Staff open either tied claim and request claimant samples from the **Fingerprint comparison workflow**.
-2. Allen and Mark complete the sample step from **My Activities**. The app records only an acknowledgement timestamp; it does not capture or save a fingerprint or template.
-3. Staff generate the comparison report. The server deterministically creates synthetic minutiae-like patterns and item impressions from a preset demo profile and shows feature counts.
-4. Staff make the normal approve/reject decision. The result does not change claim status or select an owner automatically.
-
-**Important limitation:** this is a seeded software demonstration, not fingerprint analysis. The preset profile makes the output repeatable; the generated result is not real evidence, proof of ownership, or a probability. Actual fingerprint capture and forensic validation are not implemented. Items without a seeded demo profile must use the normal in-person verification process. No third-party fingerprint API is used.
-
-To try it locally, use a disposable SQLite database with `DATABASE_URL` unset before running `npm run seed`—that command drops and recreates the configured database. Then sign in as staff, open the pending **Blue tumbler tie-break demo** claim, request the comparison, and sign in as `allen@example.com` and `mark@example.com` (password `Password123`) to acknowledge it from **My Activities**. Return to staff review and run the comparison.
+Use a disposable local SQLite database. With `DATABASE_URL` unset, run `npm run seed` (it drops and recreates the configured database). Sign in as staff, open either pending claim for **Blue tumbler - ownership review case**, and create an external referral with a reason. Then record an appointment, confirm the physical item handoff, and enter a report reference and examiner finding. No real examiner is connected; the sample records only demonstrate the administrative tracking flow. The seeded accounts use `Password123`.
 
 ## 13. Deployment
 

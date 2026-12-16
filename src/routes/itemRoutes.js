@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import * as items from '../controllers/itemController.js';
 import { createClaim } from '../controllers/claimController.js';
-import * as forensics from '../controllers/forensicController.js';
+import * as forensicReferrals from '../controllers/forensicReferralController.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { uploadPhoto } from '../middleware/upload.js';
 
@@ -16,7 +16,7 @@ router.put('/:id', requireRole('staff'), uploadPhoto, items.updateItem);
 router.patch('/:id/status', requireRole('staff'), items.changeStatus);
 router.delete('/:id', requireRole('staff'), items.deleteItem);
 router.post('/:id/claims', requireRole('student', 'faculty'), createClaim);
-router.get('/:id/forensics', requireRole('staff'), forensics.overview);
-router.post('/:id/forensics/request', requireRole('staff'), forensics.request);
-router.post('/:id/forensics/lift', requireRole('staff'), forensics.lift);
+router.get('/:id/forensics', requireRole('staff'), forensicReferrals.overview);
+router.post('/:id/forensics/referrals', requireRole('staff'), forensicReferrals.create);
+router.patch('/:id/forensics/referrals/:referralId', requireRole('staff'), forensicReferrals.update);
 export default router;
