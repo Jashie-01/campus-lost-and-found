@@ -26,14 +26,14 @@ function render() {
   const rows = visibleReferrals();
   list.innerHTML = rows.length
     ? `<table class="data-table">
-        <thead><tr><th>Case</th><th>Item</th><th>Claimants</th><th>Status</th><th>Appointment</th><th>External reference</th><th>Last updated</th></tr></thead>
+        <thead><tr><th>App referral ID</th><th>Item</th><th>Claimants</th><th>Status</th><th>Appointment</th><th>Examiner/lab reference</th><th>Last updated</th></tr></thead>
         <tbody>${rows.map((entry) => `<tr>
           <td><strong>FR-${String(entry.id).padStart(6, '0')}</strong></td>
           <td>${escapeHtml(entry.item_title)}</td>
           <td>${entry.claimants.map((claimant) => `<a class="text-brand-700 underline" href="/claim-review?id=${claimant.claim_id}">${escapeHtml(claimant.claimant_name)} <span class="text-muted">(Claim #${claimant.claim_id})</span></a>`).join('<br>')}</td>
           <td>${escapeHtml(statuses[entry.status] || entry.status)}</td>
           <td>${escapeHtml(formatAppointmentDateTime(entry.appointment_at) || 'Not scheduled')}</td>
-          <td>${escapeHtml(entry.external_case_id || 'Not assigned')}</td>
+          <td>${escapeHtml(entry.external_case_id || entry.report_reference || 'Not assigned')}</td>
           <td>${escapeHtml(formatDate(entry.updated_at))}</td>
         </tr>`).join('')}</tbody>
       </table>`

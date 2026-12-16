@@ -24,6 +24,17 @@ export async function listClaims({ claimantId, status, itemId } = {}) {
   return (await query(sql, params)).map(parse);
 }
 
+export async function listClaimantNamesByItem(itemId) {
+  return query(
+    `SELECT cl.id, u.name AS claimant_name
+     FROM claims cl
+     JOIN users u ON u.id = cl.claimant_id
+     WHERE cl.item_id = $1
+     ORDER BY cl.created_at DESC, cl.id DESC`,
+    [itemId]
+  );
+}
+
 export const findClaimById = async (id) => parse(await queryOne(`${SELECT_CLAIM} WHERE cl.id = $1`, [id]));
 export const findClaimByCode = async (code) => parse(await queryOne(`${SELECT_CLAIM} WHERE cl.claim_code = $1`, [code]));
 

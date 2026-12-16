@@ -34,7 +34,7 @@ export async function list(req, res) {
             match_score: claim.match_score
           })),
         reason: referral.reason,
-        external_case_id: referral.external_case_id,
+        external_case_id: referral.external_case_id || referral.report_reference,
         appointment_at: referral.appointment_at,
         finding: referral.finding,
         calendar_sync_status: referral.calendar_sync_status,
@@ -96,13 +96,21 @@ export async function update(req, res) {
     req.body
   );
   let calendarSync;
+  const appointmentChanged = referral.appointment_at !== previous?.appointment_at;
+  const examinerReferenceChanged = referral.external_case_id !== previous?.external_case_id;
+  const examinerChanged = referral.handoff_recipient !== previous?.handoff_recipient;
   if (req.body?.cancel === true) {
     calendarSync = await cancelReferralCalendar(referralId);
-  } else if (typeof req.body?.appointmentAt === 'string' && req.body.appointmentAt !== previous?.appointment_at) {
+  } else if (
+    (appointmentChanged || examinerReferenceChanged || examinerChanged)
+    && (previous?.appointment_at || referral.appointment_at)
+  ) {
     calendarSync = await syncReferralCalendar(referralId);
-    const [item, claims] = await Promise.all([findItemById(itemId), Claims.listClaims({ itemId })]);
-    for (const claim of claims.filter((entry) => referral.claim_ids.includes(entry.id))) {
-      claimEvents.emit('forensic:appointment-scheduled', { claim, item, referral });
+    if (appointmentChanged) {
+      const [item, claims] = await Promise.all([findItemById(itemId), Claims.listClaims({ itemId })]);
+      for (const claim of claims.filter((entry) => referral.claim_ids.includes(entry.id))) {
+        claimEvents.emit('forensic:appointment-scheduled', { claim, item, referral });
+      }
     }
   }
   res.json({

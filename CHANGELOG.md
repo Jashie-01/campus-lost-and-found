@@ -5,9 +5,9 @@ Notable changes to this project are recorded here.
 ## [Unreleased]
 
 ### Added
-- Added a staff-only Appointments page and optional Google Calendar service-account sync for referral appointments, including reschedule updates, cancellation cleanup, and retryable sync errors.
+- Added a staff-only Appointments page and optional Google Calendar service-account sync for referral appointments, including item and claimant names, examiner/lab details, reschedule updates, cancellation cleanup, and retryable sync errors.
 - Added office directions, contact details, a readable Philippine-time appointment, and a My Activities button to referral appointment emails.
-- Added staff-managed external examination referrals when at least two claims are pending, regardless of score tie, including all pending claimants, case IDs, notices, appointment and item-handoff tracking, examiner findings, and staff-controlled claim decisions.
+- Added staff-managed external examination referrals when at least two claims are pending, regardless of score tie, including all pending claimants, app case IDs, one examiner/lab reference, notices, appointment and item-handoff tracking, examiner findings, and staff-controlled claim decisions.
 - Added category-specific private verification answers to item reports and staff item edits, matching claimant prompts, and an “Other / not listed” category.
 - Added per-question reporter/claimant comparison in staff review with a backward-compatible private-details fallback for existing items.
 - Added an “Other / not listed” location with required per-item details, searchable display, and no automatic additions to the shared location choices.
@@ -33,6 +33,7 @@ Notable changes to this project are recorded here.
 - Moved the mobile navigation toggle beside Log out, removed its border, and improved icon contrast for both themes.
 - Added an HTML claim-approval email with an “Open My Activities” CTA and plain-text link fallback; uses Render’s public URL when `APP_URL` is unset.
 - Kept Manage and Edit actions on one row in the staff Items table.
+- Moved the shared external-review workflow to item details; claim review links there while retaining claimant-specific decision controls.
 - Styled the item page’s “Back to found items” link as a text-width button with a `#245B8F` border and text.
 - Styled the claim review’s “Back to claims” link as a compact button with a `#245B8F` border.
 - Restored the default categories on startup when a database already has users but is missing category rows.

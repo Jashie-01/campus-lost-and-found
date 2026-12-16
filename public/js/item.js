@@ -1,4 +1,5 @@
 import { api, requireUser, param, escapeHtml, formatDate, badge, ITEM_STATUS, CLAIM_STATUS, photoBlock, showMessage, confirmDialog, completePageLoading } from './common.js';
+import { renderExternalReview } from './external-review.js';
 
 const content = document.getElementById('content');
 const message = document.getElementById('message');
@@ -58,7 +59,6 @@ function staffPanel(data, forensics) {
     ? next.map((s) => `<button class="btn-outline" data-status="${s.value}">Mark as ${escapeHtml(s.label.toLowerCase())}</button>`).join('')
     : '';
   const pendingClaims = claims.filter((claim) => claim.status === 'pending');
-  const activeReferral = forensics.referrals.some((referral) => !['closed', 'cancelled'].includes(referral.status));
   const privateAnswers = item.private_answers ?? [];
   const privateAnswersMarkup = privateAnswers.length
     ? `<div class="flex flex-col gap-2">${privateAnswers.map(({ question, answer }) => `
@@ -75,20 +75,26 @@ function staffPanel(data, forensics) {
   const log = activity
     .map((a) => `<li class="text-sm"><span class="text-muted">${formatDate(a.created_at)}</span> · ${escapeHtml(a.action.replaceAll('_', ' '))}${a.actor_name ? ` by ${escapeHtml(a.actor_name)}` : ''}${a.details ? ` <span class="text-muted">(${escapeHtml(a.details)})</span>` : ''}</li>`)
     .join('');
-  return `<div class="flex flex-col gap-5">
-    <section class="card p-5 flex flex-col gap-2 border-[#f2c48d] bg-[#fffaf3]">
-      <h2 class="text-lg font-semibold">Private verification details (staff only)</h2>
-      ${privateAnswersMarkup}
-      <p><span class="font-semibold">${privateDetailsLabel}:</span> ${escapeHtml(item.private_details || (privateAnswers.length ? 'None recorded.' : 'None recorded yet. Add details so claims can be checked.'))}</p>
-    </section>
-    <section class="card p-5 flex flex-col gap-3">
-      <h2 class="text-lg font-semibold">Actions</h2>
-      ${next.length ? '' : '<p class="text-sm text-muted">Status changes for this item happen through its claims.</p>'}
-      <div class="flex flex-nowrap items-center gap-2 overflow-x-auto pb-1">${statusButtons}<a class="btn-outline whitespace-nowrap" href="/item-edit?id=${item.id}">Edit item</a>${pendingClaims.length >= 2 && !activeReferral ? `<a class="btn-outline whitespace-nowrap" href="/claim-review?id=${pendingClaims[0].id}&amp;requestReview=1">Request second review</a>` : ''}<button class="btn-danger-filled whitespace-nowrap" id="delete-btn">Delete</button></div>
-    </section>
-    <section class="card p-5"><h2 class="text-lg font-semibold mb-2">Claims</h2><ul>${claimRows}</ul></section>
-    <section class="card p-5"><h2 class="text-lg font-semibold mb-2">Activity</h2><ul class="flex flex-col gap-1.5">${log}</ul></section>
-  </div>`;
+  return `<div class="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
+      ${details(item)}
+      <div class="flex flex-col gap-5">
+        <section class="card p-5 flex flex-col gap-2 border-[#f2c48d] bg-[#fffaf3]">
+          <h2 class="text-lg font-semibold">Private verification details (staff only)</h2>
+          ${privateAnswersMarkup}
+          <p><span class="font-semibold">${privateDetailsLabel}:</span> ${escapeHtml(item.private_details || (privateAnswers.length ? 'None recorded.' : 'None recorded yet. Add details so claims can be checked.'))}</p>
+        </section>
+        <section class="card p-5 flex flex-col gap-3">
+          <h2 class="text-lg font-semibold">Actions</h2>
+          ${next.length ? '' : '<p class="text-sm text-muted">Status changes for this item happen through its claims.</p>'}
+          <div class="flex flex-nowrap items-center gap-2 overflow-x-auto pb-1">${statusButtons}<a class="btn-outline whitespace-nowrap" href="/item-edit?id=${item.id}">Edit item</a><button class="btn-danger-filled whitespace-nowrap" id="delete-btn">Delete</button></div>
+        </section>
+        <section class="card p-5"><h2 class="text-lg font-semibold mb-2">Claims</h2><ul>${claimRows}</ul></section>
+      </div>
+    </div>
+    <div class="flex flex-col gap-5">
+      ${pendingClaims.length >= 2 || forensics.referrals.length ? '<section id="external-review" class="card p-5 flex flex-col gap-4 border-[#c9bdf2] bg-[#faf8ff]"></section>' : ''}
+      <section class="card p-5"><h2 class="text-lg font-semibold mb-2">Activity</h2><ul class="flex flex-col gap-1.5">${log}</ul></section>
+    </div>`;
 }
 
 async function load() {
@@ -97,7 +103,13 @@ async function load() {
       api(`/api/items/${encodeURIComponent(id)}`),
       user.role === 'staff' ? api(`/api/items/${encodeURIComponent(id)}/forensics`) : Promise.resolve(null)
     ]);
-    content.innerHTML = details(data.item) + (user.role === 'staff' ? staffPanel(data, forensics) : claimPanel(data));
+    if (user.role === 'staff') {
+      content.classList.remove('lg:grid-cols-[1fr_1.1fr]');
+      content.innerHTML = staffPanel(data, forensics);
+      renderExternalReview(forensics, data.item.id, message, load);
+    } else {
+      content.innerHTML = details(data.item) + claimPanel(data);
+    }
     content.removeAttribute('aria-busy');
     document.title = `${data.item.title} · PSU Lost & Found`;
     wire(data);

@@ -41,7 +41,7 @@
       <p class="text-sm">Middleware in order: helmet → cors → cookie-parser → express.json → requestLogger (custom) → routes → requireAuth / requireRole (custom) → multer (photo upload) → errorHandler. Routes: <code>/api/auth</code>, <code>/api/items</code>, <code>/api/claims</code>, <code>/api/reports</code>, lookups. Controllers call services: validation, claimMatching (score), forensic referral tracking, itemStatus (status rules), aging, claimCode (crypto), qr, photoStorage, email, events (EventEmitter). <span class="chip bg-brand-50 text-brand-900">Live</span></p></li>
     <li class="text-center text-sm text-muted dark:text-[#b8c2bd]">SQL queries (pg on Render, node:sqlite locally)</li>
     <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><h3 class="font-semibold mb-1">5. Data</h3>
-      <p class="text-sm">Tables: users, items (including per-item custom location details), claims, forensic_referrals (referral reason, appointment/handoff dates, examiner finding and report reference, Google event ID and sync state), item_activity (audit log), categories (with ownership questions), locations. The app stores no fingerprint images, templates, or biometric identifiers. A typed Other / not listed location is saved on its item and is not automatically added to shared choices. Files: logs/access.log, logs/emails.log, exports/*.csv, public/uploads. <span class="chip bg-brand-50 text-brand-900">Live</span></p></li>
+      <p class="text-sm">Tables: users, items (including per-item custom location details), claims, forensic_referrals (referral reason, one examiner/lab reference, appointment/handoff dates, examiner finding, Google event ID and sync state), item_activity (audit log), categories (with ownership questions), locations. The app stores no fingerprint images, templates, or biometric identifiers. A typed Other / not listed location is saved on its item and is not automatically added to shared choices. Files: logs/access.log, logs/emails.log, exports/*.csv, public/uploads. <span class="chip bg-brand-50 text-brand-900">Live</span></p></li>
     <li class="text-center text-sm text-muted dark:text-[#b8c2bd]">HTTPS · fetch with 5-second timeout (server side only)</li>
     <li class="card p-4 dark:bg-[#17211d] dark:border-[#2a3a33]"><h3 class="font-semibold mb-1">6. External APIs</h3>
       <p class="text-sm">goQR for claim QR codes <span class="chip bg-brand-50 text-brand-900">Live</span> · Cloudinary for item photos <span class="chip bg-[#fdf0e1] text-[#9a4a06]">Inactive until keys are set</span> · Brevo for claim and referral emails <span class="chip bg-[#ede9fe] text-[#5b21b6]">Simulated to a log file until a key is set</span> · Payments: none, the system collects no money.</p></li>
@@ -75,7 +75,7 @@
   <div class="card p-5 dark:bg-[#17211d] dark:border-[#2a3a33]">
     <h3 class="font-semibold mb-2">Approving and releasing an item</h3>
     <ol class="list-decimal pl-5 text-sm flex flex-col gap-1">
-      <li>Staff open Claim review: reporter and claimant answers are shown side by side, with matched words highlighted.</li>
+      <li>Staff open Claim review: reporter and claimant answers are shown side by side, with matched words highlighted. The item-wide secondary review is managed from item details; claim review links to it and keeps claimant-specific decision controls.</li>
       <li><code>PATCH /api/claims/:id/decision</code> with <code>approve</code>.</li>
       <li><code>generateClaimCode</code> (crypto) issues LF-XXXXXXXX; other pending claims are rejected; item becomes Awaiting pickup.</li>
       <li><code>claimEvents.emit('claim:approved')</code>; a listener sends the email in the background.</li>
@@ -88,7 +88,7 @@
     <ol class="list-decimal pl-5 text-sm flex flex-col gap-1">
       <li>Staff review an exact top-score tie or may request a discretionary review when other evidence leaves uncertainty. Requests are available with at least two pending claims and include all pending claimants.</li>
       <li>If appropriate, staff create an internal case record with a reason. The app assigns a case ID and emails the tied claimants; staff contact the examiner outside the app.</li>
-      <li>The staff-only Referral Cases page lists active and previous cases. Staff record the appointment, external case reference, handoff recipient and timestamp, and report reference from claim review.</li>
+      <li>The staff-only Referral Cases page lists active and previous cases. Staff record one examiner/lab case or report reference, the appointment, and the handoff recipient and timestamp.</li>
       <li>Appointment emails show the date and time in Philippine Time, the campus office location and contact, and a link to My Activities.</li>
       <li>The staff-only Appointments page embeds the configured Google Calendar and provides a sync-status table. Staff need Google Calendar access to view the private embed. Service-account credentials enable one-hour event sync and a bulk sync action for app-managed referrals.</li>
       <li>A qualified examiner works outside the app. Staff enter the authorized finding; the app stores no fingerprint data and performs no biometric comparison.</li>

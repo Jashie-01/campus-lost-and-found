@@ -58,10 +58,17 @@ describe('Google Calendar service account integration', () => {
     assert.equal(url.searchParams.get('mode'), 'MONTH');
   });
 
-  test('creates an event using a signed service-account token and the minimal event payload', async () => {
+  test('creates an event using a signed service-account token and the expected payload', async () => {
     const event = {
       summary: 'FR-000001 - External review appointment',
-      description: 'Staff-managed external review. Do not add claimant or examiner evidence details.',
+      description: [
+        'Staff-managed external review.',
+        'Item: Blue tumbler',
+        'Claimants: Allen Reyes, Mark Villanueva',
+        'Examiner/lab: Forensic Services Unit',
+        'Examiner/lab reference: LAB-2026-014',
+        'Staff appointments: https://campus.example/appointments'
+      ].join('\n'),
       location: 'PSU Lost and Found Office, Pangasinan State University - Lingayen Campus',
       start: { dateTime: '2026-12-21T04:29:00', timeZone: 'Asia/Manila' },
       end: { dateTime: '2026-12-21T05:29:00', timeZone: 'Asia/Manila' }
