@@ -17,19 +17,19 @@ function validateCreateInput(body) {
   const reason = text(body?.reason);
   const externalCaseId = text(body?.externalCaseId);
   if (reason.length < 5 || reason.length > 500) throw badRequest('Explain why an external examination referral is appropriate (5 to 500 characters).');
-  if (externalCaseId.length > 100) throw badRequest('External case reference must be 100 characters or fewer.');
+  if (externalCaseId.length > 160) throw badRequest('Examiner/lab reference must be 160 characters or fewer.');
   return { reason, externalCaseId: externalCaseId || null };
 }
 
 function validateUpdateInput(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw badRequest('Referral update must be an object.');
-  const allowed = ['externalCaseId', 'appointmentAt', 'itemHandoff', 'handoffRecipient', 'finding', 'findingClaimId', 'reportReference', 'examinerNotes', 'cancel', 'cancelReason'];
+  const allowed = ['externalCaseId', 'appointmentAt', 'itemHandoff', 'handoffRecipient', 'finding', 'findingClaimId', 'examinerNotes', 'cancel', 'cancelReason'];
   if (Object.keys(body).some((key) => !allowed.includes(key))) throw badRequest('Referral update contains an unknown field.');
 
   const input = {};
   if (Object.hasOwn(body, 'externalCaseId')) {
     const value = text(body.externalCaseId);
-    if (!value || value.length > 100) throw badRequest('Enter an external case reference of 1 to 100 characters.');
+    if (!value || value.length > 160) throw badRequest('Enter an examiner/lab reference of 1 to 160 characters.');
     input.externalCaseId = value;
   }
   if (Object.hasOwn(body, 'appointmentAt')) {
@@ -68,11 +68,6 @@ function validateUpdateInput(body) {
     if (!Number.isInteger(value) || value <= 0) throw badRequest('Choose a valid claimant for the examiner finding.');
     input.findingClaimId = value;
   }
-  if (Object.hasOwn(body, 'reportReference')) {
-    const value = text(body.reportReference);
-    if (!value || value.length > 160) throw badRequest('Report reference must be 1 to 160 characters.');
-    input.reportReference = value;
-  }
   if (Object.hasOwn(body, 'examinerNotes')) {
     const value = text(body.examinerNotes);
     if (value.length > 1000) throw badRequest('Examiner summary must be 1000 characters or fewer.');
@@ -90,7 +85,6 @@ function validateUpdateInput(body) {
   if (!Object.keys(input).length) throw badRequest('Provide at least one referral update.');
   if (input.itemHandoff && !input.handoffRecipient) throw badRequest('Record who received the item when confirming the handoff.');
   if (input.handoffRecipient && !input.itemHandoff) throw badRequest('Record the recipient together with the item handoff.');
-  if (input.finding && !input.reportReference) throw badRequest('A report reference is required when recording an examiner finding.');
   if (input.findingClaimId && !['associated', 'excluded'].includes(input.finding)) {
     throw badRequest('Select a claimant only for an associated or excluded finding.');
   }
@@ -155,6 +149,9 @@ export async function updateForensicReferral(itemId, referralId, staffId, body) 
   if (!referral || referral.item_id !== itemId) throw notFound('Referral not found.');
   if (CLOSED_STATUSES.includes(referral.status)) throw conflict(`This referral is already ${referral.status}.`);
   const input = validateUpdateInput(body);
+  if (input.finding && !input.externalCaseId && !referral.external_case_id && !referral.report_reference) {
+    throw badRequest('Enter an examiner/lab reference before recording an examiner finding.');
+  }
 
   if (input.cancel) {
     if (referral.finding) throw conflict('A referral with an examiner finding cannot be cancelled; finish the staff claim decision.');
@@ -186,7 +183,6 @@ export async function updateForensicReferral(itemId, referralId, staffId, body) 
     itemHandoffBy: input.itemHandoff ? staffId : undefined,
     finding: input.finding,
     findingClaimId: input.findingClaimId,
-    reportReference: input.reportReference,
     examinerNotes: input.examinerNotes,
     status: input.finding || referral.finding
       ? 'finding_recorded'

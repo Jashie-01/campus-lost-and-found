@@ -40,7 +40,6 @@ export async function updateReferral(id, {
   itemHandoffBy,
   finding,
   findingClaimId,
-  reportReference,
   examinerNotes,
   status,
   cancelReason,
@@ -56,14 +55,13 @@ export async function updateReferral(id, {
      item_handoff_by = COALESCE($6, item_handoff_by),
      finding = COALESCE($7, finding),
      finding_claim_id = COALESCE($8, finding_claim_id),
-     report_reference = COALESCE($9, report_reference),
-     examiner_notes = COALESCE($10, examiner_notes),
-     status = $11,
-     cancel_reason = COALESCE($12, cancel_reason),
-     updated_by = $13,
-     updated_at = $14
+     examiner_notes = COALESCE($9, examiner_notes),
+     status = $10,
+     cancel_reason = COALESCE($11, cancel_reason),
+     updated_by = $12,
+     updated_at = $13
      WHERE id = $1`,
-    [id, externalCaseId, appointmentAt, itemHandoffAt, handoffRecipient, itemHandoffBy, finding, findingClaimId, reportReference, examinerNotes, status, cancelReason, updatedBy, now]
+    [id, externalCaseId, appointmentAt, itemHandoffAt, handoffRecipient, itemHandoffBy, finding, findingClaimId, examinerNotes, status, cancelReason, updatedBy, now]
   );
   return findReferralById(id);
 }

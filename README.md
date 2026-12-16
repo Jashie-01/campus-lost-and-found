@@ -65,12 +65,12 @@ Additional enforced behavior includes:
 - Passwords are bcrypt hashes and authentication uses signed JWTs stored in an HTTP-only cookie.
 - Private item answers are hidden from students and faculty.
 - An exact top-score tie or unresolved concerns in other evidence can prompt staff to create an external examination referral. When at least two claims are pending, staff can request a review regardless of score differences; all pending claimants are included and staff document the reason.
-- Staff track the appointment, item handoff, report reference, and examiner finding; ownership decisions remain with staff.
+- Staff track the appointment, item handoff, one examiner/lab reference, and the examiner finding; ownership decisions remain with staff.
 - The app does not collect fingerprints, store biometric data, or perform forensic analysis. External examiners work outside the app; there is no examiner account role.
 
 ### External forensic referral workflow
 
-When two or more pending claims tie for the highest answer score, staff review the claim details and other available evidence. Staff may also request an external examination when they remain uncertain for other reasons, even when there is no score tie. A second-review request is available whenever at least two claims are pending, regardless of score differences, and includes all pending claimants; staff document the reason. The staff-only **Referral Cases** page provides a list of active and previous cases and links back to claim review to manage each referral. The **Appointments** page embeds the configured Google Calendar and provides a table with appointment and sync status. The embedded calendar is restricted by Google Calendar sharing permissions; staff must sign in to a Google account that has access. When configured, appointment changes sync automatically; staff can also use **Sync calendar** to update all app-managed referral events and remove events for closed or cancelled cases, or open the configured Google Calendar directly. This does not change unrelated events in that calendar. Claimant emails remain separate. Appointment emails show a readable Philippine-time date, direct claimants to the PSU Lost and Found Office at Pangasinan State University - Lingayen Campus, provide staff contact details, and link to My Activities. Calendar events contain only the referral case ID and general review details; claimants are not added as Calendar attendees. Staff must contact the examiner and arrange the examination outside the app; neither the website nor Calendar integration books a lab appointment. A qualified examiner performs any actual examination outside the app. Staff record the examiner's authorized finding and make the final ownership decision; a finding is not automatic proof of ownership.
+When two or more pending claims tie for the highest answer score, staff review the claim details and other available evidence. Staff may also request an external examination when they remain uncertain for other reasons, even when there is no score tie. A second-review request is available whenever at least two claims are pending, regardless of score differences, and includes all pending claimants; staff document the reason. Staff manage the item-wide referral, appointment, handoff, and examiner finding from the item details page; each claim review links to that shared section while keeping its own comparison and decision controls. The staff-only **Referral Cases** page provides a list of active and previous cases. The **Appointments** page embeds the configured Google Calendar and provides a table with appointment and sync status. The embedded calendar is restricted by Google Calendar sharing permissions; staff must sign in to a Google account that has access. When configured, appointment, examiner/lab reference, and handoff-recipient updates sync automatically; staff can also use **Sync calendar** to update all app-managed referral events and remove events for closed or cancelled cases, or open the configured Google Calendar directly. This does not change unrelated events in that calendar. Calendar event descriptions include the item title, claimant names, examiner/lab name, and one examiner/lab reference. They do not include claimant contact details, private answers, examiner findings, or biometric data; claimants are not added as Calendar attendees. Claimant emails remain separate. Appointment emails show a readable Philippine-time date, direct claimants to the PSU Lost and Found Office at Pangasinan State University - Lingayen Campus, provide staff contact details, and link to My Activities. Staff must contact the examiner and arrange the examination outside the app; neither the website nor Calendar integration books a lab appointment. A qualified examiner performs any actual examination outside the app. Staff record the examiner's authorized finding and make the final ownership decision; a finding is not automatic proof of ownership.
 
 The seeded **Blue tumbler - ownership review case** provides two fictional claimants with matching 100% answer scores so the referral workflow can be tried locally. It contains no simulated fingerprints or fabricated examiner report. The app stores no fingerprint images, templates, or biometric identifiers.
 
@@ -179,8 +179,8 @@ The API returns JSON unless it is an image or CSV download. The standard error s
 | GET | `/api/claims/:id/qr` | Return a claim-code QR image | None | `200 image/png` | Claim owner or staff |
 | DELETE | `/api/claims/:id` | Withdraw a pending claim | None | `204` | Claim owner |
 | GET | `/api/items/:id/forensics` | Exact top-score tie and external referral history | None | `200 overview` | Staff |
-| POST | `/api/items/:id/forensics/referrals` | Create a referral for an exact tie or staff-discretionary review | `reason`, optional `externalCaseId`; includes all pending claims | `201 referral`; `409` if fewer than two claims are pending or an active referral exists | Staff |
-| PATCH | `/api/items/:id/forensics/referrals/:referralId` | Track appointment, item handoff recipient, examiner finding, report reference, or cancellation | `appointmentAt`, `itemHandoff` + `handoffRecipient`, `finding`, `findingClaimId`, `reportReference`, `examinerNotes`, or `cancel` fields | `200 referral`; `400` invalid input; `409` invalid workflow step | Staff |
+| POST | `/api/items/:id/forensics/referrals` | Create a referral for an exact tie or staff-discretionary review | `reason`, optional `externalCaseId` (examiner/lab case or report reference); includes all pending claims | `201 referral`; `409` if fewer than two claims are pending or an active referral exists | Staff |
+| PATCH | `/api/items/:id/forensics/referrals/:referralId` | Track the examiner/lab reference, appointment, item handoff, examiner finding, or cancellation | `externalCaseId`, `appointmentAt`, `itemHandoff` + `handoffRecipient`, `finding`, `findingClaimId`, `examinerNotes`, or `cancel` fields | `200 referral`; `400` invalid input; `409` invalid workflow step | Staff |
 | GET | `/api/forensics/calendar-status` | Calendar configuration and direct Google Calendar link | None | `200 calendar` | Staff |
 | GET | `/api/forensics/referrals` | List referral appointments and sync status | None | `200 referrals` | Staff |
 | POST | `/api/forensics/calendar-sync` | Sync all app-managed referral appointments and clean up closed/cancelled events | None | `200 calendarSync` summary | Staff |
@@ -356,13 +356,15 @@ claims
 forensic_referrals
   id, item_id, claim_ids, reason, external_case_id, appointment_at,
   item_handoff_at, handoff_recipient, item_handoff_by, finding,
-  finding_claim_id, report_reference,
-  examiner_notes, google_calendar_event_id, calendar_sync_status,
+  finding_claim_id, examiner_notes,
+  google_calendar_event_id, calendar_sync_status,
   calendar_sync_error, calendar_synced_at, status, cancel_reason, requested_by, updated_by,
   created_at, updated_at
 item_activity
   id, item_id, actor_id, action, details, created_at
 ```
+
+The legacy `report_reference` column is retained for existing records. New referrals use `external_case_id` for the single examiner/lab reference.
 
 Referral records contain workflow metadata and a staff-entered finding only; do not enter biometric data or upload examination evidence.
 
@@ -425,7 +427,7 @@ npm test
 
 ### Trying the external referral workflow
 
-Use a disposable local SQLite database. With `DATABASE_URL` unset, run `npm run seed` (it drops and recreates the configured database). Sign in as staff, open either pending claim for **Blue tumbler - ownership review case**, and create an external referral with a reason. Then record an appointment, confirm the physical item handoff, and enter a report reference and examiner finding. No real examiner is connected; the sample records only demonstrate the administrative tracking flow. The seeded accounts use `Password123`.
+Use a disposable local SQLite database. With `DATABASE_URL` unset, run `npm run seed` (it drops and recreates the configured database). Sign in as staff, open either pending claim for **Blue tumbler - ownership review case**, and create an external referral with a reason. Then record an appointment, confirm the physical item handoff, enter the examiner/lab reference, and record the examiner finding. No real examiner is connected; the sample records only demonstrate the administrative tracking flow. The seeded accounts use `Password123`.
 
 ## 13. Deployment
 

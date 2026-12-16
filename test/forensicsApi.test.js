@@ -220,6 +220,12 @@ describe('external forensic referral API', () => {
     assert.equal(synced.status, 200);
     assert.equal(synced.body.calendarSync.status, 'synced');
     assert.equal(synced.body.referral.google_calendar_event_id, 'calendar-event-1');
+    const referenceUpdated = await call('PATCH', `/api/items/${itemId}/forensics/referrals/${referral.id}`, {
+      as: 'staff',
+      body: { externalCaseId: 'LAB-1043' }
+    });
+    assert.equal(referenceUpdated.status, 200);
+    assert.equal(referenceUpdated.body.calendarSync.status, 'synced');
     const rescheduledAt = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString().slice(0, 16);
     const rescheduled = await call('PATCH', `/api/items/${itemId}/forensics/referrals/${referral.id}`, {
       as: 'staff',
@@ -250,7 +256,7 @@ describe('external forensic referral API', () => {
 
     assert.equal((await call('PATCH', `/api/items/${itemId}/forensics/referrals/${referral.id}`, {
       as: 'staff',
-      body: { finding: 'associated', reportReference: 'LAB-REPORT-1042' }
+      body: { finding: 'associated', findingClaimId: claims.allen, reportReference: 'LAB-REPORT-1042' }
     })).status, 400);
 
     const finding = await call('PATCH', `/api/items/${itemId}/forensics/referrals/${referral.id}`, {
@@ -258,13 +264,14 @@ describe('external forensic referral API', () => {
       body: {
         finding: 'associated',
         findingClaimId: claims.allen,
-        reportReference: 'LAB-REPORT-1042',
+        externalCaseId: 'LAB-1043',
         examinerNotes: 'The examiner reported an association with this claimant reference sample.'
       }
     });
     assert.equal(finding.status, 200);
     assert.equal(finding.body.referral.status, 'finding_recorded');
     assert.equal(finding.body.referral.finding_claim_id, claims.allen);
+    assert.equal(finding.body.referral.external_case_id, 'LAB-1043');
 
     assert.equal((await call('PATCH', `/api/claims/${claims.allen}/decision`, {
       as: 'staff',
@@ -279,9 +286,14 @@ describe('external forensic referral API', () => {
     const updated = await call('GET', `/api/items/${itemId}/forensics`, { as: 'staff' });
     assert.equal(updated.body.referrals[0].status, 'closed');
     assert.equal(updated.body.referrals[0].calendar_sync_status, 'cancelled');
-    assert.deepEqual(calendarRequests.map((request) => request.method), ['POST', 'PATCH', 'PATCH', 'DELETE']);
+    assert.deepEqual(calendarRequests.map((request) => request.method), ['POST', 'PATCH', 'PATCH', 'PATCH', 'PATCH', 'DELETE']);
     const calendarEvent = JSON.parse(calendarRequests[0].body);
     assert.equal(calendarEvent.summary, `FR-${String(referral.id).padStart(6, '0')} - External review appointment`);
+    assert.match(calendarEvent.description, /Item: Blue tumbler - ownership review case/);
+    assert.match(calendarEvent.description, /Claimants: .*Allen Reyes/);
+    assert.match(calendarEvent.description, /Claimants: .*Mark Villanueva/);
+    assert.match(calendarEvent.description, /Examiner\/lab reference: LAB-1042/);
+    assert.doesNotMatch(calendarEvent.description, /allen@example\.com|mark@example\.com|private answer|fingerprint|examiner finding/i);
     assert.equal(calendarEvent.start.dateTime, `${appointmentAt}:00`);
     assert.equal(calendarEvent.start.timeZone, 'Asia/Manila');
     const [, year, month, day, hour, minute] = appointmentAt.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
@@ -290,6 +302,10 @@ describe('external forensic referral API', () => {
       .slice(0, 19);
     assert.equal(calendarEvent.end.dateTime, expectedEnd);
     assert.equal(Object.hasOwn(calendarEvent, 'attendees'), false);
+    assert.match(JSON.parse(calendarRequests[1].body).description, /Examiner\/lab reference: LAB-1043/);
+    assert.equal(JSON.parse(calendarRequests[2].body).start.dateTime, `${rescheduledAt}:00`);
+    const handoffEvent = JSON.parse(calendarRequests[4].body);
+    assert.match(handoffEvent.description, /Examiner\/lab: Forensic Services Unit/);
     const pending = await call('GET', '/api/claims?status=pending', { as: 'staff' });
     assert.equal(pending.body.claims.some((claim) => claim.item_id === itemId), false);
     const schema = await queryOne("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'claims'");

@@ -1,4 +1,5 @@
 import { config } from '../config.js';
+import * as Claims from '../models/claimModel.js';
 import * as Referrals from '../models/forensicReferralModel.js';
 import { findItemById } from '../models/itemModel.js';
 import { nowIso } from '../utils/dates.js';
@@ -7,6 +8,7 @@ import { deleteGoogleCalendarEvent, googleCalendarConfigStatus, upsertGoogleCale
 
 const TERMINAL_STATUSES = ['closed', 'cancelled'];
 const EVENT_DURATION_MINUTES = 60;
+const singleLine = (value) => (typeof value === 'string' ? value.replace(/[\r\n]+/g, ' ').trim() : '');
 
 function formatWallTime(date) {
   const pad = (value) => String(value).padStart(2, '0');
@@ -31,14 +33,30 @@ function appointmentTimes(value) {
   return { start: formatWallTime(start), end: formatWallTime(end) };
 }
 
-function buildEvent(referral) {
+async function buildEvent(referral) {
   const { timeZone } = config.googleCalendar;
   const { start, end } = appointmentTimes(referral.appointment_at);
   const caseNumber = `FR-${String(referral.id).padStart(6, '0')}`;
+  const [item, claims] = await Promise.all([
+    findItemById(referral.item_id),
+    Claims.listClaimantNamesByItem(referral.item_id)
+  ]);
+  if (!item) throw notFound('Item not found for referral calendar event.');
+  const claimants = referral.claim_ids.map((claimId) =>
+    singleLine(claims.find((claim) => claim.id === claimId)?.claimant_name) || `Claim #${claimId}`
+  );
+  const externalReference = singleLine(referral.external_case_id || referral.report_reference) || 'Not assigned';
   const appointmentsUrl = new URL('/appointments', config.appUrl).toString();
   return {
     summary: `${caseNumber} - External review appointment`,
-    description: `Staff-managed external review. Do not add claimant or examiner evidence details.\nStaff appointments: ${appointmentsUrl}`,
+    description: [
+      'Staff-managed external review.',
+      `Item: ${singleLine(item.title)}`,
+      `Claimants: ${claimants.join(', ') || 'Not available'}`,
+      `Examiner/lab: ${singleLine(referral.handoff_recipient) || 'Not assigned'}`,
+      `Examiner/lab reference: ${externalReference}`,
+      `Staff appointments: ${appointmentsUrl}`
+    ].join('\n'),
     location: `${config.office.name}, ${config.office.location}`,
     start: { dateTime: start, timeZone },
     end: { dateTime: end, timeZone }
@@ -72,7 +90,7 @@ export async function syncReferralCalendar(referralId) {
 
   let eventId;
   try {
-    eventId = await upsertGoogleCalendarEvent(referral.google_calendar_event_id, buildEvent(referral));
+    eventId = await upsertGoogleCalendarEvent(referral.google_calendar_event_id, await buildEvent(referral));
   } catch (error) {
     console.error(`[calendar] sync failed for referral ${referralId}: ${error.message}`);
     return saveSyncState(referralId, {
