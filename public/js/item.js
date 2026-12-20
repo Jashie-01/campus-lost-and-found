@@ -1,5 +1,4 @@
 import { api, requireUser, param, escapeHtml, formatDate, badge, ITEM_STATUS, CLAIM_STATUS, photoBlock, showMessage, confirmDialog, completePageLoading } from './common.js';
-import { renderExternalReview } from './external-review.js';
 
 const content = document.getElementById('content');
 const message = document.getElementById('message');
@@ -53,7 +52,7 @@ function claimPanel(data) {
   </section>`;
 }
 
-function staffPanel(data, forensics) {
+function staffPanel(data, lab) {
   const { item, claims, activity, next_statuses: next } = data;
   const statusButtons = next.length
     ? next.map((s) => `<button class="btn-outline" data-status="${s.value}">Mark as ${escapeHtml(s.label.toLowerCase())}</button>`).join('')
@@ -92,21 +91,20 @@ function staffPanel(data, forensics) {
       </div>
     </div>
     <div class="flex flex-col gap-5">
-      ${pendingClaims.length >= 2 || forensics.referrals.length ? '<section id="external-review" class="card p-5 flex flex-col gap-4 border-[#c9bdf2] bg-[#faf8ff]"></section>' : ''}
+      ${lab.tie.tied ? `<section class="card p-5 flex flex-col gap-3 border-brand-100 bg-brand-50"><h2 class="text-lg font-semibold">Forensic lab examination (simulation)</h2><p class="text-sm text-muted">The top claims are tied. Staff can run the simulated lab demonstration to compare them.</p><a class="btn-primary self-start" href="/forensic-lab?item=${item.id}">Open forensic lab</a></section>` : ''}
       <section class="card p-5"><h2 class="text-lg font-semibold mb-2">Activity</h2><ul class="flex flex-col gap-1.5">${log}</ul></section>
     </div>`;
 }
 
 async function load() {
   try {
-    const [data, forensics] = await Promise.all([
+    const [data, lab] = await Promise.all([
       api(`/api/items/${encodeURIComponent(id)}`),
-      user.role === 'staff' ? api(`/api/items/${encodeURIComponent(id)}/forensics`) : Promise.resolve(null)
+      user.role === 'staff' ? api(`/api/items/${encodeURIComponent(id)}/lab`) : Promise.resolve(null)
     ]);
     if (user.role === 'staff') {
       content.classList.remove('lg:grid-cols-[1fr_1.1fr]');
-      content.innerHTML = staffPanel(data, forensics);
-      renderExternalReview(forensics, data.item.id, message, load);
+      content.innerHTML = staffPanel(data, lab);
     } else {
       content.innerHTML = details(data.item) + claimPanel(data);
     }

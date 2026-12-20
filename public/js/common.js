@@ -225,11 +225,11 @@ export function completePageLoading() {
 const NAV = {
   student: [['/', 'Found items'], ['/report', 'Report found item'], ['/my-claims', 'My Activities'], ['/profile', 'Profile']],
   faculty: [['/', 'Found items'], ['/report', 'Report found item'], ['/my-claims', 'My Activities'], ['/profile', 'Profile']],
-  staff: [['/', 'Public view'], ['/staff-claims', 'Claims'], ['/referral-cases', 'Referral cases'], ['/appointments', 'Appointments'], ['/staff-items', 'Items'], ['/aging', 'Aging report'], ['/report', 'Log item'], ['/profile', 'Profile']]
+  staff: [['/', 'Public view'], ['/staff-claims', 'Claims'], ['/staff-items', 'Items'], ['/aging', 'Aging report'], ['/report', 'Log item'], ['/profile', 'Profile']]
 };
 const ROLE_LABEL = { student: 'Student', faculty: 'Faculty', staff: 'Security staff' };
 const HEADER_USER_CACHE = 'campus-lost-and-found.header-user';
-const STAFF_WORKSPACE_PATHS = new Set(['/', '/staff-claims', '/referral-cases', '/appointments', '/staff-items', '/aging', '/report', '/item', '/item-edit', '/claim-review', '/profile']);
+const STAFF_WORKSPACE_PATHS = new Set(['/', '/staff-claims', '/staff-items', '/aging', '/report', '/item', '/item-edit', '/claim-review', '/forensic-lab', '/profile']);
 
 export function cacheHeaderUser(user) {
   sessionStorage.setItem(HEADER_USER_CACHE, JSON.stringify({ name: user.name, role: user.role }));

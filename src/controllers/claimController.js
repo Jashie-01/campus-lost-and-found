@@ -11,8 +11,7 @@ import { claimEvents } from '../services/events.js';
 import { getQrPng } from '../services/qr.js';
 import { isStaff } from '../middleware/auth.js';
 import { config } from '../config.js';
-import { closeResolvedReferrals } from '../services/forensicReferral.js';
-import { findActiveReferral } from '../models/forensicReferralModel.js';
+import { activeExamination, discardFingerprints } from '../services/forensicLab.js';
 import { badRequest, conflict, forbidden, notFound } from '../utils/httpError.js';
 import { parseId, withoutKeys } from './helpers.js';
 
@@ -81,13 +80,12 @@ export async function decideClaim(req, res) {
   const claim = await Claims.findClaimById(id);
   if (!claim) throw notFound('Claim not found.');
   if (claim.status !== 'pending') throw conflict(`This claim is already ${claim.status}.`);
-  const referral = await findActiveReferral(claim.item_id);
-  if (referral?.claim_ids.includes(claim.id) && !referral.finding) {
-    throw conflict('Record the examiner finding or cancel the external referral before deciding this claim.');
+  const exam = await activeExamination(claim.item_id);
+  const override = decision === 'approve' && exam?.verdict === 'strong' && exam.leader_claim_id !== id;
+  if (override && (notes ?? '').length < 10) {
+    throw badRequest('The simulated fingerprint examination favours another claimant. Write a reason (10+ characters) to approve this claim anyway.');
   }
-  if (referral?.finding && referral.claim_ids.includes(claim.id) && (!notes || notes.length < 5)) {
-    throw badRequest('Add a short reason explaining how the examiner finding and other evidence informed this decision.');
-  }
+  const claimantIds = (await Claims.listClaims({ itemId: claim.item_id })).map((entry) => entry.claimant_id);
 
   const item = await findItemById(claim.item_id);
   const claimant = await findUserById(claim.claimant_id);
@@ -97,14 +95,14 @@ export async function decideClaim(req, res) {
     updated = await Claims.updateClaimStatus(id, { status: 'approved', claimCode: generateClaimCode(), decidedBy: req.user.id, notes });
     await Claims.rejectOtherPending(claim.item_id, id, req.user.id);
     await setItemStatus(claim.item_id, 'awaiting_pickup');
-    await logActivity(claim.item_id, req.user.id, 'claim_approved', `Claim #${id} approved`);
-    await closeResolvedReferrals(claim.item_id, req.user.id);
+    await logActivity(claim.item_id, req.user.id, 'claim_approved', override ? `Claim #${id} approved against the simulated fingerprint ranking: ${notes}` : `Claim #${id} approved`);
+    await discardFingerprints(claim.item_id, claimantIds);
     claimEvents.emit('claim:approved', { claim: updated, item, claimant });
   } else {
     updated = await Claims.updateClaimStatus(id, { status: 'rejected', decidedBy: req.user.id, notes });
     await releasePendingHold(claim.item_id);
+    await discardFingerprints(claim.item_id, [claim.claimant_id]);
     await logActivity(claim.item_id, req.user.id, 'claim_rejected', `Claim #${id}: ${notes}`);
-    await closeResolvedReferrals(claim.item_id, req.user.id);
     claimEvents.emit('claim:rejected', { claim: updated, item, claimant, notes });
   }
   res.json({ claim: updated });
@@ -133,7 +131,7 @@ export async function withdrawClaim(req, res) {
   await Claims.updateClaimStatus(id, { status: 'withdrawn' });
   await releasePendingHold(claim.item_id);
   await logActivity(claim.item_id, req.user.id, 'claim_withdrawn', `Claim #${id}`);
-  await closeResolvedReferrals(claim.item_id, req.user.id);
+  await discardFingerprints(claim.item_id, [claim.claimant_id]);
   res.status(204).end();
 }
 

@@ -36,63 +36,8 @@ export function buildClaimApprovedEmail({ claim, item, claimant }, appUrl = conf
   };
 }
 
-export function buildForensicReferralEmail({ claim, item, referral }) {
-  const text = `Hi ${claim.claimant_name},\n\nStaff have opened an external review case concerning your claim on "${item.title}". This does not decide the claim. Staff will contact you about any appointment or information needed. The website does not send case materials to an examiner and cannot collect fingerprints; do not send fingerprint images or biometric data through the website.\n\nReferral case ID: FR-${String(referral.id).padStart(6, '0')}\n\nCampus Lost and Found`;
-  return {
-    to: claim.claimant_email,
-    subject: `External review case opened for your claim on "${item.title}"`,
-    text
-  };
-}
-
-function formatAppointmentAt(value) {
-  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
-  if (!match) throw new Error('Appointment date and time must use YYYY-MM-DDTHH:mm.');
-  const [, year, month, day, hour, minute] = match.map(Number);
-  const wallTime = new Date(Date.UTC(year, month - 1, day, hour, minute));
-  const formatted = new Intl.DateTimeFormat('en-PH', {
-    dateStyle: 'full',
-    timeStyle: 'short',
-    timeZone: 'UTC'
-  }).format(wallTime);
-  return `${formatted} Philippine Time`;
-}
-
-export function buildForensicAppointmentEmail({ claim, item, referral }, appUrl = config.appUrl) {
-  const activitiesUrl = new URL('/my-claims', appUrl).toString();
-  const { name: officeName, location: officeLocation, contactEmail, contactPhone } = config.office;
-  const officeContact = `${contactEmail} | ${contactPhone}`;
-  const appointment = formatAppointmentAt(referral.appointment_at);
-  const text = `Hi ${claim.claimant_name},\n\nAn appointment has been scheduled for the external review of your claim on "${item.title}". Please report to the ${officeName} at the scheduled time. A qualified external examiner will conduct the examination. Do not send fingerprint images or biometric data through the website.\n\nReferral case ID: FR-${String(referral.id).padStart(6, '0')}\nAppointment: ${appointment}\n\nView your claim in My Activities: ${activitiesUrl}\n\nRegards,\nCampus Lost and Found\n${officeName}\nLocation: ${officeLocation}\nContact: ${officeContact}`;
-  const html = `
-    <div style="max-width:600px;margin:0 auto;font-family:Arial,sans-serif;color:#1a1d21;line-height:1.6">
-      <p>Hi ${escapeHtml(claim.claimant_name)},</p>
-      <p>An appointment has been scheduled for the external review of your claim on <strong>${escapeHtml(item.title)}</strong>. Please report to the <strong>${escapeHtml(officeName)}</strong> at the scheduled time. A qualified external examiner will conduct the examination.</p>
-      <p><strong>Referral case ID:</strong> FR-${String(referral.id).padStart(6, '0')}<br>
-      <strong>Appointment:</strong> ${escapeHtml(appointment)}</p>
-      <p>Do not send fingerprint images or biometric data through the website.</p>
-      <p><a href="${escapeHtml(activitiesUrl)}" style="display:inline-block;padding:12px 18px;border-radius:6px;background-color:#fecd06;color:#163b62;text-decoration:none;font-weight:bold">Open My Activities</a></p>
-      <p>If the button does not work, visit <a href="${escapeHtml(activitiesUrl)}">${escapeHtml(activitiesUrl)}</a>.</p>
-      <p>Regards,<br>Campus Lost and Found<br>${escapeHtml(officeName)}<br>${escapeHtml(officeLocation)}<br>Contact: ${escapeHtml(officeContact)}</p>
-    </div>`;
-  return {
-    to: claim.claimant_email,
-    subject: `Appointment update for your claim on "${item.title}"`,
-    text,
-    html
-  };
-}
-
 claimEvents.on('claim:approved', (details) => {
   notify(buildClaimApprovedEmail(details));
-});
-
-claimEvents.on('forensic:referral-created', (details) => {
-  notify(buildForensicReferralEmail(details));
-});
-
-claimEvents.on('forensic:appointment-scheduled', (details) => {
-  notify(buildForensicAppointmentEmail(details));
 });
 
 claimEvents.on('claim:rejected', ({ item, claimant, notes }) => {
