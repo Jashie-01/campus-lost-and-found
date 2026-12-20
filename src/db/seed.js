@@ -179,8 +179,8 @@ export async function seedDatabase() {
   const allenId = ids.student[1];
   const markId = ids.student[2];
   const tieCaseItemId = await insert(
-    `INSERT INTO items (title, description, category_id, location_id, date_found, private_details, private_answers, status, reported_by, created_at, updated_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, 'claim_pending', $8, $9, $9)`,
+    `INSERT INTO items (title, description, category_id, location_id, date_found, private_details, private_answers, lab_touch_profile, status, reported_by, created_at, updated_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'claim_pending', $9, $10, $10)`,
     [
       TIED_CLAIM_ITEM.title,
       TIED_CLAIM_ITEM.description,
@@ -189,6 +189,13 @@ export async function seedDatabase() {
       isoDateOnly(tieFoundAt),
       TIED_CLAIM_ITEM.privateDetails,
       JSON.stringify(tieAnswers),
+      JSON.stringify([
+        { type: 'user', userId: allenId, weight: 70 },
+        { type: 'finder', weight: 10 },
+        { type: 'staff', weight: 5 },
+        { type: 'user', userId: markId, weight: 5 },
+        { type: 'unknown', weight: 10 }
+      ]),
       finderId,
       tieFoundAt
     ]

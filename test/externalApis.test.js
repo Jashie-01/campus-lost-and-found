@@ -3,7 +3,7 @@ import { describe, test, mock, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { getQrPng, clearQrCache } from '../src/services/qr.js';
 import { emailIntegrationStatus, sendEmail } from '../src/services/email.js';
-import { buildClaimApprovedEmail, buildForensicReferralEmail, buildForensicAppointmentEmail } from '../src/services/events.js';
+import { buildClaimApprovedEmail } from '../src/services/events.js';
 import { config } from '../src/config.js';
 
 const pngResponse = () => new Response(new Uint8Array([137, 80, 78, 71]), { status: 200, headers: { 'Content-Type': 'image/png' } });
@@ -100,26 +100,6 @@ describe('sendEmail (Brevo)', () => {
     assert.match(message.html, /&lt;Wallet&gt;/);
     assert.match(message.text, /LF-1A2B3C4D/);
     assert.match(message.text, /https:\/\/campus\.example\/my-claims/);
-  });
-
-  test('external referral appointment email includes readable time, office directions, contact, and My Activities link', () => {
-    const claim = { claimant_name: 'Allen Reyes', claimant_email: 'allen@example.com' };
-    const item = { title: 'Blue tumbler' };
-    const referral = { id: 7, appointment_at: '2026-12-20T14:30' };
-    const created = buildForensicReferralEmail({ claim, item, referral });
-    const appointment = buildForensicAppointmentEmail({ claim, item, referral }, 'https://campus.example/');
-    assert.equal(created.to, claim.claimant_email);
-    assert.match(created.text, /FR-000007/);
-    assert.match(created.text, /does not send case materials to an examiner/);
-    assert.match(appointment.text, /December/);
-    assert.match(appointment.text, /2:30 PM Philippine Time/);
-    assert.doesNotMatch(appointment.text, /2026-12-20T14:30/);
-    assert.match(appointment.text, /Please report to the PSU Lost and Found Office/);
-    assert.match(appointment.text, /Pangasinan State University - Lingayen Campus/);
-    assert.match(appointment.text, /campuslostnfound10@gmail\.com \| 09123456789/);
-    assert.match(appointment.html, /href="https:\/\/campus\.example\/my-claims"/);
-    assert.match(appointment.html, />Open My Activities<\/a>/);
-    assert.match(appointment.text, /do not send fingerprint images or biometric data/i);
   });
 
   test('uses the public Render URL when APP_URL is unset', () => {

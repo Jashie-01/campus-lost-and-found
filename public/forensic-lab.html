@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forensic lab (simulation) · PSU Lost &amp; Found</title>
+<link rel="icon" type="image/png" href="/images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/css/forensic-lab.css">
+</head>
+<body class="min-h-screen flex flex-col page-loading" data-loading-layout="form" aria-busy="true">
+<div id="page-loader" role="status" aria-live="polite">
+  <span class="sr-only">Loading page…</span>
+  <div class="skeleton-page" aria-hidden="true">
+    <div class="skeleton-header"><span class="skeleton-block skeleton-logo"></span><span class="skeleton-block skeleton-user"></span></div>
+    <div class="skeleton-nav"><span class="skeleton-block"></span><span class="skeleton-block"></span><span class="skeleton-block"></span><span class="skeleton-block"></span></div>
+    <main class="skeleton-main"><div class="skeleton-heading"><span class="skeleton-block skeleton-heading-title"></span></div><div class="skeleton-table"><div class="skeleton-row"><span class="skeleton-block"></span><span class="skeleton-block"></span><span class="skeleton-block"></span><span class="skeleton-block"></span></div><div class="skeleton-row"><span class="skeleton-block"></span><span class="skeleton-block"></span><span class="skeleton-block"></span><span class="skeleton-block"></span></div></div></main>
+  </div>
+</div>
+<header id="site-header" class="bg-brand-900 min-h-14"></header>
+<main class="mx-auto w-full max-w-6xl px-5 py-8 flex-1">
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>
+    <filter id="lab-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs></svg>
+  <div class="flex flex-col gap-5">
+    <div>
+      <a class="link text-sm" id="back-link" href="/staff-claims">Back to claims</a>
+      <h1 class="text-3xl font-bold mt-2 mb-1.5">Forensic lab <span class="lab-sim-tag align-middle">SIMULATION</span></h1>
+      <p class="text-muted max-w-3xl" id="intro">When two claimants answer equally well, the lab shows how fingerprint evidence could separate them: capture each claimant's print, dust the item with blue light, then examine every print found.</p>
+      <p class="text-sm text-muted mt-1">Demonstration only: fake fingerprint patterns and a preset touch history are used. No real biometric data is captured or stored.</p>
+    </div>
+    <div id="message" hidden></div>
+    <ol id="stepper" class="grid gap-2 sm:grid-cols-4 text-sm" aria-label="Lab stages"></ol>
+    <section id="lab" class="lab" hidden aria-label="Forensic lab simulation">
+      <div class="lab-grid">
+        <div class="lab-stage">
+          <svg id="chamber" viewBox="0 0 800 480" role="img" aria-label="Scanner chamber with the found item and a moving blue LED light bar">
+            <defs>
+              <filter id="lab-soft"><feGaussianBlur stdDeviation="6"/></filter>
+              <linearGradient id="lab-cone" x1="0" x2="1"><stop offset="0" stop-color="#2f8cff" stop-opacity="0"/><stop offset=".5" stop-color="#2f8cff" stop-opacity=".32"/><stop offset="1" stop-color="#2f8cff" stop-opacity="0"/></linearGradient>
+              <radialGradient id="lab-plat" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9eef4"/></radialGradient>
+              <pattern id="lab-gridp" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#d6dfe9" stroke-width="1"/></pattern>
+            </defs>
+            <rect width="800" height="480" fill="url(#lab-plat)"/>
+            <rect x="40" y="56" width="720" height="400" rx="10" fill="url(#lab-gridp)" stroke="#c5d1de"/>
+            <rect id="wash" x="40" y="56" width="0" height="400" fill="#2f8cff" opacity=".08"/>
+            <g id="item"></g>
+            <g id="marks"></g>
+            <rect x="34" y="14" width="732" height="26" rx="8" fill="#e6ecf3" stroke="#c5d1de"/>
+            <g id="leds"></g>
+            <g id="beam" opacity="0">
+              <rect x="-70" y="40" width="140" height="416" fill="url(#lab-cone)"/>
+              <rect x="-4" y="40" width="8" height="416" fill="#2f8cff" opacity=".55" filter="url(#lab-soft)"/>
+              <rect x="-1.5" y="40" width="3" height="416" fill="#2f8cff"/>
+            </g>
+            <text x="52" y="476" fill="#6b7b8c" font-size="12">BLUE LED · 470 nm sweep · simulated</text>
+          </svg>
+          <div class="lab-bar" id="controls"></div>
+        </div>
+        <aside class="lab-read" aria-live="polite">
+          <div><h2 id="item-name">Item</h2><div class="lab-note" id="item-sub"></div></div>
+          <div class="lab-status" id="status">Loading…</div>
+          <ol id="steps">
+            <li>Claimant prints captured</li><li>Blue-light sweep</li><li>Latent prints found</li><li>Prints examined</li><li>Report ready</li>
+          </ol>
+          <div class="lab-metrics">
+            <div><b id="m-sweep">0%</b><span>Sweep</span></div>
+            <div><b id="m-found">0</b><span>Prints found</span></div>
+            <div><b id="m-exam">0</b><span>Examined</span></div>
+            <div><b id="m-match">0</b><span>Claimant matches</span></div>
+          </div>
+        </aside>
+      </div>
+      <div class="lab-pad" id="panel"></div>
+    </section>
+  </div>
+</main>
+<footer class="mt-auto border-t border-brand-100/20 bg-brand-900 text-white">
+  <div class="mx-auto max-w-6xl px-5 py-6">
+    <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <a class="font-display text-lg font-bold text-white" href="/">PSU Lost &amp; Found</a>
+        <p class="mt-1 text-sm text-brand-100">Campus Lost-and-Found Tracker</p>
+      </div>
+      <nav aria-label="Footer navigation" class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <a class="text-brand-100 underline-offset-2 hover:text-white hover:underline" href="/architecture">System architecture</a>
+        <a class="text-brand-100 underline-offset-2 hover:text-white hover:underline" href="/compare">About this project</a>
+      </nav>
+    </div>
+    <p class="mt-5 border-t border-brand-100/20 pt-4 text-sm text-brand-100">&copy; <span data-current-year>2026</span> PSU Lost &amp; Found. All rights reserved.</p>
+  </div>
+</footer>
+<script type="module" src="/js/forensic-lab.js"></script>
+</body>
+</html>

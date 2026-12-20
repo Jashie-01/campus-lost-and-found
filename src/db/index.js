@@ -69,12 +69,7 @@ export async function initDb(options = {}) {
   const newColumns = [
     ['items', 'private_answers', 'TEXT'],
     ['items', 'location_details', 'TEXT'],
-    ['forensic_referrals', 'handoff_recipient', 'TEXT'],
-    ['forensic_referrals', 'item_handoff_by', 'INTEGER REFERENCES users(id) ON DELETE SET NULL'],
-    ['forensic_referrals', 'google_calendar_event_id', 'TEXT'],
-    ['forensic_referrals', 'calendar_sync_status', "TEXT NOT NULL DEFAULT 'not_configured'"],
-    ['forensic_referrals', 'calendar_sync_error', 'TEXT'],
-    ['forensic_referrals', 'calendar_synced_at', 'TEXT']
+    ['items', 'lab_touch_profile', 'TEXT']
   ];
   for (const [table, column, type] of newColumns) {
     if (driver.dialect === 'sqlite') {

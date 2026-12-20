@@ -12,19 +12,11 @@ const highlight = (text, words) =>
     return words.includes(stem) ? `<mark class="bg-brand-100 text-ink rounded px-0.5">${w}</mark>` : w;
   });
 
-function render({ claim, item, match }, forensics = null) {
+function render({ claim, item, match }, lab = null) {
   const barColor = match.score >= 60 ? 'bg-brand-700' : match.score >= 30 ? 'bg-[#d97706]' : 'bg-red-700';
   const decided = claim.status !== 'pending';
-  const pendingClaimCount = forensics?.claims.filter((entry) => entry.status === 'pending').length || 0;
-  const referralAvailable = forensics && (pendingClaimCount >= 2 || forensics.referrals.length);
-  const latestClaimFinding = forensics?.referrals
-    .filter((referral) => referral.finding && referral.claim_ids.includes(claim.id))
-    .sort((a, b) => b.id - a.id)[0];
-  const conflictingFinding =
-    latestClaimFinding?.finding_claim_id && latestClaimFinding.finding_claim_id !== claim.id ? latestClaimFinding : null;
-  const findingClaimant = conflictingFinding
-    ? forensics.claims.find((entry) => entry.claim_id === conflictingFinding.finding_claim_id)?.claimant_name || `Claim #${conflictingFinding.finding_claim_id}`
-    : '';
+  const exam = lab?.simulation ? lab.latest : null;
+  const overrideNeeded = exam?.verdict === 'strong' && exam.leader_claim_id !== claim.id;
   const privateAnswers = item.private_answers ?? [];
   const claimantAnswers = new Map(claim.answers.map((answer) => [answer.question, answer.answer]));
   const answerComparisons = privateAnswers.length
@@ -44,7 +36,7 @@ function render({ claim, item, match }, forensics = null) {
         <h1 class="text-3xl font-bold mb-1.5">Claim #${claim.id} · <a class="link" href="/item?id=${item.id}">${escapeHtml(item.title)}</a></h1>
         <p class="text-muted flex flex-wrap gap-2 items-center">Submitted by ${escapeHtml(claim.claimant_name)} (${escapeHtml(claim.claimant_role)}, ID ${escapeHtml(claim.claimant_id_number || 'none')}) on ${formatDate(claim.created_at)} ${badge(CLAIM_STATUS, claim.status)}</p>
       </div>
-      ${referralAvailable ? `<a class="btn-primary shrink-0" href="/item?id=${item.id}#external-review">Open item secondary review</a>` : ''}
+      ${lab?.tie?.tied && !decided ? `<a class="btn-primary shrink-0" href="/forensic-lab?item=${item.id}">Open forensic lab (simulation)</a>` : ''}
     </div>
     <div class="grid gap-5 md:grid-cols-2">
       <section class="card p-5 flex flex-col gap-3 border-[#f2c48d] bg-[#fffaf3]">
@@ -62,7 +54,7 @@ function render({ claim, item, match }, forensics = null) {
         ${claim.lost_details ? `<div><p class="text-sm font-semibold">Where and when they lost it</p><p>${escapeHtml(claim.lost_details)}</p></div>` : ''}
       </section>
     </div>
-    ${conflictingFinding ? `<p class="rounded-lg border border-[#f2c48d] bg-[#fffaf3] p-4 text-sm" role="alert">The examiner finding names ${escapeHtml(findingClaimant)}, not ${escapeHtml(claim.claimant_name)}. Check the report before deciding. The finding is advisory and does not determine ownership.</p>` : ''}
+    ${exam ? `<p class="rounded-lg border border-line bg-white p-4 text-sm" role="status">Simulated fingerprint examination: ${escapeHtml(exam.verdict.replaceAll('_', ' '))}. This is a demonstration result only and is advisory; staff make the ownership decision.</p>` : ''}
     <section class="card p-5 flex flex-col gap-4">
       <div class="flex flex-col gap-2">
         <p class="text-sm font-semibold">Match score (advisory): ${match.score}%, ${match.label}</p>
@@ -73,7 +65,7 @@ function render({ claim, item, match }, forensics = null) {
         decided
           ? `<p class="text-sm">Decided by ${escapeHtml(claim.decided_by_name || 'staff')} on ${formatDate(claim.decided_at)}${claim.decision_notes ? `: ${escapeHtml(claim.decision_notes)}` : ''}${claim.claim_code ? ` · Claim code <strong>${escapeHtml(claim.claim_code)}</strong>` : ''}</p>`
           : `<form id="decision-form" class="flex flex-col gap-3" novalidate>
-              <label class="field">Decision rationale <span class="font-normal text-muted">(required when rejecting or after an examiner finding)</span><input class="input" name="notes" maxlength="300" placeholder="Summarize how the evidence informed your decision"></label>
+              <label class="field">Decision rationale <span class="font-normal text-muted">${overrideNeeded ? '(required to approve against the strong simulated result)' : '(required when rejecting)'}</span><input class="input" name="notes" maxlength="300" placeholder="Summarize how the evidence informed your decision"></label>
               <div class="flex flex-wrap gap-3">
                 <button class="btn-danger" type="submit" value="reject">Reject</button>
                 <button class="btn-primary" type="submit" value="approve">Approve and issue claim code</button>
@@ -87,8 +79,8 @@ function render({ claim, item, match }, forensics = null) {
     const decision = e.submitter.value;
     const notes = e.target.notes.value.trim();
     if (decision === 'reject' && notes.length < 5) return showMessage(message, 'Write a short reason before rejecting.');
-    if (forensics?.referrals.some((referral) => referral.finding && referral.claim_ids.includes(claim.id)) && notes.length < 5) {
-      return showMessage(message, 'Write how the examiner finding and other evidence informed your decision.');
+    if (decision === 'approve' && overrideNeeded && notes.length < 10) {
+      return showMessage(message, 'Write at least 10 characters explaining the approval against the simulated fingerprint result.');
     }
     if (
       decision === 'approve' &&
@@ -113,8 +105,8 @@ function render({ claim, item, match }, forensics = null) {
 async function load() {
   try {
     const data = await api(`/api/claims/${encodeURIComponent(id)}`);
-    const forensics = await api(`/api/items/${data.item.id}/forensics`);
-    render(data, forensics);
+    const lab = await api(`/api/items/${data.item.id}/lab`);
+    render(data, lab);
   } catch (err) {
     content.innerHTML = '';
     showMessage(message, err.message);

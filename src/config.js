@@ -31,20 +31,6 @@ export const config = {
   get brevo() {
     return { apiKey: env('BREVO_API_KEY'), from: env('EMAIL_FROM') };
   },
-  get googleCalendar() {
-    return {
-      serviceAccountEmail: env('GOOGLE_SERVICE_ACCOUNT_EMAIL').trim(),
-      privateKey: env('GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY').replace(/\\n/g, '\n').trim(),
-      calendarId: env('GOOGLE_CALENDAR_ID').trim(),
-      timeZone: 'Asia/Manila'
-    };
-  },
-  office: {
-    name: 'PSU Lost and Found Office',
-    location: 'Pangasinan State University - Lingayen Campus',
-    contactEmail: 'campuslostnfound10@gmail.com',
-    contactPhone: '09123456789'
-  },
   publicDir: path.join(ROOT_DIR, 'public'),
   uploadDir: path.join(ROOT_DIR, 'public', 'uploads'),
   logDir: path.join(ROOT_DIR, 'logs'),
